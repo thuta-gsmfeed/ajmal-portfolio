@@ -102,13 +102,13 @@
         return rings.map(function (ring) { return [ring]; });
     }
 
-    function buildLandDots(polygons) {
+    function buildLandDots(polygons, landPositions, coastPositions) {
         var points = [];
         var count = mode === 'shipping' ? 22000 : 36000;
         var landDotRadius = radius;
         var phases = [];
         var goldenAngle = Math.PI * (3 - Math.sqrt(5));
-        for (var index = 0; index < count; index++) {
+        for (var index = 0; !landPositions && index < count; index++) {
             var y = 1 - index / (count - 1) * 2;
             var lat = Math.asin(y) * 180 / Math.PI;
             var lon = (goldenAngle * index * 180 / Math.PI) % 360;
@@ -119,7 +119,15 @@
             }
         }
 
-        var geometry = new THREE.BufferGeometry().setFromPoints(points);
+        var geometry = new THREE.BufferGeometry();
+        if (landPositions) {
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(landPositions, 3));
+            for (var phaseIndex = 0; phaseIndex < landPositions.length / 3; phaseIndex++) {
+                phases.push(Math.random() * Math.PI * 2);
+            }
+        } else {
+            geometry.setFromPoints(points);
+        }
         geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
         var landDotFragment = mode === 'shipping' || mode === 'events' || dotTheme === 'white'
             ? 'varying float glow;void main(){float d=distance(gl_PointCoord,vec2(.5));if(d>.5)discard;float a=smoothstep(.5,.08,d)*(.5+glow*.5);vec3 whiteSparkle=mix(vec3(.58,.72,.92),vec3(1.0),glow);gl_FragColor=vec4(whiteSparkle,a);}'
@@ -138,16 +146,16 @@
         var landDots = new THREE.Points(geometry, sparkleMaterial);
         landDots.renderOrder = 2;
         globe.add(landDots);
-        buildCoastlineDots(polygons);
+        buildCoastlineDots(polygons, coastPositions);
         if (loading) loading.hidden = true;
     }
 
-    function buildCoastlineDots(polygons) {
+    function buildCoastlineDots(polygons, coastPositions) {
         var points = [];
         var phases = [];
         var sampleStep = mode === 'shipping' ? 1.35 : 1.05;
 
-        polygons.forEach(function (polygon) {
+        (polygons || []).forEach(function (polygon) {
             var coastline = polygon[0] || [];
             for (var index = 1; index < coastline.length; index++) {
                 var start = coastline[index - 1];
@@ -173,7 +181,15 @@
             }
         });
 
-        var geometry = new THREE.BufferGeometry().setFromPoints(points);
+        var geometry = new THREE.BufferGeometry();
+        if (coastPositions) {
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(coastPositions, 3));
+            for (var phaseIndex = 0; phaseIndex < coastPositions.length / 3; phaseIndex++) {
+                phases.push(Math.random() * Math.PI * 2);
+            }
+        } else {
+            geometry.setFromPoints(points);
+        }
         geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
         var coastlineDotFragment = mode === 'shipping' || mode === 'events' || dotTheme === 'white'
             ? 'varying float glow;void main(){float d=distance(gl_PointCoord,vec2(.5));if(d>.5)discard;float a=smoothstep(.5,.16,d)*(.66+glow*.34);vec3 whiteSparkle=mix(vec3(.7,.82,.98),vec3(1.0),glow);gl_FragColor=vec4(whiteSparkle,a);}'
@@ -322,7 +338,6 @@
     }
 
     locations.forEach(addMarker);
-    if (loading && mode === 'shipping') loading.hidden = true;
 
     function routeMaterial(color, opacity) {
         return new THREE.ShaderMaterial({
@@ -461,7 +476,39 @@
         selectPartner('ajmal');
     }
 
+    function fetchWithTimeout(url) {
+        var controller = new AbortController();
+        var timeout = setTimeout(function () { controller.abort(); }, 10000);
+        return fetch(url, { signal: controller.signal }).then(function (response) {
+            if (!response.ok) throw new Error('Globe data unavailable');
+            return url.indexOf('.bin') !== -1 ? response.arrayBuffer() : response.json();
+        }).finally(function () { clearTimeout(timeout); });
+    }
+
     function loadLand() {
+        if (mode === 'shipping') {
+            // Downloaded alongside THREE; no polygon sampling on the main thread.
+            var ready = window.coolmixGlobePointsReady || fetchWithTimeout('/data/shipping-globe-points-v1.bin');
+            ready.then(function (buffer) {
+                if (!buffer || buffer.byteLength < 12) throw new Error('Missing globe points');
+                var header = new DataView(buffer);
+                var landCount = header.getUint32(4, true);
+                var coastCount = header.getUint32(8, true);
+                if (header.getUint32(0, true) !== 0x31424c47 || !landCount || !coastCount ||
+                    buffer.byteLength !== 12 + (landCount + coastCount) * 12) {
+                    throw new Error('Invalid globe points');
+                }
+                buildLandDots(null, new Float32Array(buffer, 12, landCount * 3),
+                    new Float32Array(buffer, 12 + landCount * 12, coastCount * 3));
+            }).catch(function () {
+                // Keep a local fallback for interrupted downloads or stale deployments.
+                fetchWithTimeout('/data/ne_110m_land.geojson?v=1.0.0').then(function (data) {
+                    var polygons = flattenLand(data);
+                    buildLandDots(polygons.length ? polygons : continentFallback());
+                }).catch(function () { buildLandDots(continentFallback()); });
+            });
+            return;
+        }
         var urls = [
             '/data/ne_110m_land.geojson?v=1.0.0',
             'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson',

@@ -1,7 +1,14 @@
 "use client";
 
 import Script from "next/script";
+import { preload } from "react-dom";
 import { useEffect, useRef, useState } from "react";
+
+declare global {
+  interface Window {
+    coolmixGlobePointsReady?: Promise<ArrayBuffer | null>;
+  }
+}
 
 export function CoolmixShippingGlobe() {
   const [threeReady, setThreeReady] = useState(false);
@@ -22,6 +29,22 @@ export function CoolmixShippingGlobe() {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!shouldLoad) return;
+    // Fetch in parallel, but execute the globe only when THREE is ready.
+    preload("/vendor/coolmix-events-globe.js", { as: "script" });
+    if (!window.coolmixGlobePointsReady) {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
+      window.coolmixGlobePointsReady = fetch("/data/shipping-globe-points-v1.bin", {
+        signal: controller.signal,
+      }).then(response => {
+        if (!response.ok) throw new Error("Globe points unavailable");
+        return response.arrayBuffer();
+      }).catch(() => null).finally(() => window.clearTimeout(timeout));
+    }
+  }, [shouldLoad]);
 
   return (
     <>

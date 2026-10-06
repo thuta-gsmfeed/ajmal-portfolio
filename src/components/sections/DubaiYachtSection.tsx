@@ -30,57 +30,52 @@ export function DubaiYachtSection() {
 
     let frame = 0;
     let active = false;
-    let lastSeek = 0;
     const frameDuration = 1 / 24;
 
     const requestRender = () => {
-      if (active && !frame) frame = requestAnimationFrame(renderFrame);
+      if (active && !document.hidden && !frame) frame = requestAnimationFrame(renderFrame);
     };
 
     const syncTarget = (progress: number) => {
       if (!Number.isFinite(element.duration)) return;
-      targetTime.current = progress * Math.max(0, element.duration - 0.08);
+      targetTime.current = Math.min(1, Math.max(0, progress)) * Math.max(0, element.duration - 0.08);
       requestRender();
     };
 
     const onMetadata = () => {
       element.pause();
       syncTarget(scrollYProgress.get());
-      const targetFrame = Math.round(targetTime.current / frameDuration) * frameDuration;
-      if (Math.abs(element.currentTime - targetFrame) > frameDuration / 2) {
-        element.currentTime = targetFrame;
-      }
     };
 
     const onSeeked = () => {
-      if (Math.abs(targetTime.current - element.currentTime) > frameDuration / 2) requestRender();
+      // Scroll updates replace the target while decoding. Once the outstanding
+      // seek completes, catch up to the latest target instead of queuing frames.
+      requestRender();
     };
 
-    const renderFrame = (timestamp: number) => {
+    const renderFrame = () => {
       frame = 0;
-      if (!active) return;
+      if (!active || document.hidden || element.seeking) return;
 
-      if (timestamp - lastSeek < 1000 / 24) {
-        requestRender();
-        return;
-      }
-
-      if (element.readyState >= 2 && Number.isFinite(element.duration)) {
+      if (element.readyState >= 1 && Number.isFinite(element.duration)) {
         const targetFrame = Math.round(targetTime.current / frameDuration) * frameDuration;
-        if (!element.seeking && Math.abs(targetFrame - element.currentTime) > frameDuration / 2) {
+        if (Math.abs(targetFrame - element.currentTime) > frameDuration / 2) {
           element.currentTime = targetFrame;
         }
-        lastSeek = timestamp;
       }
     };
+
+    // Fetch ahead of entry; the initial page and the mobile video stay lazy.
+    const preloadObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      element.preload = "auto";
+      element.load();
+      preloadObserver.disconnect();
+    }, { rootMargin: "600px 0px" });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         active = entry.isIntersecting;
-        if (active && element.preload !== "auto") {
-          element.preload = "auto";
-          element.load();
-        }
         if (active) requestRender();
         if (!active && frame) {
           cancelAnimationFrame(frame);
@@ -91,18 +86,32 @@ export function DubaiYachtSection() {
     );
 
     const unsubscribe = scrollYProgress.on("change", syncTarget);
+    const syncVisibility = () => {
+      if (document.hidden && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (!document.hidden) {
+        syncTarget(scrollYProgress.get());
+      }
+    };
     element.addEventListener("loadedmetadata", onMetadata);
     element.addEventListener("durationchange", onMetadata);
     element.addEventListener("seeked", onSeeked);
+    element.addEventListener("loadeddata", requestRender);
+    document.addEventListener("visibilitychange", syncVisibility);
+    preloadObserver.observe(container);
     observer.observe(container);
     if (element.readyState >= 1) onMetadata();
 
     return () => {
       unsubscribe();
       observer.disconnect();
+      preloadObserver.disconnect();
       element.removeEventListener("loadedmetadata", onMetadata);
       element.removeEventListener("durationchange", onMetadata);
       element.removeEventListener("seeked", onSeeked);
+      element.removeEventListener("loadeddata", requestRender);
+      document.removeEventListener("visibilitychange", syncVisibility);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [reduced, lightweight, scrollYProgress]);
