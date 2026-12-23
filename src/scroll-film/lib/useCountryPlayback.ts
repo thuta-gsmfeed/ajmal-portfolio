@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect } from "react";
+import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
+import { scroller } from "@/scroll-film/lib/scroll";
+
+type Stop = { t: number; end?: number };
+
+/** One wheel/swipe gesture plays a complete country, then waits for a new gesture. */
+export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (screen: number) => number, screenAt: (time: number) => number, start: number, end: number, closingScreen = end, durationFor?: (from: number, to: number) => number, finalScreen = closingScreen, sectionId = "journey") {
+  useEffect(() => {
+    if (reduced) return;
+    let animation: gsap.core.Timeline | undefined;
+    let busy = false;
+    let playbackDirection = 1;
+    let manualUntil = 0;
+    let lastInput = 0;
+    let finished = -1;
+    let lastDirection = 1;
+    let closingDone = false;
+    let finalDone = false;
+    let touchY = 0;
+    const write = (screen: number) => {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      const y = section.getBoundingClientRect().top + window.scrollY + screen * window.innerHeight;
+      if (scroller.lenis) scroller.lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo(0, y);
+      ScrollTrigger.update();
+    };
+    const advance = (direction: number, event: Event) => {
+      const section = document.getElementById(sectionId);
+      if (!section || !window.__filmStarted) return;
+      const screen = -section.getBoundingClientRect().top / window.innerHeight;
+      if (screen < -0.05 || screen > finalScreen + 0.05) return;
+      if (event.target instanceof Element && event.target.closest("a,button,input,textarea,select")) return;
+      const now = performance.now();
+      const quiet = now - lastInput > 220;
+      lastInput = now;
+      // A new gesture takes control immediately; momentum from the initiating
+      // gesture is ignored so a single wheel action still starts playback.
+      if (busy && (quiet || direction !== playbackDirection)) {
+        animation?.kill();
+        busy = false;
+        finished = -1;
+        closingDone = false;
+        finalDone = false;
+        manualUntil = now + 500;
+        scroller.lenis?.start();
+        return;
+      }
+      if (now < manualUntil) {
+        manualUntil = now + 500;
+        return;
+      }
+      if (direction < 0 && (screen < start || (!busy && finished === 0 && lastDirection === -1))) return;
+      if (direction > 0 && !busy && finished === stops.length - 1 && lastDirection === 1 && closingScreen === end) return;
+      if (direction > 0 && (finalDone || (closingDone && finalScreen === closingScreen))) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (busy || !quiet) return;
+      playbackDirection = direction;
+      const playFinal = direction > 0 && finalScreen > closingScreen && (closingDone || screen >= closingScreen - 0.02);
+      const reverseFinal = direction < 0 && screen > closingScreen + 0.05;
+      if (playFinal || reverseFinal) {
+        busy = true;
+        scroller.lenis?.stop();
+        const driver = { screen };
+        animation = gsap.timeline({ onComplete: () => {
+          busy = false;
+          closingDone = true;
+          finalDone = playFinal;
+          lastInput = performance.now();
+          scroller.lenis?.start();
+        } });
+        animation.to(driver, { screen: playFinal ? finalScreen : closingScreen, duration: 3.5, ease: "none", onUpdate: () => write(driver.screen) });
+        return;
+      }
+      if (direction > 0 && closingScreen > end && ((finished === stops.length - 1 && lastDirection === 1) || screen >= end - 0.08)) {
+        busy = true;
+        scroller.lenis?.stop();
+        const driver = { screen };
+        animation = gsap.timeline({ onComplete: () => {
+          busy = false;
+          closingDone = true;
+          lastInput = performance.now();
+          scroller.lenis?.start();
+        } });
+        animation.to(driver, { screen: closingScreen, duration: 4.5, ease: "none", onUpdate: () => write(driver.screen) });
+        return;
+      }
+      if (direction < 0 && screen > end + 0.05) {
+        busy = true;
+        scroller.lenis?.stop();
+        const driver = { screen };
+        animation = gsap.timeline({ onComplete: () => {
+          busy = false;
+          closingDone = false;
+          finished = stops.length - 1;
+          lastDirection = 1;
+          lastInput = performance.now();
+          scroller.lenis?.start();
+        } });
+        animation.to(driver, { screen: end - 0.01, duration: 4.5, ease: "none", onUpdate: () => write(driver.screen) });
+        return;
+      }
+      closingDone = false;
+      finalDone = false;
+      const time = timeAt(screen);
+      let current = 0;
+      for (let i = 0; i < stops.length; i++) if (time >= stops[i].t) current = i;
+      const index = finished >= 0 ? finished + (direction === lastDirection ? direction : 0) : current;
+      if (index < 0 || index >= stops.length) return;
+      busy = true;
+      scroller.lenis?.stop();
+      const from = stops[index].t;
+      const to = (stops[index].end ?? stops[index + 1]?.t ?? 30) - 0.045;
+      const initialTime = finished < 0 && time >= from && time <= to ? time : direction > 0 ? from : to;
+      const finalTime = direction > 0 ? to : from;
+      const driver = { time: initialTime, screen };
+      animation = gsap.timeline({ onComplete: () => {
+        busy = false;
+        finished = index;
+        lastDirection = direction;
+        lastInput = performance.now();
+        scroller.lenis?.start();
+      } });
+      animation.to(driver, { screen: screenAt(initialTime), duration: screen < start ? (sectionId === "journey" ? 2.2 : 0.7) : 0.3, ease: "power2.inOut", onUpdate: () => write(driver.screen) })
+        .to(driver, { time: finalTime, duration: durationFor?.(from, to) ?? Math.max(0.15, Math.abs(finalTime - initialTime)), ease: "none", onUpdate: () => write(screenAt(driver.time)) });
+    };
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && Math.abs(event.deltaY) > 2) advance(Math.sign(event.deltaY), event);
+    };
+    const touchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
+    const touchMove = (event: TouchEvent) => {
+      const delta = touchY - (event.touches[0]?.clientY ?? touchY);
+      if (Math.abs(delta) > 25) { advance(Math.sign(delta), event); touchY = event.touches[0]?.clientY ?? touchY; }
+    };
+    const key = (event: KeyboardEvent) => {
+      if (["ArrowDown", "PageDown", " "].includes(event.key)) advance(1, event);
+      if (["ArrowUp", "PageUp"].includes(event.key)) advance(-1, event);
+      if (event.key === "Escape") { animation?.kill(); busy = false; scroller.lenis?.start(); }
+    };
+    window.addEventListener("wheel", wheel, { passive: false, capture: true });
+    window.addEventListener("touchstart", touchStart, { passive: true });
+    window.addEventListener("touchmove", touchMove, { passive: false, capture: true });
+    window.addEventListener("keydown", key, true);
+    return () => {
+      animation?.kill();
+      if (busy) scroller.lenis?.start();
+      window.removeEventListener("wheel", wheel, true);
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("touchmove", touchMove, true);
+      window.removeEventListener("keydown", key, true);
+    };
+  }, [reduced, stops, timeAt, screenAt, start, end, closingScreen, durationFor, finalScreen, sectionId]);
+}

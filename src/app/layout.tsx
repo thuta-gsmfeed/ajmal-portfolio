@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
-import { SectionTransitions } from "@/components/animation/SectionTransitions";
-import { SmoothScroll } from "@/components/animation/SmoothScroll";
-import "./globals.css";
+import { Cinzel, Geist, Geist_Mono, Instrument_Serif, Poppins } from "next/font/google";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -10,6 +7,11 @@ const poppins = Poppins({
   display: "swap",
   variable: "--font-poppins",
 });
+
+const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const display = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
+const caption = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: "500" });
 
 export const viewport: Viewport = {
   themeColor: "#030506",
@@ -121,7 +123,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+    <html lang="en" className={`${poppins.variable} ${sans.variable} ${mono.variable} ${display.variable} ${caption.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try{var theme=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=theme==='light'?'light':'dark';document.documentElement.style.colorScheme=document.documentElement.dataset.theme}catch(e){document.documentElement.dataset.theme='dark'}` }} />
         <script
@@ -129,7 +131,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body><SmoothScroll><SectionTransitions />{children}</SmoothScroll></body>
+      {/* Browser extensions may add body attributes before React hydrates. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

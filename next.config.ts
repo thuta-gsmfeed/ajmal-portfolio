@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  async headers() {
+    return [{
+      source: "/:directory(media|images|videos|brand|data|vendor)/:file*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+    }];
+  },
   images: {
     deviceSizes: [480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     remotePatterns: [

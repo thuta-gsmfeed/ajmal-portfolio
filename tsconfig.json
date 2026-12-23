@@ -32,6 +32,7 @@
     "**/*.ts",
     "**/*.tsx",
     ".next-build/types/**/*.ts",
+    ".next-globe-build/types/**/*.ts",
     ".next-hero-build/types/**/*.ts",
     ".next-horizontal-products/types/**/*.ts",
     ".next-journey-final/types/**/*.ts",
@@ -47,8 +48,7 @@
     ".next-yacht-v2-build/types/**/*.ts",
     ".next-yacht-video-build/types/**/*.ts",
     ".next/types/**/*.ts",
-    "next-env.d.ts",
-    ".next-globe-build/types/**/*.ts"
+    "next-env.d.ts"
   ],
   "exclude": [
     "node_modules"

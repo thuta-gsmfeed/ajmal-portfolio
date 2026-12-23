@@ -1,0 +1,143 @@
+"use client";
+
+import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
+import { Words } from "@/scroll-film/components/Kinetic";
+import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
+import { CLIMB } from "@/scroll-film/lib/data";
+
+const LEN = 6;
+const CLIMB_STOPS = [{ t: 0 }, { t: 2.2, end: 3.4 }];
+const identity = (value: number) => value;
+const revealDuration = () => 3.2;
+
+/* An elevation profile, not a revenue chart: it only says "not a straight line". */
+const TRACE =
+  "M0,262 L62,240 L125,222 L180,246 L250,196 L312,150 L346,178 L375,160 L440,118 L470,150 L500,128 L560,84 L590,112 L625,70 L690,92 L750,58";
+const AHEAD = "M750,58 L812,66 L875,36 L940,44 L1000,14";
+
+/* The only dates the story itself gives us. */
+const NOTES = [
+  { x: 0, y: 262, year: "1999", label: "The Netherlands", at: 0, labelPosition: "bottom-[72px] left-[-4px]" },
+  { x: 346, y: 178, year: "2014", label: "Coolmix", at: 0.46, labelPosition: "top-[24px] left-[-4px]" },
+  { x: 750, y: 58, year: "Today", label: "Dubai", at: 1, labelPosition: "bottom-[32px] right-[-6px] text-right" },
+];
+
+const script = (
+  <>
+    <h2>The climb was never linear.</h2>
+    <p>More than fifteen years of building. None of it in a straight line.</p>
+    <p>
+      1999, arrival in the Netherlands. 2014, Coolmix. Today, Dubai. {CLIMB.years[0]} – {CLIMB.years[CLIMB.years.length - 1]}.
+    </p>
+  </>
+);
+
+export default function Climb({ reduced }: { reduced: boolean }) {
+  useCountryPlayback(reduced, CLIMB_STOPS, identity, identity, 0, 3.4, 3.4, revealDuration, 3.4, "climb");
+  const build = ({ tl, q, mobile }: BuildCtx) => {
+    const cam = q(".c-cam");
+    // crane up from the rocks to the ridge
+    tl.fromTo(
+      cam,
+      { "--pan": 0, "--zoom": mobile ? 1.75 : 1.16 },
+      { "--pan": 1, "--zoom": 1, duration: 2.7, ease: "power1.inOut" },
+      0.35,
+    )
+      .fromTo(q(".c-sub .w"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22, stagger: 0.04, ease: "power2.out" }, 1.0)
+      .to(q(".c-sub"), { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.3, ease: "power1.in" }, 2.35)
+      .fromTo(q(".c-title-line"), { opacity: 0, yPercent: 24 }, { opacity: 1, yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 2.6)
+      // the trace
+      .fromTo(q(".c-axis"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 3.5)
+      .fromTo(q(".c-trace-wrap"), { clipPath: "inset(-30px 100% -30px -30px)" }, { clipPath: "inset(-30px 25% -30px -30px)", duration: 1.25 }, 3.6)
+      .fromTo(q(".c-year"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, stagger: 0.19, ease: "power2.out" }, 3.55)
+      .fromTo(q(".c-ahead"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 4.9);
+
+    q(".c-note").forEach((el, i) => {
+      tl.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.4)" }, 3.6 + NOTES[i].at * 1.25);
+    });
+
+    // into the light
+    tl.fromTo(q(".c-flare"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 2.8, duration: 0.8, ease: "power1.in" }, 5.0)
+      .to(q(".c-title, .c-chart"), { opacity: 0, duration: 0.3 }, 5.7);
+  };
+
+  return (
+    <Chapter
+      id="climb"
+      label="The climb was never linear"
+      len={LEN}
+      enter="iris"
+      irisAt="50% 46%"
+      reduced={reduced}
+      still="/media/mountain.jpg"
+      sr={script}
+      build={build}
+    >
+      <div
+        className="c-cam absolute inset-0 will-change-transform"
+        style={
+          {
+            "--pan": 0,
+            "--zoom": 1,
+            "--H": "max(100svh, 105.8vw)",
+            "--y0": "calc(100svh - var(--H))",
+            "--y1": "min(0px, calc(100svh - 0.69 * var(--H)))",
+            transform: "translate3d(0, calc(var(--y0) + (var(--y1) - var(--y0)) * var(--pan)), 0) scale(var(--zoom))",
+            transformOrigin: "50% 78%",
+          } as React.CSSProperties
+        }
+      >
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/media/mountain-m.jpg" />
+          <img
+            src="/media/mountain.jpg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute left-0 top-0 h-[max(100svh,105.8vw)] w-full object-cover"
+          />
+        </picture>
+      </div>
+
+      <p className="c-sub font-display absolute bottom-[14vh] left-[calc(var(--pad)+1.6vw)] max-w-[20ch] text-[clamp(24px,3.2vw,56px)] leading-[1.1] max-md:inset-x-5 max-md:bottom-[16svh] max-md:left-5">
+        <Words text="More than fifteen years of building. None of it in a straight line." />
+      </p>
+
+      <h2 data-depth="-14" className="c-title font-display absolute inset-x-0 top-[13vh] text-center text-[clamp(44px,7vw,140px)] leading-[0.95] max-md:top-[14svh]">
+        <span className="c-title-line block">{CLIMB.title[0]}</span>{" "}
+        <em className="c-title-line block">{CLIMB.title[1]}</em>
+      </h2>
+
+      <div className="c-chart absolute inset-x-[9vw] bottom-[14vh] h-[30vh] max-md:inset-x-7 max-md:bottom-[13svh] max-md:h-[30svh]">
+        <div className="c-trace-wrap absolute inset-0">
+          <svg viewBox="0 0 1000 300" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
+            <path d={TRACE} stroke="#ece7dd" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
+        <svg viewBox="0 0 1000 300" preserveAspectRatio="none" className="c-ahead absolute inset-0 h-full w-full overflow-visible" fill="none">
+          <path d={AHEAD} stroke="#e8a25c" strokeWidth="1.6" strokeDasharray="5 6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+        {NOTES.map((n) => (
+          <div key={n.year} className="c-note absolute" style={{ left: `${n.x / 10}%`, top: `${n.y / 3}%` }}>
+            <span className="absolute left-0 top-0 block h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ember shadow-[0_0_0_5px_rgba(232,162,92,.22)]" />
+            <span className={`eyebrow absolute whitespace-nowrap text-bone [text-shadow:0_1px_10px_rgba(0,0,0,.8)] ${n.labelPosition}`}>
+              <span className="text-ember">{n.year}</span> · {n.label}
+            </span>
+          </div>
+        ))}
+        <span className="c-axis absolute inset-x-0 bottom-[-14px] block h-px origin-left bg-bone/[0.35]" />
+        {CLIMB.years.map((y, i) => (
+          <span
+            key={y}
+            className={`c-year eyebrow absolute bottom-[-40px] -translate-x-1/2 text-bone/75 ${i % 2 ? "max-md:hidden" : ""} ${i > 5 ? "!text-ember" : ""}`}
+            style={{ left: `${(i / (CLIMB.years.length - 1)) * 100}%` }}
+          >
+            {y}
+          </span>
+        ))}
+      </div>
+
+      <div className="c-flare pointer-events-none absolute left-1/2 top-[34%] h-[90vmax] w-[90vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,236,206,.95)_0%,rgba(244,186,120,.5)_34%,rgba(232,162,92,0)_70%)] opacity-0 mix-blend-screen" />
+    </Chapter>
+  );
+}

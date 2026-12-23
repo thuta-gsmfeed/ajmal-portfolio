@@ -76,7 +76,7 @@ export function CaseStudyPage({ product }: { product: Product }) {
       </section>
 
       <section className="case-study__metrics section-light border-y border-black/10 py-16 md:py-24">
-        <div className="container grid gap-8 md:grid-cols-3">
+        <div className="case-study__metric-grid container grid gap-8">
           {product.metrics.map((metric, index) => (
             <motion.div key={metric.label} initial={reducedMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.45 }} transition={{ delay: index * 0.08, duration: 0.65 }} className="border-l border-cyan-700/35 pl-5">
               <strong className="case-study__metric block font-medium text-cyan-800">{metric.value}</strong>
@@ -99,7 +99,7 @@ export function CaseStudyPage({ product }: { product: Product }) {
               {product.details.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
             {product.features && (
-              <div className="mt-14 grid gap-4 sm:grid-cols-2">
+              <div className="case-study__feature-grid mt-14 grid gap-4">
                 {product.features.map((feature, index) => (
                   <motion.article key={feature.title} initial={reducedMotion ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ delay: index * 0.06 }} className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
                     <span className="font-mono text-sm text-cyan-200">0{index + 1}</span>

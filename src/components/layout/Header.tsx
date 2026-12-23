@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
   const logo = useRef<HTMLSpanElement>(null);
@@ -124,7 +123,6 @@ export function Header() {
           </a>
 
           <div className="header-actions pointer-events-auto">
-            {/* <ThemeToggle /> */}
             <a
               href="#contact"
               onClick={(event) => scrollToSection(event, "contact")}

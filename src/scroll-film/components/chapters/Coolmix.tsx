@@ -1,0 +1,111 @@
+"use client";
+
+import { useRef } from "react";
+import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
+import { Lines } from "@/scroll-film/components/Kinetic";
+import PackingScene from "@/scroll-film/components/PackingScene";
+import { PACK } from "@/scroll-film/lib/data";
+import { norm } from "@/scroll-film/lib/gsap";
+
+const LEN = 9.5;
+const DUR = 14.3;
+const F0 = 0.7;
+const F1 = 6.3;
+/** film seconds → viewports */
+const at = (t: number) => F0 + (Math.min(t, DUR) / DUR) * (F1 - F0);
+
+const script = (
+  <>
+    <h2>Coolmix — Apple wholesale, packed and ready</h2>
+    {PACK.map((s) => (
+      <div key={s.h.join(" ")}>
+        <h3>{s.h.join(" ")}</h3>
+        <p>{s.p}</p>
+      </div>
+    ))}
+  </>
+);
+
+export default function Coolmix({ reduced }: { reduced: boolean }) {
+  const packingProgress = useRef(0);
+  const handoff = useRef(0);
+
+  const build = ({ tl, q, stage }: BuildCtx) => {
+    // The preceding chapter carries its original logo here before this stage appears.
+    tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.95);
+    tl.fromTo(q(".p-scene"), { opacity: 0 }, { opacity: 1, duration: 0.55 }, 0.95);
+    tl.fromTo(q(".p-glow"),
+      { opacity: 0.35, yPercent: 0 },
+      { opacity: 0, yPercent: -65, duration: 1.6, ease: "power1.inOut" },
+      1.0,
+    );
+    tl.fromTo(q(".p-tagline"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.1, ease: "power3.out" }, 1.0)
+      .to(q(".p-intro"), { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.25, ease: "power1.in" }, at(PACK[0].a) - 0.3);
+
+    q(".p-cap").forEach((el, i) => {
+      const s = PACK[i];
+      const a = at(s.a);
+      tl.fromTo(el.querySelectorAll(".ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.4, stagger: 0.08, ease: "power4.out" }, a)
+        .fromTo(el.querySelectorAll(".p-fade"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: "power2.out" }, a + 0.14);
+      if (s.b < DUR) tl.to(el, { opacity: 0, y: -22, filter: "blur(8px)", duration: 0.16, ease: "power1.in" }, at(s.b) - 0.14);
+    });
+    // Finish packing, pause on the pallet, then zoom into the truck's first frame.
+    tl.to(q(".p-cap"), { opacity: 0, duration: 0.3 }, 6.6)
+      .to(q(".p-scene"), { opacity: 0, duration: 0.38, ease: "power1.inOut" }, 8.1)
+      .fromTo(q(".p-handoff"), { opacity: 0 }, { opacity: 1, duration: 0.42, ease: "power1.inOut" }, 8.48);
+  };
+
+  const onProgress = (s: number) => {
+    packingProgress.current = norm(s, F0, F1);
+    handoff.current = norm(s, 6.7, 8.1);
+  };
+
+  return (
+    <Chapter
+      id="coolmix"
+      enter="none"
+      overlap={2}
+      label="Coolmix — In stock. In bulk."
+      len={LEN}
+      reduced={reduced}
+      still="/media/pack-last.jpg"
+      sr={script}
+      build={build}
+      onProgress={onProgress}
+      stageClassName="!bg-black"
+    >
+      <div className="p-scene absolute inset-0">
+        <PackingScene progress={packingProgress} handoff={handoff} />
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/media/truck-v4-poster.jpg" alt="" loading="lazy" decoding="async" aria-hidden="true" className="p-handoff pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0" />
+      <div
+        aria-hidden="true"
+        className="p-glow pointer-events-none absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(60%_70%_at_50%_0%,rgba(232,162,92,.5),rgba(232,162,92,0))] opacity-[0.35]"
+      />
+
+      <div className="p-intro absolute w-[clamp(220px,23vw,390px)] left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 max-md:left-5 max-md:top-[24svh]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/coolmix-supplied-white.svg" alt="coolmix" className="p-logo block h-auto w-full origin-center" />
+        <p className="p-tagline whitespace-nowrap mt-[clamp(18px,3vh,34px)] text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">Apple wholesale <span className="mx-2 text-coolmix">·</span> packed and ready</p>
+      </div>
+
+      <div className="absolute left-[calc(var(--pad)+1.6vw)] top-1/2 w-[min(40vw,640px)] -translate-y-1/2 max-md:inset-x-5 max-md:top-[14svh] max-md:w-auto max-md:translate-y-0">
+        {PACK.map((s, i) => (
+          <div key={i} className="p-cap absolute left-0 top-0 w-full -translate-y-1/2 will-change-transform max-md:translate-y-0">
+            <h3 className="font-display text-[clamp(44px,6.2vw,124px)] leading-[0.94] max-md:text-[13vw]">
+              <Lines lines={s.h} />
+            </h3>
+            <p className="p-fade mt-[clamp(14px,2.6vh,30px)] max-w-[34ch] text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">{s.p}</p>
+            {s.link && (
+              <p className="p-fade eyebrow mt-[clamp(14px,2.4vh,26px)] flex items-center gap-3 text-coolmix">
+                {s.link} <span aria-hidden="true">→</span>
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+
+    </Chapter>
+  );
+}

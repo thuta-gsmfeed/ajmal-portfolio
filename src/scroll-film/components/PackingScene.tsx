@@ -1,0 +1,86 @@
+"use client";
+
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { gsap } from "@/scroll-film/lib/gsap";
+import type { PackingScene as Scene } from "@/scroll-film/lib/packing/scene";
+
+/** Coolmix's live photo-layer and Three.js packing scene, driven by chapter progress. */
+export default function PackingScene({ progress, handoff }: { progress: RefObject<number>; handoff: RefObject<number> }) {
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const stage = root.current;
+    const webgl = canvas.current;
+    if (!stage || !webgl) return;
+    let scene: Scene | undefined;
+    let cancelled = false;
+    let loading = false;
+    let visible = false;
+    const render = () => {
+      if (!scene || !visible) return;
+      scene.render(progress.current);
+      const bounds = scene.handoffBounds();
+      const w = stage.clientWidth, h = stage.clientHeight;
+      // Measured top-face bounds in the truck video’s 1920 × 1076 opening frame.
+      const cover = Math.max(w / 1920, h / 1076);
+      const left = (w - 1920 * cover) / 2 + 245 * cover;
+      const top = (h - 1076 * cover) / 2 + 153 * cover;
+      const sx = 1495 * cover / Math.max(1, bounds.right - bounds.left);
+      const sy = 567 * cover / Math.max(1, bounds.bottom - bounds.top);
+      const t = handoff.current;
+      const eased = t * t * (3 - 2 * t);
+      stage.style.transformOrigin = "0 0";
+      stage.style.transform = `matrix(${1 + (sx - 1) * eased},0,0,${1 + (sy - 1) * eased},${(left - bounds.left * sx) * eased},${(top - bounds.top * sy) * eased})`;
+    };
+    const resize = new ResizeObserver(() => {
+      scene?.resize();
+      render();
+    });
+    resize.observe(stage);
+    const observer = new IntersectionObserver(async ([entry]) => {
+      visible = entry.isIntersecting;
+      if (!visible || loading || scene) return;
+      loading = true;
+      let created: Scene | undefined;
+      try {
+        const { createPackingScene } = await import("@/scroll-film/lib/packing/scene");
+        if (cancelled) return;
+        created = await createPackingScene({ hero: stage, stage, canvas: webgl });
+        if (cancelled) {
+          created.dispose();
+          return;
+        }
+        scene = created;
+        scene.render(progress.current);
+        setReady(true);
+      } catch {
+        created?.dispose();
+        scene = undefined;
+      } finally {
+        loading = false;
+      }
+    }, { rootMargin: "100% 0px" });
+    observer.observe(stage);
+    gsap.ticker.add(render);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      resize.disconnect();
+      gsap.ticker.remove(render);
+      scene?.dispose();
+    };
+  }, [progress, handoff]);
+
+  return (
+    <div ref={root} className="absolute inset-0" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/media/pack-poster.jpg" alt="" loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover ${ready ? "invisible" : ""}`} />
+      <div className={`absolute inset-0 ${ready ? "" : "invisible"}`}>
+        <canvas className="packing-photo-layers absolute inset-0 h-full w-full" />
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+      </div>
+    </div>
+  );
+}

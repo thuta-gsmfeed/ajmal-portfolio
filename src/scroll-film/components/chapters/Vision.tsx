@@ -1,0 +1,126 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element */
+import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
+import { Lines, Words } from "@/scroll-film/components/Kinetic";
+import { VISION } from "@/scroll-film/lib/data";
+
+const LEN = 5;
+
+const script = (
+  <>
+    <h2>{VISION.title.join(" ")}</h2>
+    {VISION.body.map((p) => (
+      <p key={p}>{p}</p>
+    ))}
+    <p>coolmix · projectmix · gsmfeed · Dubai Marina Yachts</p>
+  </>
+);
+
+export default function Vision({ reduced }: { reduced: boolean }) {
+  const build = ({ tl, q, stage }: BuildCtx) => {
+    const logo = q(".is-lead img")[0] as HTMLImageElement;
+    let destination: { x: number; y: number; scale: number } | undefined;
+    const landing = () => {
+      if (destination) return destination;
+      const target = document.querySelector<HTMLImageElement>("#coolmix .p-logo");
+      const targetStage = target?.closest<HTMLElement>(".stage");
+      if (!target || !targetStage) return { x: 0, y: 0, scale: 1 };
+      const from = logo.getBoundingClientRect();
+      const fromStage = stage.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      const toStage = targetStage.getBoundingClientRect();
+      destination = {
+        x: to.left + to.width / 2 - toStage.left - (from.left + from.width / 2 - fromStage.left),
+        y: to.top + to.height / 2 - toStage.top - (from.top + from.height / 2 - fromStage.top),
+        scale: to.width / logo.offsetWidth,
+      };
+      return destination;
+    };
+    // Keep the feathered edge ahead of the mountain as its sticky frame exits.
+    gsap.fromTo(stage,
+      { "--vision-feather": "100%", "--vision-solid": "100%" },
+      {
+        "--vision-feather": "-36%",
+        "--vision-solid": "0%",
+        ease: "none",
+        scrollTrigger: {
+          trigger: stage.parentElement,
+          start: "top top",
+          end: () => `+=${stage.offsetHeight * 0.8}`,
+          scrub: true,
+        },
+      },
+    );
+    tl.fromTo(q(".v-glow"), { opacity: 1 }, { opacity: 0.35, duration: 2 }, 0.4)
+      .fromTo(q(".v-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.12, ease: "power4.out" }, 0.85)
+      .to(q(".v-title"), { yPercent: -60, opacity: 0, filter: "blur(10px)", duration: 0.4, ease: "power2.in" }, 1.6)
+      .fromTo(q(".v-body .w"), { opacity: 0.12 }, { opacity: 1, duration: 0.12, stagger: 0.014 }, 1.85)
+      .fromTo(q(".v-body"), { y: 40 }, { y: -40, duration: 1.2 }, 1.75)
+      .fromTo(q(".v-body"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.75)
+      .to(q(".v-body"), { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power1.in" }, 2.7)
+      // one line, four companies
+      .fromTo(q(".v-line"), { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.inOut" }, 2.85)
+      .fromTo(q(".v-eyebrow"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.9)
+      .fromTo(
+        q(".v-brand"),
+        { opacity: 0, z: -520, yPercent: 60, rotationX: -38 },
+        { opacity: 1, z: 0, yPercent: 0, rotationX: 0, duration: 0.6, stagger: 0.14, ease: "power3.out" },
+        2.95,
+      )
+      .fromTo(q(".v-node"), { scale: 0 }, { scale: 1, duration: 0.25, stagger: 0.14, ease: "back.out(3)" }, 3.05)
+      // the first of them steps forward
+      .to(q(".v-brand:not(.is-lead), .v-line, .v-node, .v-eyebrow"), { opacity: 0, duration: 0.4 }, 4.05)
+      .to(logo, {
+        x: () => landing().x,
+        y: () => landing().y,
+        scale: () => landing().scale,
+        duration: 0.95,
+        ease: "power2.inOut",
+      }, 4.0);
+  };
+
+  return (
+    <Chapter id="vision" label="One Vision. Multiple Businesses." len={LEN} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="vision-stage">
+      <div className="v-glow absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(60%_70%_at_50%_0%,rgba(232,162,92,.5),rgba(232,162,92,0))]" />
+
+      <h2 className="v-title font-display absolute inset-0 flex flex-col items-center justify-center text-center text-[clamp(44px,7.6vw,156px)] leading-[0.95] max-md:text-[13.5vw]">
+        <Lines lines={[VISION.title[0], <em key="m" className="text-ember">{VISION.title[1]}</em>]} />
+      </h2>
+
+      <div className="v-body absolute inset-0 flex flex-col items-center justify-center gap-[1.1em] px-6 text-center opacity-0">
+        {VISION.body.map((p) => (
+          <p key={p} className="font-display max-w-[30ch] text-[clamp(22px,2.7vw,48px)] leading-[1.16] max-md:max-w-[24ch]">
+            <Words text={p} />
+          </p>
+        ))}
+      </div>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center [perspective:1400px]">
+        <p className="v-eyebrow eyebrow mb-[clamp(28px,6vh,64px)] text-bone/60">One vision <span className="mx-2 text-ember">·</span> four companies</p>
+        <div className="v-brand-layout relative [transform-style:preserve-3d]">
+          <span className="v-line absolute inset-x-0 top-[-22px] block h-px origin-left bg-bone/30 max-lg:hidden" />
+          <div className="absolute inset-x-0 top-[-22px] grid h-px grid-cols-4 items-center justify-items-center gap-x-[var(--film-gap)] max-lg:hidden" aria-hidden="true">
+            {[0, 1, 2, 3].map((index) => (
+              <span key={index} className="v-node block h-[7px] w-[7px] rounded-full bg-ember" />
+            ))}
+          </div>
+          <ul className="v-brand-grid grid items-center justify-items-center [transform-style:preserve-3d]">
+            <li className="v-brand is-lead relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+              <img src="/brand/coolmix-supplied-white.svg" alt="coolmix" loading="lazy" className="h-[clamp(37px,4.8vw,82px)] w-full scale-[0.8] object-contain" />
+            </li>
+            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+              <img src="/brand/projectmix-supplied-white.svg" alt="projectmix" loading="lazy" className="h-[clamp(32px,3.9vw,68px)] w-full scale-[0.8] object-contain" />
+            </li>
+            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+              <img src="/brand/gsmfeed-supplied-white.svg" alt="gsmfeed" loading="lazy" className="h-[clamp(26px,3.2vw,56px)] w-[85%] scale-[0.8] object-contain" />
+            </li>
+            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+              <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="h-[clamp(25px,3vw,51px)] w-full scale-[0.8] object-contain" />
+            </li>
+          </ul>
+        </div>
+      </div>
+    </Chapter>
+  );
+}

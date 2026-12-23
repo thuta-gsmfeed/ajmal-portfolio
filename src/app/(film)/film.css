@@ -1,0 +1,483 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-display: var(--font-instrument), "Iowan Old Style", "Times New Roman", serif;
+  --font-caption: var(--font-cinzel), "Trajan Pro", serif;
+
+  --color-ink: #060606;
+  --color-bone: #ece7dd;
+  --color-ash: #9b968c;
+  --color-ember: #e8a25c;
+  --color-coolmix: #2f7bf0;
+  --color-gsm: #a583ff;
+
+  --ease-film: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --pad: 18px;
+  --film-gap: 20px;
+  --film-content-max: 100%;
+  --journey-bar-height: clamp(80px, 9svh, 120px);
+}
+
+.v-brand-layout {
+  width: min(calc(100% - 2 * var(--pad)), var(--film-content-max));
+}
+.v-brand-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 4svh, 40px) var(--film-gap);
+}
+
+@media (min-width: 600px) {
+  :root { --pad: 24px; --film-gap: 24px; --film-content-max: 540px; }
+  .v-brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  :root { --pad: 28px; --film-gap: 32px; --film-content-max: 680px; }
+}
+@media (min-width: 1024px) {
+  :root { --pad: 32px; --film-gap: 36px; --film-content-max: 880px; }
+  .v-brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  :root { --pad: 40px; --film-gap: 48px; --film-content-max: 1120px; }
+}
+@media (min-width: 1536px) {
+  :root { --pad: 44px; --film-gap: 56px; --film-content-max: 1275px; }
+}
+
+
+html {
+  background: #060606;
+  color: #ece7dd;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  background: #060606;
+}
+
+::selection {
+  background: #e8a25c;
+  color: #060606;
+}
+
+/* ───────────── Lenis ───────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ───────────── Accessibility ───────────── */
+.focus-ring:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #e8a25c;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  left: var(--pad);
+  top: 12px;
+  z-index: 200;
+  transform: translateY(-200%);
+  background: #ece7dd;
+  color: #060606;
+  padding: 10px 16px;
+  font-size: 13px;
+  border-radius: 6px;
+  transition: transform 0.25s var(--ease-film);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Links that live in the screen-reader script of a pinned scene surface as a
+   visible chip when a keyboard user reaches them. */
+.sr-script a:focus {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 120;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 12px 18px;
+  clip: auto;
+  clip-path: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  background: #ece7dd;
+  color: #060606;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+/* ───────────── Type ───────────── */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 0.72vw, 12px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.ln-mask {
+  display: block;
+  overflow: hidden;
+  /* room for descenders + italics inside the mask */
+  padding: 0.08em 0.08em 0.14em;
+  margin: -0.08em -0.08em -0.14em;
+}
+.ln {
+  display: block;
+  will-change: transform;
+}
+.w,
+.ch {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+.wd {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ───────────── Film surface ───────────── */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(6) infinite;
+  mix-blend-mode: overlay;
+}
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4%, 3%, 0); }
+  40% { transform: translate3d(3%, -5%, 0); }
+  60% { transform: translate3d(-2%, 6%, 0); }
+  80% { transform: translate3d(5%, 2%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.stage {
+  contain: layout paint;
+  background: #060606;
+}
+.vision-stage {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--vision-feather, 100%),
+    #000 var(--vision-solid, 100%)
+  );
+}
+.stage video,
+.stage img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Captions overlaid on the film, matched to the ones burnt into it */
+.film-caption {
+  font-family: var(--font-caption);
+  font-weight: 500;
+  font-size: 62px;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 3px 5px rgba(0, 0, 0, 0.85), 0 0 22px rgba(0, 0, 0, 0.55);
+}
+
+/* ───────────── Chapter rail ───────────── */
+.rail-btn {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 18px;
+  cursor: pointer;
+  transition: height 0.6s var(--ease-film);
+}
+.rail-btn::before {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background 0.4s, width 0.4s var(--ease-film);
+}
+.rail-btn.is-past::before {
+  background: rgba(255, 255, 255, 0.8);
+}
+.rail-btn.is-active {
+  height: 58px;
+}
+.rail-btn .rail-fill {
+  position: absolute;
+  right: 6px;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  border-radius: 2px;
+  background: #fff;
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.rail-btn:hover::before,
+.rail-btn:focus-visible::before {
+  width: 8px;
+  background: #fff;
+}
+.rail-tip {
+  position: absolute;
+  right: 30px;
+  top: 50%;
+  transform: translate(8px, -50%);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.4s var(--ease-film);
+}
+.rail-btn:hover .rail-tip,
+.rail-btn:focus-visible .rail-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+@media (max-width: 767px) {
+  .rail-btn { width: 22px; height: 14px; }
+  .rail-btn.is-active { height: 38px; }
+  .rail-btn::before, .rail-btn .rail-fill { right: 5px; }
+  .rail-tip { display: none; }
+}
+
+/* ───────────── Route strip (reel one) ───────────── */
+.route-stop .dot {
+  transition: background 0.4s, transform 0.5s var(--ease-film);
+}
+.route-stop .code {
+  transition: opacity 0.4s, color 0.4s;
+  opacity: 0.38;
+}
+.route-stop.is-on .dot {
+  background: #ece7dd;
+}
+.route-stop.is-on .code {
+  opacity: 0.8;
+}
+.route-stop.is-now .dot {
+  background: #e8a25c;
+  transform: scale(1.9);
+}
+.route-stop.is-now .code {
+  opacity: 1;
+  color: #e8a25c;
+}
+
+/* ───────────── Scroll cue ───────────── */
+.cue-line {
+  position: relative;
+  overflow: hidden;
+}
+.cue-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ece7dd;
+  animation: cue 2.2s var(--ease-film) infinite;
+}
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  55% { transform: translateY(0); }
+  100% { transform: translateY(100%); }
+}
+
+/* caret in the search field */
+.caret {
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ───────────── Reduced motion: a still, readable edition ───────────── */
+.reduced-copy h1 {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.3em;
+}
+.reduced-copy h2 {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+.reduced-copy h3 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3.4vw, 36px);
+  line-height: 1.1;
+  margin-top: 0.6em;
+}
+.reduced-copy p {
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.65;
+  color: rgba(236, 231, 221, 0.86);
+}
+.reduced-copy strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e8a25c;
+  margin-bottom: 4px;
+}
+.reduced-copy a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .cue-line::after,
+  .caret {
+    animation: none;
+  }
+}
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Previous portfolio globe, adapted to the film stage. */
+.borders-shipping-globe .network-globe {
+  --events-globe-size:660px;
+  --network-globe-side:min(920px,calc(100svh - 160px),54vw);
+  --network-route-gutter:clamp(72px,6vw,120px);
+  position:absolute;
+  top:50%;
+  right:calc((var(--network-route-gutter) * -1) - clamp(28px,4vw,88px));
+  width:calc(var(--network-globe-side) + (var(--network-route-gutter) * 2));
+  height:var(--network-globe-side);
+  overflow:hidden;
+  cursor:grab;
+  transform:translateY(-50%);
+  touch-action:none;
+}
+.borders-shipping-globe .network-globe:active { cursor:grabbing; }
+.borders-shipping-globe .network-globe__canvas { position:relative; z-index:2; display:block; width:100%; height:100%; cursor:grab; touch-action:none; }
+.borders-shipping-globe .network-globe__canvas.is-dragging { cursor:grabbing; }
+.borders-shipping-globe .network-globe__shadow {
+  position:absolute;
+  z-index:1;
+  top:50%;
+  left:50%;
+  width:var(--events-globe-size);
+  height:var(--events-globe-size);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.borders-shipping-globe .network-globe__shadow--orange {
+  background:#000;
+  box-shadow:.081rem -.081rem .162rem #ffbc75,.647rem -.647rem 1.3rem #ff834a,inset -2rem 5.5rem 3.8rem -4.2rem #ef541b,inset -3rem 5.6rem 8rem .57rem #321500;
+}
+.borders-shipping-globe .network-globe__shadow--blue { box-shadow:inset 2rem -7.1rem 7.2rem -2.4rem #012fff,inset 4rem -18.8rem 14.2rem -4.1rem #021777; }
+.borders-shipping-globe .network-globe__shadow--blue-plus {
+  background:#000;
+  box-shadow:-.081rem .081rem .24rem -2.5rem #75bcff,-.323rem .323rem 1.3rem -3.1rem #4781ff,-.647rem .97rem 3.2rem #0046dd,inset 1.5rem -2.6rem 5rem -2.1rem #8dedff;
+  mix-blend-mode:plus-lighter;
+}
+.borders-shipping-globe .network-globe__shadow--orange-plus { background:#000; box-shadow:inset -1.5rem 2.8rem 2.3rem -2.1rem #ffd1b0; mix-blend-mode:plus-lighter; }
+.borders-shipping-globe .network-globe__labels { position:absolute; z-index:3; inset:0; overflow:hidden; pointer-events:none; }
+.borders-shipping-globe .network-globe__labels .events-globe-label {
+  position:absolute;
+  z-index:2;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:2px;
+  padding:4px 7px;
+  transform:translate(-50%,calc(-100% - 7px));
+  background:rgba(2,5,11,.88);
+  box-shadow:0 4px 14px rgba(0,0,0,.34);
+  color:#fff;
+  font-size:10px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity .14s ease;
+}
+.borders-shipping-globe .network-globe__labels .events-globe-label.is-visible { opacity:1; }
+.borders-shipping-globe .network-globe__loading { position:absolute; z-index:4; inset:0; display:grid; place-items:center; color:rgba(255,255,255,.5); font-size:12px; letter-spacing:.14em; text-transform:uppercase; pointer-events:none; }
+.borders-shipping-globe .network-globe__loading[hidden] { display:none; }
+.borders-shipping-globe .network-globe {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+@media (max-width: 767px) {
+  .borders-shipping-globe .network-globe__canvas { touch-action: pan-y; }
+  .borders-shipping-globe .events-globe-label { font-size: 8px; }
+}
+
+/* Carry the outgoing white canvas beneath the angled globe reveal. */
+@media (prefers-reduced-motion: no-preference) {
+  #projectmix { position: relative; }
+  #projectmix::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 100svh;
+    background: #fff;
+    pointer-events: none;
+  }
+}
+
+/* Projectmix shares one full-width canvas from the brand intro to its tour. */
+#projectmix { background: #fff; }
+#projectmix .pm-tour-canvas { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  #network .n-download { position: sticky; top: 0; }
+  #projectmix { margin-top: -100svh; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #network .n-download-scene { margin-top: -100svh; }
+  #network .n-download { height: 100svh; }
+}
