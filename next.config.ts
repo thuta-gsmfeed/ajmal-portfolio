@@ -4,6 +4,15 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   async headers() {
     return [{
+      source: "/media-cache-sw.js",
+      headers: [
+        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        { key: "Service-Worker-Allowed", value: "/" },
+      ],
+    }, {
+      source: "/media-cache-manifest.json",
+      headers: [{ key: "Cache-Control", value: "no-cache" }],
+    }, {
       source: "/:directory(media|images|videos|brand|data|vendor)/:file*",
       headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
     }];

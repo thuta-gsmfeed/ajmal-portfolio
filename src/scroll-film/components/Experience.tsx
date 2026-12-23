@@ -19,11 +19,13 @@ import Yachts from "@/scroll-film/components/chapters/Yachts";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
 import { scroller } from "@/scroll-film/lib/scroll";
+import { startMediaLoading } from "@/scroll-film/lib/media-loader";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export default function Experience() {
   const reduced = useReducedMotion();
+  useEffect(() => startMediaLoading(reduced), [reduced]);
 
   useIsoLayoutEffect(() => {
     if (reduced) return;

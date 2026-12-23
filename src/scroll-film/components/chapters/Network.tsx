@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { tourMarkup } from "@/scroll-film/lib/gsmfeed/markup";
-import { mountTour } from "@/scroll-film/lib/gsmfeed/tour";
+import { mountNearViewport } from "@/scroll-film/lib/mountNearViewport";
 import { GSM } from "@/scroll-film/lib/data";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 
@@ -12,7 +12,14 @@ export default function Network({ reduced }: { reduced: boolean }) {
   useLayoutEffect(() => {
     const container = host.current;
     if (!container) return;
-    const cleanup = mountTour(container);
+    const cleanup = mountNearViewport(container, async () => {
+      const { mountTour } = await import("@/scroll-film/lib/gsmfeed/tour");
+      return () => {
+        const unmount = mountTour(container);
+        ScrollTrigger.refresh();
+        return unmount;
+      };
+    });
     return () => {
       cleanup();
       container.innerHTML = tourMarkup;

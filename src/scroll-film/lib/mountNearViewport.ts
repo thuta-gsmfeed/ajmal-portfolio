@@ -14,7 +14,7 @@ export function mountNearViewport(element: HTMLElement, load: () => Promise<() =
     if (!entry.isIntersecting) return;
     observer.disconnect();
     void start();
-  }, { rootMargin: "200% 0px" });
+  }, { rootMargin: "75% 0px" });
   observer.observe(element);
   return () => {
     disposed = true;

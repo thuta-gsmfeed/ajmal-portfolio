@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
+import { prepareVideoSource, prioritizeVideo, videoSource } from "@/scroll-film/lib/media-loader";
 
 export type ScrubHandle = {
   /** Ask the film to settle on this time (seconds). */
@@ -18,13 +19,6 @@ type Props = {
   fit?: "cover" | "contain";
 };
 
-function pickSource(name: string) {
-  const mobile = window.matchMedia("(max-width: 767px)").matches;
-  const probe = document.createElement("video");
-  const h264 = probe.canPlayType('video/mp4; codecs="avc1.640028"') !== "";
-  return h264 ? `/media/${name}${mobile ? "-m" : ""}.mp4` : `/media/${name}.webm`;
-}
-
 /**
  * A film scrubbed by scroll. The browser can buffer or request byte ranges
  * when seeking. Frequent keyframes keep the eased playhead responsive.
@@ -38,6 +32,7 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
   const near = useRef(false);
   const [showPoster, setShowPoster] = useState(name === "journey");
   const [src, setSrc] = useState<string | null>(null);
+  const [buffer, setBuffer] = useState(false);
   const [pos, setPos] = useState(position);
 
   useImperativeHandle(
@@ -54,21 +49,29 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    let cancelled = false;
     if (mobilePosition && window.matchMedia("(max-width: 767px)").matches) setPos(mobilePosition);
-
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
 
     const soon = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
           soon.disconnect();
           setShowPoster(true);
-          if (!conn?.saveData) setSrc(pickSource(name));
+          void prepareVideoSource(name).then(source => { if (!cancelled) setSrc(source); });
         }
       },
-      { rootMargin: "200% 0px 200% 0px" },
+      { rootMargin: "75% 0px" },
     );
-    const visible = new IntersectionObserver(([e]) => (near.current = e.isIntersecting), {
+    const visible = new IntersectionObserver(([e]) => {
+      near.current = e.isIntersecting;
+      setBuffer(e.isIntersecting);
+      if (e.isIntersecting) {
+        prioritizeVideo(videoSource(name));
+        // An off-screen speculative request may have yielded to a skipped-to
+        // section. Retry playback when this section is visited again.
+        if (video.error && video.hasAttribute("src")) video.load();
+      }
+    }, {
       rootMargin: "25% 0px",
     });
     soon.observe(video);
@@ -83,6 +86,7 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
     window.addEventListener("touchstart", unlock, { passive: true });
 
     return () => {
+      cancelled = true;
       soon.disconnect();
       visible.disconnect();
       window.removeEventListener("touchstart", unlock);
@@ -111,8 +115,9 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
       src={src ?? undefined}
       poster={showPoster ? `/media/${name}-poster.jpg` : undefined}
       muted
+      crossOrigin="anonymous"
       playsInline
-      preload={src ? "auto" : "none"}
+      preload={src ? buffer ? "auto" : "metadata" : "none"}
       aria-hidden="true"
       tabIndex={-1}
       disablePictureInPicture

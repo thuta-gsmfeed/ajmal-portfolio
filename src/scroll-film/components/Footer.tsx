@@ -53,7 +53,7 @@ export default function Footer({ reduced }: { reduced: boolean }) {
         <h2 className="ft-head font-display text-[clamp(48px,9.2vw,190px)] leading-[0.92] tracking-[-0.02em]">
           <Lines lines={[FOOTER.head[0], <em key="f">{FOOTER.head[1]}</em>]} />
         </h2>
-        <p className="ft-fade mx-auto mt-[clamp(22px,4vh,44px)] max-w-[44ch] text-[clamp(16px,1.3vw,21px)] leading-[1.55] text-ink/70">{FOOTER.body}</p>
+        <p className="ft-fade mx-auto mt-[clamp(22px,4vh,44px)] max-w-[44ch] text-[clamp(16px,1.3vw,21px)] leading-[1.55] text-ink/70">{FOOTER.body}<br />{FOOTER.closing}</p>
       </div>
 
       <div className="ft-fade flex w-full max-w-[var(--film-content-max)] flex-wrap items-center justify-between gap-x-[var(--film-gap)] gap-y-4 border-t border-ink/[0.15] pt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/60 max-lg:justify-center">

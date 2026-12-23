@@ -27,14 +27,14 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
 
     let ready = document.fonts?.status !== "loading";
     void document.fonts?.ready.then(() => { ready = true; });
-    const bail = window.setTimeout(() => { ready = true; }, 900);
+    const bail = window.setTimeout(() => { ready = true; }, 300);
 
     let shown = 0;
     let leaving = false;
     let exit: gsap.core.Timeline | undefined;
     const tick = () => {
       const goal = ready ? 1 : 0.75;
-      shown += (goal - shown) * 0.14;
+      shown += (goal - shown) * 0.3;
       if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
       if (fill.current) fill.current.style.clipPath = `inset(${(1 - shown) * 100}% 0 0 0)`;
       if (shown >= 0.999 && !leaving) {
@@ -55,11 +55,11 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
               scroller.lenis?.start();
             },
           })
-          .to(mark.current, { ...landing, duration: 1.2, ease: "power3.inOut" }, 0)
+          .to(mark.current, { ...landing, duration: 0.45, ease: "power3.inOut" }, 0)
           .to(".pl-meta", { opacity: 0, duration: 0.3 }, 0)
-          .to(root.current?.querySelector(".pl-backdrop") ?? null, { opacity: 0, duration: 0.65, ease: "power2.inOut" }, 0.55)
-          .add(start, 1.2)
-          .set(mark.current, { opacity: 0 }, 1.2);
+          .to(root.current?.querySelector(".pl-backdrop") ?? null, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 0.15)
+          .add(start, 0.45)
+          .set(mark.current, { opacity: 0 }, 0.45);
       }
     };
     gsap.ticker.add(tick);

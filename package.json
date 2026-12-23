@@ -3,13 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/generate-media-cache.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/generate-media-cache.mjs",
     "build": "next build",
+    "prebuild:worker": "node scripts/generate-media-cache.mjs",
     "build:worker": "opennextjs-cloudflare build",
     "preview:worker": "opennextjs-cloudflare preview",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:media-cache": "node --test tests/media-cache.test.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

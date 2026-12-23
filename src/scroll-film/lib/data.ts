@@ -130,7 +130,8 @@ export const BORDERS = {
 
 export const FOOTER = {
   head: ["Let’s Build the", "Future Together"],
-  body: "Whether you’re looking to grow your business, embrace automation, or explore new opportunities, Gholzad.com is here to help.",
+  body: "Whether you’re looking to grow your business, embrace automation, or explore new opportunities,",
+  closing: "Gholzad.com is here to help.",
   social: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/ajmal-gholzad/" },
     { label: "Instagram", href: "https://www.instagram.com/ajmalglobal/" },

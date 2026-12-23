@@ -5,13 +5,14 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false,
   variable: "--font-poppins",
 });
 
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
 const display = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
-const caption = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: "500" });
+const caption = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: "500", preload: false });
 
 export const viewport: Viewport = {
   themeColor: "#030506",

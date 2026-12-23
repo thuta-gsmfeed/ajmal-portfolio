@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRef } from "react";
+import { useNearViewport } from "@/scroll-film/lib/hooks";
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Lines, Words } from "@/scroll-film/components/Kinetic";
 import { BORDERS } from "@/scroll-film/lib/data";
@@ -22,6 +24,8 @@ const script = (
 );
 
 export default function Borders({ reduced }: { reduced: boolean }) {
+  const globeHost = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(globeHost, "75% 0px");
   const build = ({ tl, q, stage }: BuildCtx) => {
     // Sweep the actual globe scene across the product tour with an angled edge.
     tl.fromTo(stage,
@@ -41,9 +45,10 @@ export default function Borders({ reduced }: { reduced: boolean }) {
   return (
     <Chapter id="borders" label="Built Across Borders" len={LEN} enter="custom" reduced={reduced} sr={script} build={build}>
       <div
+        ref={globeHost}
         className="borders-shipping-globe b-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 will-change-transform max-md:right-auto max-md:left-1/2 max-md:top-[-7svh] max-md:h-auto max-md:w-[128vw] max-md:-translate-x-1/2 max-md:translate-y-0"
       >
-        <Globe />
+        {near && <Globe />}
       </div>
 
       <div className="pointer-events-none absolute inset-y-0 left-[calc(var(--pad)+1.6vw)] flex w-[min(40vw,620px)] flex-col justify-center max-md:inset-x-5 max-md:bottom-[5svh] max-md:top-auto max-md:h-[44svh] max-md:w-auto max-md:justify-start">
