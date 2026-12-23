@@ -48,7 +48,8 @@
     ".next-yacht-v2-build/types/**/*.ts",
     ".next-yacht-video-build/types/**/*.ts",
     ".next/types/**/*.ts",
-    "next-env.d.ts"
+    "next-env.d.ts",
+    ".next-vercel-verify/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

@@ -4,6 +4,7 @@
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Lines, Words } from "@/scroll-film/components/Kinetic";
 import { VISION } from "@/scroll-film/lib/data";
+import { gsap } from "@/scroll-film/lib/gsap";
 
 const LEN = 5;
 
