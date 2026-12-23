@@ -29,12 +29,8 @@ export default function Borders({ reduced }: { reduced: boolean }) {
       { clipPath: "polygon(0% 0%, 110% 0%, 110% 100%, -10% 100%)", duration: 0.9, ease: "power2.inOut" }, 0);
     tl.fromTo(q(".b-globe"), { scale: 1.12, opacity: 1 }, { scale: 1, opacity: 1, duration: 1.2, ease: "power2.out" }, 0)
       .fromTo(q(".b-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 0.9)
-      // then: the walk
-      .fromTo(q(".b-legend-then"), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.3 }, 1.1)
       .fromTo(q(".b-s1 > *"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.1, ease: "power2.out" }, 1.25)
       .to(q(".b-s1"), { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, 2.3)
-      // now: the trade
-      .fromTo(q(".b-legend-now"), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.3 }, 2.8)
       .fromTo(q(".b-s2 .w"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.14, stagger: 0.018, ease: "power2.out" }, 2.5)
       .to(q(".b-s2"), { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, 3.3)
       .fromTo(q(".b-s3 .w"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.14, stagger: 0.018, ease: "power2.out" }, 3.45)
@@ -70,14 +66,6 @@ export default function Borders({ reduced }: { reduced: boolean }) {
           </p>
         </div>
 
-        <ul className="eyebrow mt-[clamp(16px,3vh,34px)] flex flex-col gap-[10px] text-bone/70 max-md:absolute max-md:bottom-0 max-md:mt-0 max-md:flex-row max-md:gap-5">
-          <li className="b-legend-then flex items-center gap-3">
-            <span className="block h-[2px] w-7 bg-ember" /> 1998 – 99 <span className="max-md:hidden">· on foot</span>
-          </li>
-          <li className="b-legend-now flex items-center gap-3">
-            <span className="block h-[2px] w-7 bg-bone" /> Today <span className="max-md:hidden">· in trade</span>
-          </li>
-        </ul>
       </div>
 
       <p className="eyebrow pointer-events-none absolute bottom-[clamp(16px,2.6vh,28px)] right-[calc(var(--pad)+4vw)] text-bone/[0.45] max-md:hidden">Drag to turn the globe</p>

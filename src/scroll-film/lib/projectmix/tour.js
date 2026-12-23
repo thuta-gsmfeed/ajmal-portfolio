@@ -258,12 +258,27 @@ const box=container.querySelector('#projectmix-demo'),view=box.querySelector('.p
 const steps=[...box.querySelectorAll('.pm-step')],btns=[...box.querySelectorAll('.pm-nav button')],bars=btns.map(b=>b.querySelector('b'));
 const root=view.attachShadow({mode:'open'});root.innerHTML=`<style>${CSS}</style><div id="stage">${HTML}</div>`;
 const stage=root.getElementById('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:820px)');
+const copyArea=box.querySelector('.pm-steps'),copies=[...box.querySelectorAll('.pm-copy')];
 // On phones the demo sits above the text, so it has to come first in the page.
 const place=()=>small.matches?box.prepend(side):box.append(side);place();small.addEventListener('change',place,{signal:controller.signal});
 const seek=makeDemo(root);
 const resizeObserver=new ResizeObserver(()=>{stage.style.transform=`scale(${view.clientWidth/1080})`});resizeObserver.observe(view);
 let now=0,step=0,last=0,seen=false,raf=0,drawn=-1;
 function pick(){
+  // Keep mobile captions inside the reading area below the sticky demo.
+  // Fade an outgoing caption before its parent pushes it under the demo.
+  if(small.matches&&!calm.matches){
+    const edge=side.getBoundingClientRect().bottom+12;
+    copyArea.style.clipPath=`inset(${Math.max(0,edge-copyArea.getBoundingClientRect().top)}px 0 0)`;
+    copies.forEach(copy=>{
+      const top=parseFloat(getComputedStyle(copy).top)||0;
+      const pushed=Math.max(0,top-copy.getBoundingClientRect().top);
+      copy.style.opacity=String(Math.max(0,1-pushed/24));
+    });
+  }else{
+    copyArea.style.removeProperty('clip-path');
+    copies.forEach(copy=>copy.style.removeProperty('opacity'));
+  }
   const line=small.matches?side.getBoundingClientRect().bottom+innerHeight*.2:innerHeight/2;
   let best=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)best=i});
   step=best;steps.forEach((s,i)=>s.classList.toggle('pm-on',i===best));

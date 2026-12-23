@@ -54,6 +54,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
         return;
       }
       if (direction < 0 && (screen < start || (!busy && finished === 0 && lastDirection === -1))) return;
+      if (!busy && direction > 0 && finalScreen === end && screen >= end - 0.02) return;
       if (direction > 0 && !busy && finished === stops.length - 1 && lastDirection === 1 && closingScreen === end) return;
       if (direction > 0 && (finalDone || (closingDone && finalScreen === closingScreen))) return;
       event.preventDefault();

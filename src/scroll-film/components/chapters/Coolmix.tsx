@@ -84,16 +84,16 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
         className="p-glow pointer-events-none absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(60%_70%_at_50%_0%,rgba(232,162,92,.5),rgba(232,162,92,0))] opacity-[0.35]"
       />
 
-      <div className="p-intro absolute w-[clamp(220px,23vw,390px)] left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 max-md:left-5 max-md:top-[24svh]">
+      <div className="p-intro absolute w-[clamp(220px,23vw,390px)] left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 max-md:inset-x-6 max-md:top-[68svh] max-md:w-auto max-md:translate-y-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/coolmix-supplied-white.svg" alt="coolmix" className="p-logo block h-auto w-full origin-center" />
         <p className="p-tagline whitespace-nowrap mt-[clamp(18px,3vh,34px)] text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">Apple wholesale <span className="mx-2 text-coolmix">·</span> packed and ready</p>
       </div>
 
-      <div className="absolute left-[calc(var(--pad)+1.6vw)] top-1/2 w-[min(40vw,640px)] -translate-y-1/2 max-md:inset-x-5 max-md:top-[14svh] max-md:w-auto max-md:translate-y-0">
+      <div className="p-captions absolute left-[calc(var(--pad)+1.6vw)] top-1/2 w-[min(40vw,640px)] -translate-y-1/2 max-md:inset-x-6 max-md:top-[68svh] max-md:w-auto max-md:translate-y-0">
         {PACK.map((s, i) => (
           <div key={i} className="p-cap absolute left-0 top-0 w-full -translate-y-1/2 will-change-transform max-md:translate-y-0">
-            <h3 className="font-display text-[clamp(44px,6.2vw,124px)] leading-[0.94] max-md:text-[13vw]">
+            <h3 className="font-display text-[clamp(44px,6.2vw,124px)] leading-[0.94] max-md:text-[clamp(32px,8vw,48px)]">
               <Lines lines={s.h} />
             </h3>
             <p className="p-fade mt-[clamp(14px,2.6vh,30px)] max-w-[34ch] text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">{s.p}</p>

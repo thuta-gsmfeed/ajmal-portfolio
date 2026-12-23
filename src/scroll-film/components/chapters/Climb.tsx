@@ -17,9 +17,9 @@ const AHEAD = "M750,58 L812,66 L875,36 L940,44 L1000,14";
 
 /* The only dates the story itself gives us. */
 const NOTES = [
-  { x: 0, y: 262, year: "1999", label: "The Netherlands", at: 0, labelPosition: "bottom-[72px] left-[-4px]" },
-  { x: 346, y: 178, year: "2014", label: "Coolmix", at: 0.46, labelPosition: "top-[24px] left-[-4px]" },
-  { x: 750, y: 58, year: "Today", label: "Dubai", at: 1, labelPosition: "bottom-[32px] right-[-6px] text-right" },
+  { x: 0, y: 262, year: "1999", label: "The Netherlands", at: 0, labelPosition: "bottom-[72px] left-[-4px] max-md:bottom-[18px] max-md:left-0" },
+  { x: 346, y: 178, year: "2014", label: "Coolmix", at: 0.46, labelPosition: "top-[24px] left-[-4px] max-md:top-[18px] max-md:left-0" },
+  { x: 750, y: 58, year: "Today", label: "Dubai", at: 1, labelPosition: "bottom-[32px] right-[-6px] text-right max-md:bottom-[18px] max-md:right-0" },
 ];
 
 const script = (
@@ -57,8 +57,8 @@ export default function Climb({ reduced }: { reduced: boolean }) {
     });
 
     // into the light
-    tl.fromTo(q(".c-flare"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 2.8, duration: 0.8, ease: "power1.in" }, 5.0)
-      .to(q(".c-title, .c-chart"), { opacity: 0, duration: 0.3 }, 5.7);
+    tl.fromTo(q(".c-flare"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 2.8, duration: 1.5, ease: "power1.in" }, 4.3)
+      .to(q(".c-title, .c-chart"), { opacity: 0, duration: 0.5 }, 5.2);
   };
 
   return (
@@ -66,6 +66,7 @@ export default function Climb({ reduced }: { reduced: boolean }) {
       id="climb"
       label="The climb was never linear"
       len={LEN}
+      overlap={1.7}
       enter="iris"
       irisAt="50% 46%"
       reduced={reduced}
@@ -120,8 +121,8 @@ export default function Climb({ reduced }: { reduced: boolean }) {
         {NOTES.map((n) => (
           <div key={n.year} className="c-note absolute" style={{ left: `${n.x / 10}%`, top: `${n.y / 3}%` }}>
             <span className="absolute left-0 top-0 block h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ember shadow-[0_0_0_5px_rgba(232,162,92,.22)]" />
-            <span className={`eyebrow absolute whitespace-nowrap text-bone [text-shadow:0_1px_10px_rgba(0,0,0,.8)] ${n.labelPosition}`}>
-              <span className="text-ember">{n.year}</span> · {n.label}
+            <span className={`eyebrow absolute whitespace-nowrap text-bone [text-shadow:0_1px_10px_rgba(0,0,0,.8)] max-md:text-[9px] max-md:leading-[1.6] max-md:tracking-[0.12em] ${n.labelPosition}`}>
+              <span className="text-ember max-md:block">{n.year}</span><span className="max-md:hidden"> · </span><span className="max-md:block">{n.label}</span>
             </span>
           </div>
         ))}

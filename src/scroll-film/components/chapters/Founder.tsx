@@ -29,8 +29,9 @@ export default function Founder({ reduced }: { reduced: boolean }) {
   useCountryPlayback(reduced, STOPS, founderTime, founderScreen, 0.3, 6.3, 6.3, undefined, 6.3, "founder");
   const film = useRef<ScrubHandle>(null);
 
-  const build = ({ tl, q }: BuildCtx) => {
-    tl.fromTo(q(".f-media"), { scale: 1.12 }, { scale: 1.035, duration: LEN }, 0)
+  const build = ({ tl, q, stage }: BuildCtx) => {
+    tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.65, ease: "power1.inOut" }, 0)
+      .fromTo(q(".f-media"), { scale: 1.12 }, { scale: 1.035, duration: LEN }, 0)
       // the car door opens — the name arrives with him
       .fromTo(q(".f-name .ch"), { yPercent: 140 }, { yPercent: 0, duration: 0.55, stagger: 0.04, ease: "power4.out" }, 1.1)
       .fromTo(q(".f-roles"), { opacity: 0, letterSpacing: "0.5em" }, { opacity: 1, letterSpacing: "0.22em", duration: 0.45, ease: "power2.out" }, 2.1)
@@ -46,6 +47,8 @@ export default function Founder({ reduced }: { reduced: boolean }) {
       id="founder"
       label={`${FOUNDER.first} ${FOUNDER.last}, founder`}
       len={LEN}
+      overlap={1.75}
+      enter="custom"
       reduced={reduced}
       still="/media/founder-last.jpg"
       sr={script}

@@ -52,7 +52,7 @@ export default function Network({ reduced }: { reduced: boolean }) {
         { scale: 0.9, filter: "blur(12px)", opacity: 0, duration: 0.75, ease: "power2.inOut" }, 0)
         .fromTo(".n-download", { opacity: 0 },
           { opacity: 1, duration: 0.65, ease: "power2.inOut" }, 0.15)
-        .fromTo(".n-download > *", { y: 65, scale: 0.95, filter: "blur(8px)", opacity: 0 },
+        .fromTo(".n-download-content > *", { y: 65, scale: 0.95, filter: "blur(8px)", opacity: 0 },
           { y: 0, scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 0.25);
     }, container);
     return () => { context.revert(); container.style.removeProperty("visibility"); };
@@ -63,11 +63,13 @@ export default function Network({ reduced }: { reduced: boolean }) {
       <div ref={host} dangerouslySetInnerHTML={{ __html: tourMarkup }} />
       <div className="n-download-scene relative min-h-[200svh]">
         <div className="n-download bg-black flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
-          <h3 className="font-display text-[clamp(52px,8.4vw,168px)] leading-[0.94] max-md:text-[15vw]">
-            {GSM.appHead[0]}<br /><em className="text-[#8ea3ff]">{GSM.appHead[1]}</em>
-          </h3>
-          <p className="mx-auto mt-8 max-w-[40ch] text-[clamp(16px,1.3vw,21px)] leading-[1.55] text-white/75">{GSM.appBody}</p>
-          <a href={GSM.appUrl} target="_blank" rel="noreferrer" className="mt-8 inline-flex rounded-xl bg-white px-6 py-3 text-black">Download on the App Store ↗</a>
+          <div className="n-download-content flex w-full flex-col items-center">
+            <h3 className="font-display text-[clamp(52px,8.4vw,168px)] leading-[0.94] max-md:text-[15vw]">
+              {GSM.appHead[0]}<br /><em className="text-[#8ea3ff]">{GSM.appHead[1]}</em>
+            </h3>
+            <p className="mx-auto mt-8 max-w-[40ch] text-[clamp(16px,1.3vw,21px)] leading-[1.55] text-white/75">{GSM.appBody}</p>
+            <a href={GSM.appUrl} target="_blank" rel="noreferrer" className="mt-8 inline-flex rounded-xl bg-white px-6 py-3 text-black">Download on the App Store ↗</a>
+          </div>
         </div>
       </div>
     </section>

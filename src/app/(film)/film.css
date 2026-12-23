@@ -190,13 +190,6 @@ button:focus-visible {
   contain: layout paint;
   background: #060606;
 }
-.vision-stage {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent var(--vision-feather, 100%),
-    #000 var(--vision-solid, 100%)
-  );
-}
 .stage video,
 .stage img {
   user-select: none;
@@ -472,9 +465,81 @@ button:focus-visible {
 /* Projectmix shares one full-width canvas from the brand intro to its tour. */
 #projectmix { background: #fff; }
 #projectmix .pm-tour-canvas { background: transparent; }
+.pm-transition { display: none; }
+
+/* Keep mobile copy below each live demo, with room for the site controls. */
+@media (max-width: 767px) {
+  #coolmix .p-logo { width: clamp(160px, 42vw, 220px); }
+  #coolmix .p-tagline { white-space: normal; max-width: 32ch; margin-top: 16px; }
+  #coolmix .p-cap > p { margin-top: 12px; font-size: 14px; line-height: 1.45; }
+}
+@media (max-width: 860px) {
+  #network .gf { --gf-header: 64px; --gf-demo-height: min(48svh, 440px); }
+  #network .gf-stage { height: var(--gf-demo-height); }
+  #network .gf-stage::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--gf-header)) 0 100%;
+    background: #000;
+    pointer-events: none;
+  }
+  #network .gf-text { padding-inline: 24px; }
+  #network .gf-step,
+  #network .gf-step:last-child { display: block; min-height: 140svh; padding-top: 0; }
+  #network .gf-copy {
+    position: sticky;
+    top: calc(var(--gf-header) + var(--gf-demo-height) + 20px);
+    padding-block: 20px 32px;
+  }
+  #network .gf-step h2 { font-size: clamp(28px, 7.5vw, 40px); }
+}
+@media (max-width: 860px) and (max-height: 600px) {
+  #network .gf { --gf-header: 44px; --gf-demo-height: 36svh; }
+  #network .gf-step h2 { font-size: 26px; }
+  #network .gf-step p { font-size: 14px; margin-top: 8px; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+  #network .gf-copy { position: relative; top: auto; }
+  #network .gf-step, #network .gf-step:last-child { min-height: 80svh; }
+}
 @media (prefers-reduced-motion: no-preference) {
   #network .n-download { position: sticky; top: 0; }
   #projectmix { margin-top: -100svh; visibility: hidden; }
+  .pm-transition {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin-bottom: -100svh;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .pm-transition-wash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 44%, #fff 0%, #faf8ff 58%, #f5f7ff 83%, #fff 100%);
+    -webkit-mask-image: radial-gradient(circle farthest-corner at center, #000 calc(var(--pm-reveal, 0%) - 24%), transparent var(--pm-reveal, 0%));
+    mask-image: radial-gradient(circle farthest-corner at center, #000 calc(var(--pm-reveal, 0%) - 24%), transparent var(--pm-reveal, 0%));
+  }
+  .pm-transition-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .pm-transition-mark {
+    width: clamp(210px, min(34vw, 43svh), 380px);
+    aspect-ratio: 1;
+    will-change: transform, opacity;
+  }
+  .pm-transition-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

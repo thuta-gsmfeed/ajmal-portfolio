@@ -4,9 +4,11 @@
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Lines, Words } from "@/scroll-film/components/Kinetic";
 import { VISION } from "@/scroll-film/lib/data";
-import { gsap } from "@/scroll-film/lib/gsap";
+import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 
 const LEN = 5;
+const STOPS = [{ t: 0, end: LEN }];
+const identity = (value: number) => value;
 
 const script = (
   <>
@@ -19,6 +21,7 @@ const script = (
 );
 
 export default function Vision({ reduced }: { reduced: boolean }) {
+  useCountryPlayback(reduced, STOPS, identity, identity, 0, LEN, LEN, undefined, LEN, "vision");
   const build = ({ tl, q, stage }: BuildCtx) => {
     const logo = q(".is-lead img")[0] as HTMLImageElement;
     let destination: { x: number; y: number; scale: number } | undefined;
@@ -31,29 +34,21 @@ export default function Vision({ reduced }: { reduced: boolean }) {
       const fromStage = stage.getBoundingClientRect();
       const to = target.getBoundingClientRect();
       const toStage = targetStage.getBoundingClientRect();
+      // object-contain leaves empty space inside the full-width image box.
+      // Match the visible artwork, rather than scaling from that box's width.
+      const aspect = logo.naturalWidth / logo.naturalHeight;
+      const artworkWidth = Number.isFinite(aspect) && aspect > 0
+        ? Math.min(logo.offsetWidth, logo.offsetHeight * aspect)
+        : logo.offsetWidth;
       destination = {
         x: to.left + to.width / 2 - toStage.left - (from.left + from.width / 2 - fromStage.left),
         y: to.top + to.height / 2 - toStage.top - (from.top + from.height / 2 - fromStage.top),
-        scale: to.width / logo.offsetWidth,
+        scale: to.width / Math.max(1, artworkWidth),
       };
       return destination;
     };
-    // Keep the feathered edge ahead of the mountain as its sticky frame exits.
-    gsap.fromTo(stage,
-      { "--vision-feather": "100%", "--vision-solid": "100%" },
-      {
-        "--vision-feather": "-36%",
-        "--vision-solid": "0%",
-        ease: "none",
-        scrollTrigger: {
-          trigger: stage.parentElement,
-          start: "top top",
-          end: () => `+=${stage.offsetHeight * 0.8}`,
-          scrub: true,
-        },
-      },
-    );
-    tl.fromTo(q(".v-glow"), { opacity: 1 }, { opacity: 0.35, duration: 2 }, 0.4)
+    tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.inOut" }, 0.05)
+      .fromTo(q(".v-glow"), { opacity: 1 }, { opacity: 0.35, duration: 2 }, 0.4)
       .fromTo(q(".v-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.12, ease: "power4.out" }, 0.85)
       .to(q(".v-title"), { yPercent: -60, opacity: 0, filter: "blur(10px)", duration: 0.4, ease: "power2.in" }, 1.6)
       .fromTo(q(".v-body .w"), { opacity: 0.12 }, { opacity: 1, duration: 0.12, stagger: 0.014 }, 1.85)
@@ -82,7 +77,7 @@ export default function Vision({ reduced }: { reduced: boolean }) {
   };
 
   return (
-    <Chapter id="vision" label="One Vision. Multiple Businesses." len={LEN} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="vision-stage">
+    <Chapter id="vision" label="One Vision. Multiple Businesses." len={LEN} overlap={2} enter="custom" reduced={reduced} sr={script} build={build}>
       <div className="v-glow absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(60%_70%_at_50%_0%,rgba(232,162,92,.5),rgba(232,162,92,0))]" />
 
       <h2 className="v-title font-display absolute inset-0 flex flex-col items-center justify-center text-center text-[clamp(44px,7.6vw,156px)] leading-[0.95] max-md:text-[13.5vw]">
