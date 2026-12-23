@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* Interactive demo adapted from the HTML supplied by the user. */
 /* eslint-disable */
 export function mountProjectmix(container) {
