@@ -15,7 +15,7 @@ const script = (
   <>
     <h2>Dubai Marina Yachts</h2>
     <p>{YACHTS.intro.join(" ")}</p>
-    <h3>{YACHTS.head.join(" ")}</h3>
+    <h3 className="max-md:hidden">{YACHTS.head.join(" ")}</h3>
     <p>{YACHTS.lead}</p>
     <p>{YACHTS.body}</p>
     <h3>{YACHTS.nextLead}</h3>
@@ -80,7 +80,7 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       </div>
 
       <div className="y-copy absolute inset-0 [text-shadow:0_1px_18px_rgba(0,20,60,.6)]">
-        <h3 className="y-head font-display absolute left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 text-[clamp(40px,5.6vw,112px)] leading-[0.95] max-md:inset-x-5 max-md:top-[13svh] max-md:translate-y-0 max-md:text-center max-md:text-[13vw]">
+        <h3 className="y-head max-md:hidden font-display absolute left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 text-[clamp(40px,5.6vw,112px)] leading-[0.95] max-md:inset-x-5 max-md:top-[13svh] max-md:translate-y-0 max-md:text-center max-md:text-[13vw]">
           <Lines lines={[YACHTS.head[0], <em key="w">{YACHTS.head[1]}</em>]} />
         </h3>
         <div className="y-first absolute right-[7vw] top-1/2 w-[min(27vw,430px)] -translate-y-1/2 max-md:inset-x-6 max-md:bottom-[9svh] max-md:top-auto max-md:w-auto max-md:translate-y-0">
