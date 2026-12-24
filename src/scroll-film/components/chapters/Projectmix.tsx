@@ -101,7 +101,7 @@ export default function Projectmix() {
             scrub: 0.8, invalidateOnRefresh: true,
           },
         });
-        const playIntro = () => {
+        const playIntro = (reverse = false) => {
           if (introPlayback?.isActive() || scroller.navigating) return;
           const trigger = timeline.scrollTrigger;
           if (!trigger) return;
@@ -127,11 +127,17 @@ export default function Projectmix() {
             animationURL = URL.createObjectURL(blob);
             image.src = animationURL;
           });
+          if (reverse) {
+            introPlayback.to(driver, { progress: 0.4, duration: 2.2, ease: "sine.inOut", onUpdate: write })
+              .to({}, { duration: 0.8 })
+              .to(driver, { progress: 0, duration: 0.8, ease: "sine.inOut", onUpdate: write });
+            return;
+          }
           introPlayback.to(driver, { progress: 0.4, duration: 0.8, ease: "sine.inOut", onUpdate: write })
             .to({}, { duration: 0.8 })
             .to(driver, { progress: 1, duration: 2.2, ease: "sine.inOut", onUpdate: write });
         };
-        ScrollTrigger.create({ trigger: container, start: "top top", end: "+=1", onEnter: playIntro });
+        ScrollTrigger.create({ trigger: container, start: "top top", end: () => `+=${window.innerHeight * 0.9}`, onEnter: () => playIntro(), onEnterBack: () => playIntro(true) });
         const outgoingCopy = document.querySelector<HTMLElement>("#network .n-download-content");
         const copyExitDuration = 0.18;
         if (outgoingCopy) {

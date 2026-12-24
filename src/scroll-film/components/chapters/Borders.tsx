@@ -40,20 +40,26 @@ export default function Borders({ reduced }: { reduced: boolean }) {
       warm.disconnect();
     }, { rootMargin: "100% 0px" });
     warm.observe(document.getElementById("projectmix") || host);
+    // Observe the chapter rather than the animated globe, which starts offscreen.
     const mount = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       setLoaded(true);
       mount.disconnect();
     }, { rootMargin: "300% 0px" });
-    mount.observe(host);
+    mount.observe(host.closest("section") || host);
     return () => { warm.disconnect(); mount.disconnect(); };
   }, [reduced]);
   const build = ({ tl, q, stage }: BuildCtx) => {
-    // Finish the fade to black before revealing the globe.
-    tl.fromTo(stage, { opacity: 0 },
-      { opacity: 1, duration: 0.55, ease: "sine.inOut" }, 0);
-    tl.fromTo(q(".b-globe"), { y: 24, scale: 1.02, opacity: 0 },
-      { y: 0, scale: 1, opacity: 1, duration: 0.85, ease: "power2.out" }, 0.6)
+    // Lift the scene from below while the globe travels in from the right.
+    tl.set(stage, { contain: "layout", overflow: "visible", backgroundColor: "transparent" }, 0);
+    tl.fromTo(stage, { yPercent: 100 },
+      { yPercent: 0, duration: 1.1, ease: "sine.inOut" }, 0);
+    // Fade the actual surface along the curve, rather than putting an opaque
+    // clipped surface over a blurred backing (which leaves a visible seam).
+    tl.fromTo(q(".b-surface"), { "--b-reveal-y": "-12%", "--b-top-fade": "12%" },
+      { "--b-reveal-y": "-50%", "--b-top-fade": "0%", duration: 1.1, ease: "sine.inOut" }, 0);
+    tl.fromTo(q(".b-globe"), { xPercent: 110, scale: 0.94 },
+      { xPercent: 0, scale: 1, duration: 1.3, ease: "power3.out" }, 0)
       .fromTo(q(".b-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 0.9)
       .fromTo(q(".b-s1 > *"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.1, ease: "power2.out" }, 1.25)
       .to(q(".b-s1"), { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, 2.3)
@@ -65,7 +71,14 @@ export default function Borders({ reduced }: { reduced: boolean }) {
   };
 
   return (
-    <Chapter id="borders" label="Built Across Borders" len={LEN} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="bg-ink">
+    <Chapter id="borders" label="Built Across Borders" len={LEN} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="bg-transparent">
+      <div className="b-surface absolute inset-0 overflow-hidden bg-ink" style={{
+        maskImage: "linear-gradient(to bottom, transparent, #000 var(--b-top-fade, 12%)), radial-gradient(ellipse 58% 24% at 50% var(--b-reveal-y, -12%), transparent 65%, rgba(0,0,0,.06) 80%, rgba(0,0,0,.3) 95%, rgba(0,0,0,.7) 110%, rgba(0,0,0,.95) 125%, #000 140%)",
+        WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 var(--b-top-fade, 12%)), radial-gradient(ellipse 58% 24% at 50% var(--b-reveal-y, -12%), transparent 65%, rgba(0,0,0,.06) 80%, rgba(0,0,0,.3) 95%, rgba(0,0,0,.7) 110%, rgba(0,0,0,.95) 125%, #000 140%)",
+        WebkitMaskComposite: "source-in",
+        maskComposite: "intersect",
+        maskRepeat: "no-repeat",
+      }}>
       <div
         ref={globeHost}
         className="borders-shipping-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 max-md:right-auto max-md:left-1/2 max-md:top-[-7svh] max-md:h-auto max-md:w-[128vw] max-md:-translate-x-1/2 max-md:translate-y-0"
@@ -97,7 +110,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
         </div>
 
       </div>
-
+      </div>
     </Chapter>
   );
 }

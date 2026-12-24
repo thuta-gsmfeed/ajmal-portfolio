@@ -331,8 +331,22 @@ stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
 stage.addEventListener('pointerleave',leave);
 // The main buttons and menu items inside the demo really work.
 stage.addEventListener('click',e=>{for(const[s,i]of[['#n-dash',0],['#n-inv',1],['#bnew',2],['#s-2',3],['#bsave',3],['#n-ov',4]])if(e.target.closest(s))return btns[i].click()});
+let lastScrollY=window.scrollY, scrollDirection=1;
 const wake=()=>{if(seen&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}};
-window.addEventListener('scroll',()=>{const rect=view.getBoundingClientRect();seen=rect.bottom>0&&rect.top<innerHeight;const s=step;pick();wake();if(s!==step){if(step>s)back=false;key?.classList.remove('pm-lit');key=null;hov.classList.remove('on');spot();wake()}},{passive:true,signal:controller.signal});
+window.addEventListener('scroll',()=>{
+  const delta=window.scrollY-lastScrollY;lastScrollY=window.scrollY;
+  const direction=Math.abs(delta)>.5?Math.sign(delta):scrollDirection;
+  const rect=view.getBoundingClientRect();seen=rect.bottom>0&&rect.top<innerHeight;
+  const previous=step;pick();
+  if(seen&&!calm.matches&&(previous!==step||direction!==scrollDirection)){
+    back=direction<0;
+    if(back&&now<=PARTS[step][0]+.01)now=PARTS[step][1];
+    key?.classList.remove('pm-lit');key=null;hov.classList.remove('on');
+    if(view.animate)view.animate([{opacity:.8,transform:`translateY(${direction<0?-12:12}px)`},{opacity:1,transform:'translateY(0)'}],{duration:650,easing:'ease-out'});
+    spot();
+  }
+  scrollDirection=direction;wake();
+},{passive:true,signal:controller.signal});
 window.addEventListener('resize',()=>{pick();wake()},{signal:controller.signal});
 const intersectionObserver=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;pick();wake()},{threshold:0.01});intersectionObserver.observe(view);
 btns.forEach((b,i)=>b.addEventListener('click',()=>{const r=steps[i].getBoundingClientRect();

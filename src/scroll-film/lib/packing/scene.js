@@ -10,7 +10,7 @@ const LOGO = '/media/packing/logo.png';
 const LOGO_WHITE = '/media/packing/logo-white.png';
 const ICON = '/media/packing/icon.png';
 const isSmall = () => stage.clientWidth < 760;
-const BLUE = '#005ee8';
+const BLUE = '#0076d6';
 const caps = [...hero.querySelectorAll('[data-packing-cap]')].map(el => ({el, a: +el.dataset.a, b: +el.dataset.b}));
 const countEl = hero.querySelector('[data-packing-count]'), hud = hero.querySelector('[data-packing-hud]'), cue = hero.querySelector('[data-packing-cue]');
 const lay = hero.querySelector('.packing-photo-layers'), lctx = lay.getContext('2d');
@@ -111,7 +111,7 @@ const M = {
   white: new THREE.MeshBasicMaterial({ color: 0xe6e6e4, toneMapped: false }),
   kraft: std({ map: kraftTex, roughness: .93 }), kraftIn: std({ map: kraftTex, color: 0x9c8c7c, roughness: .96 }),
   front: std({ map: frontTex, roughness: .9 }), cend: std({ map: endTex, roughness: .9 }),
-  tape: std({ map: tapeTex, color: 0x9bbcff, roughness: .48 }), tapePlain: std({ color: 0x005ee8, roughness: .48 }),
+  tape: new THREE.MeshBasicMaterial({ map: tapeTex, toneMapped: false }), tapePlain: new THREE.MeshBasicMaterial({ color: 0x0076d6, toneMapped: false }),
   core: std({ color: 0xd9d4cc, roughness: .8 }), label: std({ map: labelTex, roughness: .5 }),
   wood: std({ color: 0x8a6a48, roughness: .85 }), floor: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }),
 };

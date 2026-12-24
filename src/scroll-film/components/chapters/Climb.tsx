@@ -6,8 +6,8 @@ import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { CLIMB } from "@/scroll-film/lib/data";
 
 const LEN = 6;
-// Hold the completed chart before the flare into Vision begins.
-const CHART_STOP = 4.95;
+// Autoplay through the 2014 milestone; the remaining chart follows scrolling.
+const CHART_STOP = 4.32;
 const CLIMB_STOPS = [{ t: 0, end: CHART_STOP + 0.045 }];
 const identity = (value: number) => value;
 const revealDuration = (from: number, to: number) => Math.max(0.3, Math.abs(to - from) * 1.6);

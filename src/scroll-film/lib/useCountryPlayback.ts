@@ -111,7 +111,9 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       const time = timeAt(screen);
       let current = 0;
       for (let i = 0; i < stops.length; i++) if (time >= stops[i].t) current = i;
-      const index = finished >= 0 ? finished + (direction === lastDirection ? direction : 0) : current;
+      const index = sectionId === "projectmix"
+        ? Math.max(0, Math.min(stops.length - 1, current + (direction > 0 && time >= stops[current].t - 0.05 ? 1 : direction < 0 ? -1 : 0)))
+        : finished >= 0 ? finished + (direction === lastDirection ? direction : 0) : current;
       if (index < 0 || index >= stops.length) return;
       busy = true;
       scroller.lenis?.stop();
@@ -127,6 +129,11 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
         lastInput = performance.now();
         scroller.lenis?.start();
       } });
+      if (sectionId === "projectmix") {
+        animation.to(driver, { screen: screenAt(direction > 0 ? to : from), duration: 3.5,
+          ease: "sine.inOut", onUpdate: () => write(driver.screen) });
+        return;
+      }
       animation.to(driver, { screen: screenAt(initialTime), duration: screen < start ? (sectionId === "journey" ? 2.2 : 0.7) : 0.3, ease: "power2.inOut", onUpdate: () => write(driver.screen) })
         .to(driver, { time: finalTime, duration: durationFor?.(from, to) ?? Math.max(0.15, Math.abs(finalTime - initialTime)), ease: sectionId === "network" ? "sine.inOut" : "none", onUpdate: () => write(screenAt(driver.time)) });
     };

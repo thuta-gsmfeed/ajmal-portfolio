@@ -60,7 +60,6 @@ export default function Network({ reduced }: { reduced: boolean }) {
   useLayoutEffect(() => {
     if (reduced || !section.current || !host.current) return;
     const container = section.current;
-    const tour = host.current;
     const context = gsap.context(() => {
       // Exchange the two globes horizontally while the opening copy rises.
       const reveal = (active: boolean) => { container.style.visibility = active ? "visible" : "hidden"; };
@@ -71,25 +70,10 @@ export default function Network({ reduced }: { reduced: boolean }) {
         onToggle: self => reveal(self.isActive),
         onRefresh: self => reveal(self.isActive),
       });
-      const entrance = gsap.timeline({ scrollTrigger: {
-        trigger: container, start: "top top", end: () => `+=${window.innerHeight * 1.1}`,
-        scrub: 1, invalidateOnRefresh: true,
-      } })
-        .fromTo(container,
-          { opacity: 0 },
-          { opacity: 1, duration: 1, ease: "sine.inOut" }, 0)
-        .fromTo(tour.querySelector(".gf-host"), { xPercent: 75, opacity: 0 },
-          { xPercent: 0, opacity: 1, duration: 0.9, ease: "sine.inOut" }, 0.1)
-        .fromTo(tour.querySelector(".gf-step:first-child .gf-copy"), { x: 60, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.75, ease: "sine.inOut" }, 0.25);
-      const introGlobe = document.querySelector("#gsmfeed .g-intro-video");
-      const introStage = document.querySelector("#gsmfeed .stage");
-      if (introStage) ScrollTrigger.create({
-        trigger: container, start: "top top", end: () => `+=${window.innerHeight * 1.1}`,
-        pin: introStage, pinSpacing: false, anticipatePin: 1,
+      // Crossfade the incoming content over the held intro frame.
+      gsap.fromTo(container, { opacity: 0 }, { opacity: 1, ease: "sine.inOut",
+        scrollTrigger: { trigger: container, start: "top top", end: () => `+=${window.innerHeight * 0.3}`, scrub: true, invalidateOnRefresh: true },
       });
-      if (introGlobe) entrance.fromTo(introGlobe, { xPercent: 0, y: 0, scale: 1, opacity: 1 },
-        { xPercent: -100, y: 0, scale: 1, opacity: 0, duration: 0.9, ease: "sine.inOut" }, 0);
       const download = container.querySelector(".n-download-scene");
       const stage = container.querySelector(".gf-stage");
       const handoff = gsap.timeline({
@@ -109,7 +93,7 @@ export default function Network({ reduced }: { reduced: boolean }) {
   }, [reduced]);
 
   return (
-    <section ref={section} id="network" aria-label="gsmfeed — interactive product tour" className="relative isolate bg-black" data-lead={reduced ? 0 : 0.65} style={{ marginTop: reduced ? undefined : "-100svh", visibility: reduced ? undefined : "hidden" }} data-reduced-motion={reduced || undefined}>
+    <section ref={section} id="network" aria-label="gsmfeed — interactive product tour" className="relative isolate bg-black" data-lead={reduced ? 0 : 0.65} style={{ marginTop: reduced ? undefined : "-130svh", visibility: reduced ? undefined : "hidden" }} data-reduced-motion={reduced || undefined}>
       <div ref={host} dangerouslySetInnerHTML={{ __html: tourMarkup }} />
       <div className="n-download-scene relative z-20 min-h-[200svh]">
         <div className="n-download bg-black flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
