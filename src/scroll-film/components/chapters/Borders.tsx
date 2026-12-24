@@ -49,11 +49,11 @@ export default function Borders({ reduced }: { reduced: boolean }) {
     return () => { warm.disconnect(); mount.disconnect(); };
   }, [reduced]);
   const build = ({ tl, q, stage }: BuildCtx) => {
-    // Sweep the actual globe scene across the product tour with an angled edge.
-    tl.fromTo(stage,
-      { clipPath: "polygon(110% 0%, 110% 0%, 110% 100%, 100% 100%)" },
-      { clipPath: "polygon(0% 0%, 110% 0%, 110% 100%, -10% 100%)", duration: 0.9, ease: "power2.inOut" }, 0);
-    tl.fromTo(q(".b-globe"), { scale: 1.12, opacity: 1 }, { scale: 1, opacity: 1, duration: 1.2, ease: "power2.out" }, 0)
+    // Finish the fade to black before revealing the globe.
+    tl.fromTo(stage, { opacity: 0 },
+      { opacity: 1, duration: 0.55, ease: "sine.inOut" }, 0);
+    tl.fromTo(q(".b-globe"), { y: 24, scale: 1.02, opacity: 0 },
+      { y: 0, scale: 1, opacity: 1, duration: 0.85, ease: "power2.out" }, 0.6)
       .fromTo(q(".b-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 0.9)
       .fromTo(q(".b-s1 > *"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.1, ease: "power2.out" }, 1.25)
       .to(q(".b-s1"), { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, 2.3)
@@ -65,12 +65,15 @@ export default function Borders({ reduced }: { reduced: boolean }) {
   };
 
   return (
-    <Chapter id="borders" label="Built Across Borders" len={LEN} enter="custom" reduced={reduced} sr={script} build={build}>
+    <Chapter id="borders" label="Built Across Borders" len={LEN} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="bg-ink">
       <div
         ref={globeHost}
-        className="borders-shipping-globe b-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 will-change-transform max-md:right-auto max-md:left-1/2 max-md:top-[-7svh] max-md:h-auto max-md:w-[128vw] max-md:-translate-x-1/2 max-md:translate-y-0"
+        className="borders-shipping-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 max-md:right-auto max-md:left-1/2 max-md:top-[-7svh] max-md:h-auto max-md:w-[128vw] max-md:-translate-x-1/2 max-md:translate-y-0"
       >
-        {loaded && <Globe />}
+        {/* Keep animated transforms separate from the responsive centering transform. */}
+        <div className="b-globe absolute inset-0 will-change-transform">
+          {loaded && <Globe />}
+        </div>
       </div>
 
       <div className="pointer-events-none absolute inset-y-0 left-[calc(var(--pad)+1.6vw)] flex w-[min(40vw,620px)] flex-col justify-center max-md:inset-x-5 max-md:bottom-[5svh] max-md:top-auto max-md:h-[44svh] max-md:w-auto max-md:justify-start">
@@ -95,7 +98,6 @@ export default function Borders({ reduced }: { reduced: boolean }) {
 
       </div>
 
-      <p className="eyebrow pointer-events-none absolute bottom-[clamp(16px,2.6vh,28px)] right-[calc(var(--pad)+4vw)] text-bone/[0.45] max-md:hidden">Drag to turn the globe</p>
     </Chapter>
   );
 }

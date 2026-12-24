@@ -8,9 +8,9 @@ const source = ts.transpileModule(await readFile(new URL("../src/scroll-film/lib
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 const originals = {
-  "truck-v4": ["/media/truck-v4-m.mp4?quality=4k-v1", "/media/truck-v4.webm?quality=original-v1"],
-  "yacht-company": ["/media/yacht-company-m.mp4?quality=original-v1", "/media/yacht-company.webm?quality=original-v1"],
-  "gsmfeed-intro": ["/media/gsmfeed-intro.mp4?quality=original-v1", "/media/gsmfeed%20intro.webm?quality=original-v1"],
+  "truck-v4": ["/media/truck-v4-m.mp4?quality=4k-faststart-v2", "/media/truck-v4.webm?quality=original-v1"],
+  "yacht-company": ["/media/yacht-company-m.mp4?quality=faststart-v2", "/media/yacht-company.webm?quality=original-v1"],
+  "gsmfeed-intro": ["/media/gsmfeed-intro.mp4?quality=faststart-v2", "/media/gsmfeed%20intro.webm?quality=original-v1"],
 };
 
 for (const small of [false, true]) for (const h264 of [false, true]) {

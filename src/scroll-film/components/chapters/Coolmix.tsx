@@ -12,12 +12,11 @@ const LEN = 9.5;
 const DUR = 14.3;
 const F0 = 0.7;
 const F1 = 6.3;
-// Logistics begins at packing progress 8.5; its first frame is fully visible
-// by 9.1, before the footage starts pulling back at logistics progress 1.
-const HANDOFF_END = 9.1;
-const HANDOFF_STOPS = [{ t: F1, end: HANDOFF_END + 0.045 }];
+// Carry the finished pallet into Logistics' fully visible first frame.
+const PALLET_LANDING = 9;
+const HANDOFF_STOPS = [{ t: F1, end: PALLET_LANDING + 0.045 }];
 const identity = (value: number) => value;
-const handoffDuration = () => 5.5;
+const handoffDuration = () => 4;
 /** film seconds → viewports */
 const at = (t: number) => F0 + (Math.min(t, DUR) / DUR) * (F1 - F0);
 
@@ -35,7 +34,7 @@ const script = (
 );
 
 export default function Coolmix({ reduced }: { reduced: boolean }) {
-  useCountryPlayback(reduced, HANDOFF_STOPS, identity, identity, F1, HANDOFF_END, HANDOFF_END, handoffDuration, HANDOFF_END, "coolmix", F1);
+  useCountryPlayback(reduced, HANDOFF_STOPS, identity, identity, F1, PALLET_LANDING, PALLET_LANDING, handoffDuration, PALLET_LANDING, "coolmix", F1 - 0.15);
   const packingProgress = useRef(0);
   const handoff = useRef(0);
 

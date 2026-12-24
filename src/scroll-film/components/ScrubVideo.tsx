@@ -60,7 +60,7 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
           void prepareVideoSource(name).then(source => { if (!cancelled) setSrc(source); });
         }
       },
-      { rootMargin: "75% 0px" },
+      { rootMargin: "300% 0px" },
     );
     const visible = new IntersectionObserver(([e]) => {
       near.current = e.isIntersecting;
@@ -72,7 +72,7 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
         if (video.error && video.hasAttribute("src")) video.load();
       }
     }, {
-      rootMargin: "25% 0px",
+      rootMargin: name === "truck-v4" ? "200% 0px" : "75% 0px",
     });
     soon.observe(video);
     visible.observe(video);
@@ -94,18 +94,37 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
   }, [name, mobilePosition]);
 
   useEffect(() => {
+    const element = videoRef.current;
+    let playPending = false;
     const tick = () => {
       const v = videoRef.current;
-      if (!v || !near.current || v.readyState < 1 || v.seeking) return;
+      if (!v) return;
+      if (!near.current) { if (!v.paused) v.pause(); return; }
+      if (v.readyState < 1 || v.seeking) return;
       const end = Math.max(0, (v.duration || 0) - 0.05);
       const goal = Math.min(target.current, end);
       const diff = goal - v.currentTime;
+      if (name === "truck-v4") {
+        // Decode forward motion normally instead of repeatedly decoding the
+        // original 4K file's GOP from its keyframe for every scroll update.
+        if (diff > 0.06 && diff < 1.5) {
+          v.playbackRate = Math.max(0.5, Math.min(2, diff * 4));
+          if (v.paused && !playPending) {
+            playPending = true;
+            void v.play().catch(() => {}).finally(() => { playPending = false; });
+          }
+          return;
+        }
+        if (!v.paused) v.pause();
+        if (Math.abs(diff) > 0.08) v.currentTime = goal;
+        return;
+      }
       if (Math.abs(diff) < 1 / 90) return;
       v.currentTime = Math.abs(diff) < 0.09 ? goal : v.currentTime + diff * 0.42;
     };
     gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
-  }, []);
+    return () => { gsap.ticker.remove(tick); element?.pause(); };
+  }, [name]);
 
   return (
     <video

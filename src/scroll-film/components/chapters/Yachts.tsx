@@ -31,9 +31,11 @@ const script = (
 export default function Yachts({ reduced }: { reduced: boolean }) {
   const film = useRef<ScrubHandle>(null);
 
-  const build = ({ tl, q }: BuildCtx) => {
+  const build = ({ tl, q, stage }: BuildCtx) => {
+    tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.65, ease: "power1.inOut" }, 0);
+    tl.fromTo(q(".y-intro-shade"), { opacity: 1 }, { opacity: 0, duration: 0.4 }, 2.25);
     tl.fromTo(q(".y-media"), { scale: 1.24 }, { scale: 1.04, duration: LEN }, 0)
-      .fromTo(q(".y-intro > *"), { opacity: 0, y: 34, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, stagger: 0.12, ease: "power3.out" }, 0.9)
+      .fromTo(q(".y-intro > *"), { opacity: 0, y: 34, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, stagger: 0.12, ease: "power3.out" }, 0.2)
       .to(q(".y-intro"), { opacity: 0, y: -30, filter: "blur(8px)", duration: 0.3, ease: "power1.in" }, 2.25)
       .fromTo(q(".y-head .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 2.6)
       .fromTo(q(".y-lead"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 2.85)
@@ -44,16 +46,15 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       .fromTo(q(".y-next-lead"), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, 4.25)
       .fromTo(q(".y-next-body .w"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.16, stagger: 0.025 }, 4.4)
       .to(q(".y-copy"), { opacity: 0, duration: 0.35 }, 5.7)
-      .fromTo(q(".y-cloud-a"), { opacity: 0, scale: 1 }, { opacity: 1, scale: 1.25, duration: 0.7, ease: "power1.inOut" }, 6.05)
-      .fromTo(q(".y-cloud-b"), { opacity: 0, scale: 1.5 }, { opacity: 0.9, scale: 1.9, duration: 0.65 }, 6.25)
-      .fromTo(q(".y-cloud-white"), { opacity: 0 }, { opacity: 0.85, duration: 0.4 }, 6.6);
+      .to(q(".y-intro-shade"), { opacity: 1, duration: 0.5 }, 5.65)
+      .fromTo(q(".y-exit-link"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 6.05);
   };
 
   return (
     <Chapter
       id="yachts"
       overlap={1}
-      enter="fade"
+      enter="custom"
       label="Dubai Marina Yachts"
       len={LEN}
       reduced={reduced}
@@ -68,8 +69,9 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,14,38,.62)_0%,rgba(2,14,38,0)_34%,rgba(2,14,38,0)_48%,rgba(2,14,38,.86)_78%)] md:hidden" />
 
-      <div className="y-intro absolute right-[9vw] top-1/2 w-[min(30vw,480px)] -translate-y-1/2 text-right max-md:inset-x-5 max-md:bottom-[11svh] max-md:top-auto max-md:w-auto max-md:translate-y-0 max-md:text-center">
-        <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="ml-auto h-[clamp(34px,3.3vw,60px)] w-auto max-md:mx-auto" />
+      <div className="y-intro-shade pointer-events-none absolute inset-0 bg-black/45" />
+      <div className="y-intro absolute inset-x-5 top-1/2 mx-auto w-[min(90%,680px)] -translate-y-1/2 text-center">
+        <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="mx-auto h-[clamp(34px,3.3vw,60px)] max-w-full w-auto" />
         <p className="font-display mt-[0.7em] text-[clamp(28px,3.4vw,62px)] leading-[1.04] [text-shadow:0_2px_24px_rgba(0,18,50,.6)]">
           {YACHTS.intro.map((l) => (
             <span key={l} className="block">
@@ -88,19 +90,19 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
           <p className="y-body mt-[1em] text-[clamp(15px,1.12vw,19px)] leading-[1.6] text-white/90">
             <Words text={YACHTS.body} />
           </p>
-          <p className="y-url eyebrow mt-[2em] flex items-center gap-3 text-white">
+          <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" aria-label="Open Dubai Marina Yachts in a new tab" className="y-url eyebrow relative z-20 mt-[2em] flex w-fit cursor-pointer items-center gap-3 text-white hover:underline">
             <span className="h-px w-6 bg-white/60" />
             {YACHTS.urlLabel}
-          </p>
+          </a>
         </div>
       </div>
       <div className="y-copy y-next invisible absolute right-[7vw] top-1/2 w-[min(27vw,430px)] -translate-y-1/2 [text-shadow:0_1px_18px_rgba(0,20,60,.6)] max-md:inset-x-6 max-md:bottom-[9svh] max-md:top-auto max-md:w-auto max-md:translate-y-0">
         <h3 className="y-next-lead font-display text-[clamp(22px,2vw,36px)] leading-[1.15]">{YACHTS.nextLead}</h3>
         <p className="y-next-body mt-[1em] text-[clamp(15px,1.12vw,19px)] leading-[1.6] text-white/90"><Words text={YACHTS.nextBody} /></p>
       </div>
-      <img src="/media/clouds.webp" alt="" loading="lazy" decoding="async" aria-hidden="true" className="y-cloud-a pointer-events-none absolute inset-[-6%] z-10 h-[112%] w-[112%] max-w-none object-cover opacity-0" />
-      <img src="/media/clouds.webp" alt="" loading="lazy" decoding="async" aria-hidden="true" className="y-cloud-b pointer-events-none absolute inset-[-6%] z-10 h-[112%] w-[112%] max-w-none rotate-180 object-cover opacity-0" />
-      <div className="y-cloud-white pointer-events-none absolute inset-0 z-10 bg-[#dfe6ee] opacity-0" />
+      <div className="y-exit-link invisible absolute inset-0 z-20 flex items-center justify-center px-5">
+        <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" aria-label="Open Dubai Marina Yachts in a new tab" className="cursor-pointer pointer-events-auto px-3 py-3 text-center text-[clamp(14px,1.35vw,21px)] font-medium tracking-[0.08em] text-white  transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">www.dubaimarinayachts.com</a>
+      </div>
     </Chapter>
   );
 }

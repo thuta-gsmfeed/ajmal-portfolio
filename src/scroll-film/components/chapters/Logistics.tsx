@@ -5,9 +5,15 @@ import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Chars, Lines } from "@/scroll-film/components/Kinetic";
 import ScrubVideo, { type ScrubHandle } from "@/scroll-film/components/ScrubVideo";
 import { LOGISTICS } from "@/scroll-film/lib/data";
+import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { norm } from "@/scroll-film/lib/gsap";
 
 const LEN = 6;
+const VIDEO_END = 19.99;
+const PLAY_END = 5.6;
+const STOPS = [{ t: 0, end: VIDEO_END + 0.045 }];
+const timeAt = (screen: number) => VIDEO_END * norm(screen, 1, PLAY_END);
+const screenAt = (time: number) => 1 + (time / VIDEO_END) * (PLAY_END - 1);
 
 const script = (
   <>
@@ -21,6 +27,7 @@ const script = (
 
 export default function Logistics({ reduced }: { reduced: boolean }) {
   const film = useRef<ScrubHandle>(null);
+  useCountryPlayback(reduced, STOPS, timeAt, screenAt, 1, PLAY_END, PLAY_END, undefined, PLAY_END, "logistics");
 
   const build = ({ tl, q, stage }: BuildCtx) => {
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 0);
@@ -30,8 +37,7 @@ export default function Logistics({ reduced }: { reduced: boolean }) {
       .fromTo(q(".l-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.45, ease: "power4.out" }, 2.2)
       // typed, one character at a time, as the trucks pull out
       .fromTo(q(".l-type .ch"), { opacity: 0 }, { opacity: 1, duration: 0.02, stagger: 0.0135 }, 2.6)
-      .to(q(".l-eyebrow, .l-rule, .l-title, .l-type"), { opacity: 0, y: -12, duration: 0.35, ease: "power1.inOut" }, 5.6)
-      .fromTo(q(".l-exit"), { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.inOut" }, 5.6);
+      .to(q(".l-eyebrow, .l-rule, .l-title, .l-type"), { opacity: 0, y: -12, duration: 0.35, ease: "power1.inOut" }, 5.6);
   };
 
   return (
@@ -45,7 +51,7 @@ export default function Logistics({ reduced }: { reduced: boolean }) {
       still="/media/truck-v4-last.jpg"
       sr={script}
       build={build}
-      onProgress={(s) => film.current?.seek(19.99 * norm(s, 1, 5.6))}
+      onProgress={(s) => film.current?.seek(timeAt(s))}
       stageClassName="!bg-black"
     >
       <div className="absolute inset-0">
@@ -66,7 +72,6 @@ export default function Logistics({ reduced }: { reduced: boolean }) {
           </p>
         </div>
       </div>
-      <div className="l-exit pointer-events-none absolute inset-0 bg-black opacity-0" />
     </Chapter>
   );
 }

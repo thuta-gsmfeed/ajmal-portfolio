@@ -54,26 +54,27 @@ export default function Footer({ reduced }: { reduced: boolean }) {
           <Lines lines={[FOOTER.head[0], <em key="f">{FOOTER.head[1]}</em>]} />
         </h2>
         <p className="ft-fade mx-auto mt-[clamp(22px,4vh,44px)] max-w-[44ch] text-[clamp(16px,1.3vw,21px)] leading-[1.55] text-ink/70">{FOOTER.body}<br />{FOOTER.closing}</p>
-      </div>
-
-      <div className="ft-fade flex w-full max-w-[var(--film-content-max)] flex-wrap items-center justify-between gap-x-[var(--film-gap)] gap-y-4 border-t border-ink/[0.15] pt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/60 max-lg:justify-center">
-        <p>© 2027 All rights reserved Gholzad</p>
-        <ul className="flex items-center gap-7">
+        <ul className="ft-fade mt-8 flex flex-nowrap items-center justify-center gap-7 font-mono text-[11px] leading-none uppercase tracking-[0.2em] text-ink/60">
           {FOOTER.social.map((s) => (
-            <li key={s.label}>
+            <li key={s.label} className="flex shrink-0 items-center">
               <a
                 href={s.href}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Gholzad on ${s.label}`}
-                className="flex items-center gap-[10px] transition-colors hover:text-ink"
+                className="inline-flex flex-nowrap items-center gap-[10px] whitespace-nowrap [&>svg]:block [&>svg]:shrink-0 transition-colors hover:text-ink"
               >
                 {ICONS[s.label]}
-                {s.label}
+                <span className="block">{s.label}</span>
               </a>
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="ft-fade flex w-full max-w-[var(--film-content-max)] flex-wrap items-center justify-between gap-x-[var(--film-gap)] gap-y-4 border-t border-ink/[0.15] pt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/60 max-lg:justify-center">
+        <p>© 2027 All rights reserved Gholzad</p>
+
         <button type="button" onClick={() => scrollToY(0)} className="cursor-pointer uppercase tracking-[0.2em] transition-colors hover:text-ink">
           Back to the first step ↑
         </button>

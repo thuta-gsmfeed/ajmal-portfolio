@@ -1,11 +1,22 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { projectmixMarkup } from "@/scroll-film/lib/projectmix/markup";
 import { mountNearViewport } from "@/scroll-film/lib/mountNearViewport";
+import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
+import { useReducedMotion } from "@/scroll-film/lib/hooks";
+import { EV_NAVIGATE, scroller } from "@/scroll-film/lib/scroll";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 
+const INITIAL_STOPS = [{ t: 2, end: 2.745 }];
+const identity = (value: number) => value;
+const captionDuration = () => 3.5;
+
 export default function Projectmix() {
+  const reduced = useReducedMotion();
+  const [stops, setStops] = useState(INITIAL_STOPS);
+  const finalStop = stops[stops.length - 1].end - 0.045;
+  useCountryPlayback(reduced, stops, identity, identity, stops[0].t, finalStop, finalStop, captionDuration, finalStop, "projectmix", stops[0].t);
   const host = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
   const transitionRef = useRef<HTMLDivElement>(null);
@@ -24,6 +35,9 @@ export default function Projectmix() {
     const wash = transition.querySelector<HTMLElement>(".pm-transition-wash");
     const mark = transition.querySelector<HTMLElement>(".pm-transition-mark");
     if (!logo || !brandCopy || !wash || !mark) return;
+    let disposed = false;
+    let animationBlob: Promise<Blob | null> | undefined;
+    let animationURL: string | undefined;
 
     // Measure the symbol's position in the original lockup, independent of
     // the current scroll position of the sticky copy.
@@ -36,11 +50,13 @@ export default function Projectmix() {
       return {
         x: logoBounds.left + iconWidth / 2 - transitionBounds.left - transitionBounds.width / 2,
         y: stickyTop + logoBounds.top - copyBounds.top + logoBounds.height / 2 - transitionBounds.height / 2,
-        scale: iconWidth / Math.max(1, mark.offsetWidth * 0.8),
+        scale: iconWidth / Math.max(1, mark.offsetWidth * 0.42),
       };
     };
 
     const disposeDemo = mountNearViewport(container, async () => {
+      animationBlob = fetch("/brand/projectmix-transition-once.gif", { cache: "force-cache" })
+        .then(response => response.ok ? response.blob() : null).catch(() => null);
       const { mountProjectmix } = await import("@/scroll-film/lib/projectmix/tour.js");
       return () => {
         const cleanup = mountProjectmix(demo);
@@ -48,6 +64,25 @@ export default function Projectmix() {
         return cleanup;
       };
     });
+    const measureStops = () => {
+      const top = container.getBoundingClientRect().top;
+      const captions = Array.from(demo.querySelectorAll<HTMLElement>(".pm-step"));
+      const measured = captions.map(caption => {
+        const r = caption.getBoundingClientRect();
+        const position = (r.top - top) / innerHeight;
+        return { t: position, end: position + Math.min(0.7, r.height / innerHeight * 0.4) + 0.045 };
+      });
+      if (measured.length) setStops(measured);
+    };
+    measureStops();
+    window.addEventListener("resize", measureStops);
+    let introPlayback: gsap.core.Timeline | undefined;
+    const cancelIntro = () => {
+      if (!introPlayback?.isActive()) return;
+      introPlayback.kill();
+      scroller.lenis?.start();
+    };
+    window.addEventListener(EV_NAVIGATE, cancelIntro);
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const context = gsap.context(() => {
@@ -62,10 +97,41 @@ export default function Projectmix() {
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: container, start: "top top",
-            end: () => `+=${window.innerHeight * 0.9}`,
-            scrub: 0.45, invalidateOnRefresh: true,
+            end: () => `+=${window.innerHeight * 1.4}`,
+            scrub: 0.8, invalidateOnRefresh: true,
           },
         });
+        const playIntro = () => {
+          if (introPlayback?.isActive() || scroller.navigating) return;
+          const trigger = timeline.scrollTrigger;
+          if (!trigger) return;
+          const image = mark.querySelector("img");
+          const driver = { progress: Math.max(0, trigger.progress) };
+          const write = () => {
+            const y = trigger.start + driver.progress * (trigger.end - trigger.start);
+            if (scroller.lenis) scroller.lenis.scrollTo(y, { immediate: true, force: true });
+            else window.scrollTo(0, y);
+            ScrollTrigger.update();
+            // Automatic playback already supplies easing; scrub lag would hide
+            // the landing behind the following scroll position.
+            const scrubTween = trigger.getTween();
+      if (scrubTween && typeof scrubTween.pause === "function") scrubTween.pause();
+            timeline.progress(driver.progress);
+          };
+          scroller.lenis?.stop();
+          introPlayback = gsap.timeline({ onComplete: () => scroller.lenis?.start() });
+          if (image) image.src = `/brand/projectmix-transition-once.gif?play=${Date.now()}`;
+          void animationBlob?.then(blob => {
+            if (!image || !blob || disposed) return;
+            if (animationURL) URL.revokeObjectURL(animationURL);
+            animationURL = URL.createObjectURL(blob);
+            image.src = animationURL;
+          });
+          introPlayback.to(driver, { progress: 0.4, duration: 0.8, ease: "sine.inOut", onUpdate: write })
+            .to({}, { duration: 0.8 })
+            .to(driver, { progress: 1, duration: 2.2, ease: "sine.inOut", onUpdate: write });
+        };
+        ScrollTrigger.create({ trigger: container, start: "top top", end: "+=1", onEnter: playIntro });
         const outgoingCopy = document.querySelector<HTMLElement>("#network .n-download-content");
         const copyExitDuration = 0.18;
         if (outgoingCopy) {
@@ -89,22 +155,28 @@ export default function Projectmix() {
             x: () => landing().x,
             y: () => landing().y,
             scale: () => landing().scale,
-            duration: 0.34,
-            ease: "power2.inOut",
+            duration: 0.64,
+            ease: "sine.inOut",
           }, 0.60)
           .fromTo(".pm-side",
             { y: 64, rotationY: -6, scale: 0.96, transformPerspective: 1600, opacity: 0 },
             { y: 0, rotationY: 0, scale: 1, opacity: 1, duration: 0.42, ease: "power3.out" }, 0.62)
           .fromTo(".pm-brand-copy > :not(h2)", { y: 20, opacity: 0 },
             { y: 0, opacity: 1, duration: 0.24, stagger: 0.04, ease: "power2.out" }, 0.68)
-          .fromTo(logo, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power2.out" }, 0.84)
-          .to(mark, { opacity: 0, duration: 0.18, ease: "power2.inOut" }, 0.84)
-          .set(transition, { autoAlpha: 0 }, 1.04);
+          .fromTo(logo, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 1.24)
+          .to(mark, { opacity: 0, duration: 0.14, ease: "power2.inOut" }, 1.24)
+          .set(transition, { autoAlpha: 0 }, 1.4);
       }, container);
       return () => { context.revert(); container.style.removeProperty("visibility"); };
     });
     ScrollTrigger.refresh();
     return () => {
+      disposed = true;
+      if (animationURL) URL.revokeObjectURL(animationURL);
+      window.removeEventListener("resize", measureStops);
+      window.removeEventListener(EV_NAVIGATE, cancelIntro);
+      introPlayback?.kill();
+      scroller.lenis?.start();
       media.revert();
       disposeDemo();
       demo.replaceChildren();
@@ -112,13 +184,13 @@ export default function Projectmix() {
   }, []);
 
   return (
-    <section ref={section} id="projectmix" className="pm-wrap" aria-label="Projectmix" data-lead="1">
+    <section ref={section} id="projectmix" className="pm-wrap relative isolate" aria-label="Projectmix" data-lead="1">
       <div ref={transitionRef} className="pm-transition" aria-hidden="true">
         <div className="pm-transition-wash" />
         <div className="pm-transition-center">
           <div className="pm-transition-mark">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/projectmix-preloader.gif" alt="" width={1000} height={1000} loading="lazy" decoding="async" />
+            <img src="/brand/projectmix-transition-hold.png" alt="" width={1000} height={1000} loading="eager" decoding="async" />
           </div>
         </div>
       </div>

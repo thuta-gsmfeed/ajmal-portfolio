@@ -100,7 +100,7 @@ export const YACHTS = {
 
 export const GSM = {
   tagline: "Connect. Trade. Grow.",
-  appUrl: "https://apps.apple.com/search?term=gsmfeed",
+  appUrl: "https://apps.apple.com/in/app/gsmfeed/id6759554515",
   appHead: ["Available on", "App Store"],
   appBody: "Download the gsmfeed app today and join the global trading community.",
 };

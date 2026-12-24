@@ -281,6 +281,7 @@ function pick(){
   }
   const line=small.matches?side.getBoundingClientRect().bottom+innerHeight*.2:innerHeight/2;
   let best=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)best=i});
+  copies.forEach(copy=>{if(copy.classList.contains('pm-brand-copy'))return;const parent=copy.closest('.pm-step');const r=parent.getBoundingClientRect();const fade=Math.max(0,Math.min(1,(r.bottom-innerHeight*.35)/(innerHeight*.8)));copy.style.opacity=String(fade);copy.style.transform=`translateY(${-40*(1-fade)}px)`;});
   step=best;steps.forEach((s,i)=>s.classList.toggle('pm-on',i===best));
 }
 function frame(ms){
@@ -331,9 +332,9 @@ stage.addEventListener('pointerleave',leave);
 // The main buttons and menu items inside the demo really work.
 stage.addEventListener('click',e=>{for(const[s,i]of[['#n-dash',0],['#n-inv',1],['#bnew',2],['#s-2',3],['#bsave',3],['#n-ov',4]])if(e.target.closest(s))return btns[i].click()});
 const wake=()=>{if(seen&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}};
-window.addEventListener('scroll',()=>{const s=step;pick();if(s!==step){if(step>s)back=false;key?.classList.remove('pm-lit');key=null;hov.classList.remove('on');spot();wake()}},{passive:true,signal:controller.signal});
+window.addEventListener('scroll',()=>{const rect=view.getBoundingClientRect();seen=rect.bottom>0&&rect.top<innerHeight;const s=step;pick();wake();if(s!==step){if(step>s)back=false;key?.classList.remove('pm-lit');key=null;hov.classList.remove('on');spot();wake()}},{passive:true,signal:controller.signal});
 window.addEventListener('resize',()=>{pick();wake()},{signal:controller.signal});
-const intersectionObserver=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;wake()},{threshold:.35});intersectionObserver.observe(view);
+const intersectionObserver=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;pick();wake()},{threshold:0.01});intersectionObserver.observe(view);
 btns.forEach((b,i)=>b.addEventListener('click',()=>{const r=steps[i].getBoundingClientRect();
   const y=small.matches?r.top-side.getBoundingClientRect().bottom+1:r.top;
   if(i===step){back=now>PARTS[i][0];wake()}else scrollBy({top:y,behavior:calm.matches?'auto':'smooth'})}));

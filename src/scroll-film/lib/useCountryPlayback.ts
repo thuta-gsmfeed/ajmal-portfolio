@@ -128,7 +128,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
         scroller.lenis?.start();
       } });
       animation.to(driver, { screen: screenAt(initialTime), duration: screen < start ? (sectionId === "journey" ? 2.2 : 0.7) : 0.3, ease: "power2.inOut", onUpdate: () => write(driver.screen) })
-        .to(driver, { time: finalTime, duration: durationFor?.(from, to) ?? Math.max(0.15, Math.abs(finalTime - initialTime)), ease: "none", onUpdate: () => write(screenAt(driver.time)) });
+        .to(driver, { time: finalTime, duration: durationFor?.(from, to) ?? Math.max(0.15, Math.abs(finalTime - initialTime)), ease: sectionId === "network" ? "sine.inOut" : "none", onUpdate: () => write(screenAt(driver.time)) });
     };
     const wheel = (event: WheelEvent) => {
       if (!event.ctrlKey && Math.abs(event.deltaY) > 2) advance(Math.sign(event.deltaY), event);

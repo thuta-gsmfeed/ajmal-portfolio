@@ -158,6 +158,9 @@ async function serveVideo(request) {
   try {
     const cached = await (await caches.open(VIDEO_CACHE)).match(request.url, { ignoreVary: true });
     if (cached) return partialResponse(cached, request.headers.get("Range"));
+    // A seek near the end must not download every preceding byte. Keep native
+    // range streaming independent of speculative full-file cache downloads.
+    if (request.headers.has("Range")) return fetch(request);
     const task = enqueue(request.url, request.url === focused);
     void pump();
     return partialResponse((await task.response).clone(), request.headers.get("Range"));

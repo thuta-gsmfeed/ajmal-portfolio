@@ -10,7 +10,7 @@ const LOGO = '/media/packing/logo.png';
 const LOGO_WHITE = '/media/packing/logo-white.png';
 const ICON = '/media/packing/icon.png';
 const isSmall = () => stage.clientWidth < 760;
-const BLUE = '#0071e3';
+const BLUE = '#005ee8';
 const caps = [...hero.querySelectorAll('[data-packing-cap]')].map(el => ({el, a: +el.dataset.a, b: +el.dataset.b}));
 const countEl = hero.querySelector('[data-packing-count]'), hud = hero.querySelector('[data-packing-hud]'), cue = hero.querySelector('[data-packing-cue]');
 const lay = hero.querySelector('.packing-photo-layers'), lctx = lay.getContext('2d');
@@ -43,7 +43,7 @@ const DPR = Math.min(devicePixelRatio, isSmall() ? 1.5 : 2);
 renderer.setPixelRatio(DPR);
 // Keep the carton and phone textures clear of projected black shadows.
 renderer.shadowMap.enabled = false;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82;
 const scene = new THREE.Scene();
 renderer.setClearColor(0x000000, 0); /* transparent: the photo layers sit behind the 3D lid */
 scene.fog = new THREE.Fog(0x000000, 22, 56);
@@ -111,7 +111,7 @@ const M = {
   white: new THREE.MeshBasicMaterial({ color: 0xe6e6e4, toneMapped: false }),
   kraft: std({ map: kraftTex, roughness: .93 }), kraftIn: std({ map: kraftTex, color: 0x9c8c7c, roughness: .96 }),
   front: std({ map: frontTex, roughness: .9 }), cend: std({ map: endTex, roughness: .9 }),
-  tape: std({ map: tapeTex, roughness: .32 }), tapePlain: std({ color: 0x0071e3, roughness: .32 }),
+  tape: std({ map: tapeTex, color: 0x9bbcff, roughness: .48 }), tapePlain: std({ color: 0x005ee8, roughness: .48 }),
   core: std({ color: 0xd9d4cc, roughness: .8 }), label: std({ map: labelTex, roughness: .5 }),
   wood: std({ color: 0x8a6a48, roughness: .85 }), floor: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }),
 };
@@ -212,10 +212,10 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI 
 
 /* ---------- studio lights ---------- */
 scene.add(new THREE.HemisphereLight(0xe6ebf2, 0x17130f, .45));
-const key = new THREE.SpotLight(0xffffff, 2.2, 0, .6, .9, 0); key.position.set(7, 18, 11); key.target.position.set(1, 0, -1);
+const key = new THREE.SpotLight(0xffffff, 1.85, 0, .6, .9, 0); key.position.set(7, 18, 11); key.target.position.set(1, 0, -1);
 key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.camera.near = 8; key.shadow.camera.far = 45; key.shadow.bias = -.0003; key.shadow.normalBias = .02;
 scene.add(key, key.target);
-const rim = new THREE.DirectionalLight(0xdde8ff, .8); rim.position.set(-6, 10, -8); scene.add(rim);
+const rim = new THREE.DirectionalLight(0x86adff, .9); rim.position.set(-6, 10, -8); scene.add(rim);
 
 /* ---------- camera: starts exactly where the product photo was taken, then follows the box ---------- */
 const CAM0 = new THREE.Vector3(...D.cam), DIST0 = CAM0.length(), DIR0 = CAM0.clone().normalize();

@@ -99,18 +99,21 @@ test("skip-ahead takes priority and interrupted work resumes later", async () =>
   assert.deepEqual(calls, [url("journey"), url("truck-v4"), url("founder"), url("journey")]);
 });
 
-test("concurrent seek requests share one full download and can stream before it finishes", async () => {
-  let finish;
-  let calls = 0;
-  const response = new Response(new ReadableStream({ start(controller) { controller.enqueue(new TextEncoder().encode("01234")); finish = () => { controller.enqueue(new TextEncoder().encode("56789")); controller.close(); }; } }), { headers: { "Content-Length": "10" } });
-  const app = harness(async () => { calls++; return response; });
-  const first = await app.serveVideo(new Request(url("journey"), { headers: { Range: "bytes=0-1" } }));
-  assert.equal(await first.text(), "01");
-  const second = await app.serveVideo(new Request(url("journey"), { headers: { Range: "bytes=2-4" } }));
-  assert.equal(await second.text(), "234");
-  assert.equal(calls, 1);
-  finish();
-  await turn();
+test("uncached seeks preserve native byte ranges without waiting for full downloads", async () => {
+  const calls = [];
+  const app = harness(async request => {
+    calls.push(request);
+    return new Response("678", { status: 206, headers: {
+      "Content-Range": "bytes 6-8/10", "Content-Length": "3",
+    } });
+  });
+  const request = new Request(url("truck-v4"), { headers: { Range: "bytes=6-8" } });
+  const response = await app.serveVideo(request);
+  assert.equal(response.status, 206);
+  assert.equal(await response.text(), "678");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0], request);
+  assert.equal(calls[0].headers.get("Range"), "bytes=6-8");
 });
 
 test("repeat visits and offline seeks use the complete cached video without network", async () => {

@@ -467,6 +467,20 @@ button:focus-visible {
 #projectmix .pm-tour-canvas { background: transparent; }
 .pm-transition { display: none; }
 
+/* Hold captions at center briefly, then let continued scrolling carry them up. */
+@media (min-width: 861px) {
+  #network .gf-step { display: block; min-height: 140svh; }
+  #network .gf-step:first-child { min-height: 250svh; }
+  #network .gf-copy {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
 /* Keep mobile copy below each live demo, with room for the site controls. */
 @media (max-width: 767px) {
   #coolmix .p-logo { width: clamp(160px, 42vw, 220px); }
@@ -485,10 +499,15 @@ button:focus-visible {
   }
   #network .gf-text { padding-inline: 24px; }
   #network .gf-step,
-  #network .gf-step:last-child { display: block; min-height: 140svh; padding-top: 0; }
+  #network .gf-step:last-child { display: block; min-height: 90svh; padding-top: 0; }
+  #network .gf-step:first-child { min-height: 200svh; }
   #network .gf-copy {
     position: sticky;
-    top: calc(var(--gf-header) + var(--gf-demo-height) + 20px);
+    top: calc(var(--gf-header) + var(--gf-demo-height));
+    min-height: calc(100svh - var(--gf-header) - var(--gf-demo-height));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     padding-block: 20px 32px;
   }
   #network .gf-step h2 { font-size: clamp(28px, 7.5vw, 40px); }
@@ -500,7 +519,11 @@ button:focus-visible {
 }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
   #network .gf-copy { position: relative; top: auto; }
-  #network .gf-step, #network .gf-step:last-child { min-height: 80svh; }
+  #network .gf-step, #network .gf-step:first-child, #network .gf-step:last-child { min-height: 80svh; }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) {
+  #network .gf-step, #network .gf-step:first-child { min-height: 100svh; }
+  #network .gf-copy { position: relative; top: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
   #network .n-download { position: sticky; top: 0; }
@@ -545,4 +568,9 @@ button:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   #network .n-download-scene { margin-top: -100svh; }
   #network .n-download { height: 100svh; }
+}
+
+@media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+  #projectmix .pm-step { min-height: 200svh; display: block; }
+  #projectmix .pm-step .pm-copy { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 }

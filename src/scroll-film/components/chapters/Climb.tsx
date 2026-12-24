@@ -6,11 +6,11 @@ import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { CLIMB } from "@/scroll-film/lib/data";
 
 const LEN = 6;
-// Pause after the first milestone and opening trace have appeared.
-const CHART_PAUSE = 4.05;
-const CLIMB_STOPS = [{ t: 0 }, { t: 2.2, end: CHART_PAUSE }];
+// Hold the completed chart before the flare into Vision begins.
+const CHART_STOP = 4.95;
+const CLIMB_STOPS = [{ t: 0, end: CHART_STOP + 0.045 }];
 const identity = (value: number) => value;
-const revealDuration = () => 3.2;
+const revealDuration = (from: number, to: number) => Math.max(0.3, Math.abs(to - from) * 1.6);
 
 /* An elevation profile, not a revenue chart: it only says "not a straight line". */
 const TRACE =
@@ -35,7 +35,7 @@ const script = (
 );
 
 export default function Climb({ reduced }: { reduced: boolean }) {
-  useCountryPlayback(reduced, CLIMB_STOPS, identity, identity, 0, CHART_PAUSE, CHART_PAUSE, revealDuration, CHART_PAUSE, "climb");
+  useCountryPlayback(reduced, CLIMB_STOPS, identity, identity, 0, CHART_STOP, CHART_STOP, revealDuration, CHART_STOP, "climb");
   const build = ({ tl, q, mobile }: BuildCtx) => {
     const cam = q(".c-cam");
     // crane up from the rocks to the ridge
@@ -52,14 +52,14 @@ export default function Climb({ reduced }: { reduced: boolean }) {
       .fromTo(q(".c-axis"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 3.5)
       .fromTo(q(".c-trace-wrap"), { clipPath: "inset(-30px 100% -30px -30px)" }, { clipPath: "inset(-30px 25% -30px -30px)", duration: 1.25 }, 3.6)
       .fromTo(q(".c-year"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, stagger: 0.19, ease: "power2.out" }, 3.55)
-      .fromTo(q(".c-ahead"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 4.9);
+      .fromTo(q(".c-ahead"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 4.65);
 
     q(".c-note").forEach((el, i) => {
-      tl.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.4)" }, 3.6 + NOTES[i].at * 1.25);
+      tl.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.4)" }, 3.6 + NOTES[i].at * 1.08);
     });
 
     // into the light
-    tl.fromTo(q(".c-flare"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 2.8, duration: 1.5, ease: "power1.in" }, 4.3)
+    tl.fromTo(q(".c-flare"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 2.8, duration: 1, ease: "power1.in" }, 4.98)
       .to(q(".c-title, .c-chart"), { opacity: 0, duration: 0.5 }, 5.2);
   };
 

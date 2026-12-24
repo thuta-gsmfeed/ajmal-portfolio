@@ -25,7 +25,8 @@ export default function Gsmfeed({ reduced }: { reduced: boolean }) {
     tl.fromTo(q(".g-cloud-a"), { opacity: 1, scale: 1.25 }, { opacity: 0, scale: 4.2, duration: 0.95, ease: "power2.in" }, 0)
       .fromTo(q(".g-cloud-b"), { opacity: 0.9, scale: 1.9 }, { opacity: 0, scale: 5.5, duration: 0.95, ease: "power2.in" }, 0.1)
       .fromTo(q(".g-white"), { opacity: 0.85 }, { opacity: 0, duration: 0.75 }, 0.15);
-    tl.to(q(".g-intro-video"), { opacity: 0, duration: LEN - END, ease: "power1.inOut" }, END);
+    // Keep the last intro frame visible beneath the incoming globe reveal.
+
   };
   return (
     <Chapter id="gsmfeed" label="gsmfeed — Connect. Trade. Grow." len={LEN} enter="none" build={build}

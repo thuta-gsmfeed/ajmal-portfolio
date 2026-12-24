@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "@/scroll-film/lib/gsap";
 import { CHAPTERS } from "@/scroll-film/lib/data";
 import { scrollToY } from "@/scroll-film/lib/scroll";
 
@@ -58,23 +57,6 @@ export default function Hud({ reduced }: { reduced: boolean }) {
     };
   }, [reduced]);
 
-  // Magnetic call to action for fine pointers.
-  useEffect(() => {
-    const el = talk.current;
-    if (!el || reduced || !window.matchMedia("(pointer: fine)").matches) return;
-    const x = gsap.quickTo(el, "x", { duration: 0.6, ease: "elastic.out(1,0.45)" });
-    const y = gsap.quickTo(el, "y", { duration: 0.6, ease: "elastic.out(1,0.45)" });
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      const inside = Math.hypot(dx, dy) < Math.max(r.width, r.height) * 1.1;
-      x(inside ? dx * 0.3 : 0);
-      y(inside ? dy * 0.3 : 0);
-    };
-    window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
-  }, [reduced]);
 
   return (
     <>
@@ -98,7 +80,7 @@ export default function Hud({ reduced }: { reduced: boolean }) {
             e.preventDefault();
             scrollToY(document.documentElement.scrollHeight);
           }}
-          className="pointer-events-auto block rounded-full border border-white/20 bg-black/[0.45] px-[clamp(16px,1.4vw,26px)] py-[clamp(8px,0.6vw,11px)] text-[clamp(13px,0.86vw,15px)] text-white backdrop-blur-md transition-colors duration-300 hover:bg-white hover:text-black"
+          className="pointer-events-auto block rounded-full border border-white/20 bg-black/[0.45] px-[clamp(16px,1.4vw,26px)] py-[clamp(8px,0.6vw,11px)] text-[clamp(13px,0.86vw,15px)] text-white backdrop-blur-md transition duration-200 hover:scale-[1.035] active:scale-[0.98] hover:bg-white/10"
         >
           Let’s talk
         </a>

@@ -1,5 +1,5 @@
 /** Load an interactive chapter shortly before it can enter the viewport. */
-export function mountNearViewport(element: HTMLElement, load: () => Promise<() => () => void>) {
+export function mountNearViewport(element: HTMLElement, load: () => Promise<() => () => void>, rootMargin = "300% 0px") {
   let disposed = false;
   let cleanup: (() => void) | undefined;
   const start = async () => {
@@ -14,7 +14,7 @@ export function mountNearViewport(element: HTMLElement, load: () => Promise<() =
     if (!entry.isIntersecting) return;
     observer.disconnect();
     void start();
-  }, { rootMargin: "75% 0px" });
+  }, { rootMargin });
   observer.observe(element);
   return () => {
     disposed = true;

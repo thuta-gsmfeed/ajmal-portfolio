@@ -41,9 +41,12 @@ export default function PackingScene({ progress, handoff }: { progress: RefObjec
       render();
     });
     resize.observe(stage);
-    const observer = new IntersectionObserver(async ([entry]) => {
+    const activity = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (!visible || loading || scene) return;
+    }, { rootMargin: "25% 0px" });
+    activity.observe(stage);
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting || loading || scene) return;
       loading = true;
       let created: Scene | undefined;
       try {
@@ -63,12 +66,13 @@ export default function PackingScene({ progress, handoff }: { progress: RefObjec
       } finally {
         loading = false;
       }
-    }, { rootMargin: "100% 0px" });
+    }, { rootMargin: "300% 0px" });
     observer.observe(stage);
     gsap.ticker.add(render);
     return () => {
       cancelled = true;
       observer.disconnect();
+      activity.disconnect();
       resize.disconnect();
       gsap.ticker.remove(render);
       scene?.dispose();

@@ -4,9 +4,9 @@ const FILMS = ["journey", "founder", "truck-v4", "yacht-company", "gsmfeed-intro
 // Preserve the uploaded files' quality, regardless of device or connection.
 // Some originals retain legacy "-m" filenames; those are not lower-res files.
 const ORIGINAL_SOURCES: Record<string, { mp4: string; webm: string }> = {
-  "truck-v4": { mp4: "/media/truck-v4-m.mp4?quality=4k-v1", webm: "/media/truck-v4.webm?quality=original-v1" },
-  "yacht-company": { mp4: "/media/yacht-company-m.mp4?quality=original-v1", webm: "/media/yacht-company.webm?quality=original-v1" },
-  "gsmfeed-intro": { mp4: "/media/gsmfeed-intro.mp4?quality=original-v1", webm: "/media/gsmfeed%20intro.webm?quality=original-v1" },
+  "truck-v4": { mp4: "/media/truck-v4-m.mp4?quality=4k-faststart-v2", webm: "/media/truck-v4.webm?quality=original-v1" },
+  "yacht-company": { mp4: "/media/yacht-company-m.mp4?quality=faststart-v2", webm: "/media/yacht-company.webm?quality=original-v1" },
+  "gsmfeed-intro": { mp4: "/media/gsmfeed-intro.mp4?quality=faststart-v2", webm: "/media/gsmfeed%20intro.webm?quality=original-v1" },
 };
 let registration: Promise<ServiceWorker | null> | undefined;
 let worker: ServiceWorker | null = null;
@@ -84,10 +84,9 @@ function ensureWorker() {
   return registration;
 }
 
-/** Wait briefly for range-aware caching, then allow ordinary streaming. */
+/** Attach media immediately; cache registration must never block playback. */
 export async function prepareVideoSource(name: string) {
-  const timeout = new Promise<null>(resolve => window.setTimeout(() => resolve(null), 1000));
-  await Promise.race([ensureWorker(), timeout]);
+  void ensureWorker();
   return videoSource(name);
 }
 

@@ -19,31 +19,28 @@ export function cancelNavigation() {
   scroller.navigating = false;
 }
 
-export function scrollToY(y: number, immediate = false) {
+/** Section controls land directly; only ordinary scrolling plays transitions. */
+export function scrollToY(y: number) {
   cancelNavigation();
   window.dispatchEvent(new Event(EV_NAVIGATE));
   const target = Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
-  const screens = Math.abs(target - window.scrollY) / window.innerHeight;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const land = () => {
+  scroller.navigating = true;
+  try {
     if (scroller.lenis) scroller.lenis.scrollTo(target, { immediate: true, force: true });
     else window.scrollTo({ top: target, behavior: "instant" });
     ScrollTrigger.update();
-  };
-  if (immediate || reduce || screens < 0.05) { land(); return; }
-
-  scroller.navigating = true;
-  scroller.lenis?.stop();
-  const position = { y: window.scrollY };
-  navigation = gsap.to(position, {
-    y: target, duration: Math.min(10, 0.9 + screens * 0.6), ease: "sine.inOut",
-    onUpdate: () => {
-      if (scroller.lenis) scroller.lenis.scrollTo(position.y, { immediate: true, force: true });
-      else window.scrollTo({ top: position.y, behavior: "instant" });
-      ScrollTrigger.update();
-    },
-    onComplete: cancelNavigation,
-  });
+    for (const trigger of ScrollTrigger.getAll()) {
+      const scrubTween = trigger.getTween();
+      if (scrubTween && typeof scrubTween.pause === "function") scrubTween.pause();
+      trigger.animation?.totalProgress(trigger.progress);
+    }
+  } finally {
+    // Keep entry callbacks suppressed through the browser's scroll event.
+    requestAnimationFrame(() => {
+      scroller.navigating = false;
+      scroller.lenis?.start();
+    });
+  }
 }
 
 /** Coordinates the opening animation with the preloader. */
