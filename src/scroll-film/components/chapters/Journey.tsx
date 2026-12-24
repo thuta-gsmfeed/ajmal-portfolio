@@ -10,15 +10,17 @@ import type { StarState } from "@/scroll-film/components/three/Starfield";
 import { BEATS, LAST_LINE, ROUTE, TITLE, TODAY } from "@/scroll-film/lib/data";
 import { gsap, lerp, norm } from "@/scroll-film/lib/gsap";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
-import { EV_START } from "@/scroll-film/lib/scroll";
+import { EV_START, scrollToY } from "@/scroll-film/lib/scroll";
 
 const Starfield = dynamic(() => import("@/scroll-film/components/three/Starfield"), { ssr: false });
 
 const LEN = 15;
-/* The twelve beats share viewports 1.25 → 12.3, each given room in proportion
+/* The story beats share viewports 1.25 → 12.3, each given room in proportion
    to how long it takes to read. */
 const B0 = 1.25;
 const B1 = 12.3;
+// Each caption gets its own gesture, including the two Turkmenistan scenes.
+const PLAYBACK_STOPS = BEATS.map(beat => ({ t: beat.a, end: beat.b }));
 const weights = BEATS.map((b) => 0.6 + b.text.split(" ").length / 20);
 const weightSum = weights.reduce((a, b) => a + b, 0);
 const WINDOWS = weights.reduce<Array<[number, number]>>((acc, w, i) => {
@@ -63,12 +65,51 @@ const script = (
 );
 
 export default function Journey({ reduced }: { reduced: boolean }) {
-  useCountryPlayback(reduced, ROUTE, filmTime, screenForTime, B0, B1, B1 + 0.98, undefined, LEN - 0.77);
+  useCountryPlayback(reduced, PLAYBACK_STOPS, filmTime, screenForTime, B0, B1, B1 + 0.98, undefined, LEN - 0.77);
   const film = useRef<ScrubHandle>(null);
   const stars = useRef<StarState>({ warp: 0, opacity: 1, gain: 0 });
   const [sky, setSky] = useState(true);
   const skyRef = useRef(true);
   const lastStop = useRef(-1);
+
+  const jumpToStop = (index: number) => {
+    const section = document.getElementById("journey");
+    if (!section) return;
+    const stop = ROUTE[index];
+    const beat = BEATS.find(beat => stop.t >= beat.a && stop.t < beat.b);
+    const end = Math.min(ROUTE[index + 1]?.t ?? 30, beat?.b ?? 30);
+    // Land once the caption has revealed, within the selected country's scene.
+    const screen = screenForTime(lerp(stop.t, end, 0.5));
+    scrollToY(section.getBoundingClientRect().top + window.scrollY + screen * window.innerHeight);
+  };
+
+  const routeControls = (
+    <nav aria-label="Journey countries" inert className="j-route absolute inset-x-0 bottom-0 z-20 flex h-[var(--journey-bar-height)] items-center justify-center px-[var(--pad)] max-md:bottom-[18px] max-md:h-auto">
+      <div className="flex w-full max-w-[780px] items-center gap-5 max-md:gap-3">
+        <span className="eyebrow shrink-0 tabular-nums text-bone/60">1998</span>
+        <div className="relative flex flex-1 items-center">
+          <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-bone/20" />
+          <span className="route-fill pointer-events-none absolute inset-x-0 top-1/2 h-px origin-left -translate-y-1/2 scale-x-0 bg-ember" />
+          <ol className="relative flex w-full items-center justify-between">
+            {ROUTE.map((stop, i) => (
+              <li key={stop.code} className="route-stop relative">
+                <span className="dot pointer-events-none block h-[5px] w-[5px] rounded-full bg-bone/30" />
+                <button type="button" aria-label={`Jump to ${stop.name}`} onClick={() => jumpToStop(i)}
+                  className="group absolute left-1/2 top-1/2 flex h-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full"
+                  style={{ width: `min(44px, calc((100vw - 160px) / ${ROUTE.length - 1}))` }}>
+                  <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-ember opacity-0 shadow-[0_0_0_5px_rgba(232,162,92,.2)] transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                  <span aria-hidden="true" className={`eyebrow pointer-events-none absolute bottom-full mb-1 whitespace-nowrap rounded-md border border-white/15 bg-ink/95 px-3 py-2 text-bone opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${i === 0 ? "left-1/2" : i >= ROUTE.length - 2 ? "right-1/2" : "left-1/2 -translate-x-1/2"}`}>
+                    {stop.name}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <span className="eyebrow shrink-0 tabular-nums text-bone/60">1999</span>
+      </div>
+    </nav>
+  );
 
   const build = ({ tl, q, mobile }: BuildCtx) => {
     // Title card plays once the leader lifts.
@@ -89,14 +130,14 @@ export default function Journey({ reduced }: { reduced: boolean }) {
       .fromTo(q(".j-film"), { opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1.035, duration: 0.8, ease: "power2.out" }, 0.48)
       .fromTo(q(".j-bar-t"), { yPercent: -101 }, { yPercent: 0, duration: 0.4, ease: "power3.out" }, 0.8)
       .fromTo(q(".j-bar-b"), { yPercent: 101 }, { yPercent: 0, duration: 0.4, ease: "power3.out" }, 0.8)
-      .fromTo(q(".j-route"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 }, 1.0)
+      .fromTo(q(".j-route"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 1.0)
       .fromTo(q(".j-scrim"), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.95);
 
     // 1.25 → 12.3  Twelve beats.
     q(".j-beat").forEach((el, i) => {
       const [a, b] = WINDOWS[i];
       const d = b - a;
-      // A caption shared by Austria/Germany must finish before the first stop.
+      // Keep a caption's reveal within its navigation stop.
       const countryCut = ROUTE.find((stop) => stop.t > BEATS[i].a + 0.05 && stop.t < BEATS[i].b);
       const reveal = countryCut ? Math.min(d, screenForTime(countryCut.t) - a) : d;
       const words = el.querySelectorAll(".w");
@@ -112,7 +153,7 @@ export default function Journey({ reduced }: { reduced: boolean }) {
 
     // 12.3 → 15  The film fades out to the last line.
     const o = B1;
-    tl.to(q(".j-route"), { opacity: 0, duration: 0.25 }, o)
+    tl.to(q(".j-route"), { autoAlpha: 0, duration: 0.25 }, o)
       .to(q(".j-scrim"), { opacity: 0, duration: 0.3 }, o)
       .to(q(".j-film"), { opacity: 0.2, scale: 1.08, duration: 0.5, ease: "power1.inOut" }, o + 0.05)
       .to(q(".j-bar-t"), { yPercent: -101, duration: 0.4 }, o + 0.1)
@@ -139,6 +180,8 @@ export default function Journey({ reduced }: { reduced: boolean }) {
     }
     const t = filmTime(s);
     film.current?.seek(t);
+    const route = q(".j-route")[0] as HTMLElement | undefined;
+    if (route) route.inert = s < 1 || s >= B1;
 
     let idx = 0;
     for (let i = 0; i < ROUTE.length; i++) if (t >= ROUTE[i].t - 0.01) idx = i;
@@ -150,6 +193,9 @@ export default function Journey({ reduced }: { reduced: boolean }) {
       q(".route-stop").forEach((el, i) => {
         el.classList.toggle("is-on", i <= idx);
         el.classList.toggle("is-now", i === idx);
+        const button = el.querySelector("button");
+        if (i === idx) button?.setAttribute("aria-current", "step");
+        else button?.removeAttribute("aria-current");
       });
 
     }
@@ -167,6 +213,7 @@ export default function Journey({ reduced }: { reduced: boolean }) {
       sr={script}
       build={build}
       onProgress={onProgress}
+      controls={routeControls}
     >
       <div className="j-stars pointer-events-none absolute inset-0" style={{ visibility: sky ? "visible" : "hidden" }}>
         <Starfield state={stars} active={sky} />
@@ -214,25 +261,6 @@ export default function Journey({ reduced }: { reduced: boolean }) {
             </p>
           </div>
         ))}
-      </div>
-
-      {/* Journey timeline */}
-      <div className="j-route absolute inset-x-0 bottom-0 flex h-[var(--journey-bar-height)] items-center justify-center px-[var(--pad)] max-md:bottom-[18px] max-md:h-auto">
-        <div className="flex w-full max-w-[780px] items-center gap-5 max-md:gap-3">
-          <span className="eyebrow shrink-0 tabular-nums text-bone/60">1998</span>
-          <div className="relative flex flex-1 items-center">
-            <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-bone/20" />
-            <span className="route-fill absolute inset-x-0 top-1/2 h-px origin-left -translate-y-1/2 scale-x-0 bg-ember" />
-            <ol className="relative flex w-full items-center justify-between">
-              {ROUTE.map((r) => (
-                <li key={r.code} className="route-stop relative">
-                  <span className="dot block h-[5px] w-[5px] rounded-full bg-bone/30" />
-                </li>
-              ))}
-            </ol>
-          </div>
-          <span className="eyebrow shrink-0 tabular-nums text-bone/60">1999</span>
-        </div>
       </div>
 
       {/* today */}

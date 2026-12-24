@@ -27,12 +27,14 @@ export default function PackingScene({ progress, handoff }: { progress: RefObjec
       const cover = Math.max(w / 1920, h / 1076);
       const left = (w - 1920 * cover) / 2 + 245 * cover;
       const top = (h - 1076 * cover) / 2 + 153 * cover;
-      const sx = 1495 * cover / Math.max(1, bounds.right - bounds.left);
-      const sy = 567 * cover / Math.max(1, bounds.bottom - bounds.top);
+      const scale = 1495 * cover / Math.max(1, bounds.right - bounds.left);
+      const offsetX = left + 1495 * cover / 2 - (bounds.left + bounds.right) / 2 * scale;
+      const offsetY = top + 567 * cover / 2 - (bounds.top + bounds.bottom) / 2 * scale;
       const t = handoff.current;
       const eased = t * t * (3 - 2 * t);
       stage.style.transformOrigin = "0 0";
-      stage.style.transform = `matrix(${1 + (sx - 1) * eased},0,0,${1 + (sy - 1) * eased},${(left - bounds.left * sx) * eased},${(top - bounds.top * sy) * eased})`;
+      const zoom = 1 + (scale - 1) * eased;
+      stage.style.transform = `matrix(${zoom},0,0,${zoom},${offsetX * eased},${offsetY * eased})`;
     };
     const resize = new ResizeObserver(() => {
       scene?.resize();

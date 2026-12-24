@@ -5,15 +5,21 @@ import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import ScrubVideo, { type ScrubHandle } from "@/scroll-film/components/ScrubVideo";
 import { GSM } from "@/scroll-film/lib/data";
 import { norm } from "@/scroll-film/lib/gsap";
+import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 
 const LEN = 3.5;
 const START = 0.1;
 const END = LEN - 0.3;
-const timeAt = (screen: number) => 7.95 * norm(screen, START, END);
+const VIDEO_END = 7.95;
+const INTRO_STOPS = [{ t: 0, end: VIDEO_END }];
+const timeAt = (screen: number) => VIDEO_END * norm(screen, START, END);
+const screenAt = (time: number) => START + (time / VIDEO_END) * (END - START);
 const script = <><h2>gsmfeed</h2><p>{GSM.tagline}</p></>;
 
 export default function Gsmfeed({ reduced }: { reduced: boolean }) {
   const film = useRef<ScrubHandle>(null);
+  // One gesture completes the intro and holds the logo before the tour handoff.
+  useCountryPlayback(reduced, INTRO_STOPS, timeAt, screenAt, START, END, END, undefined, END, "gsmfeed");
   const build = ({ tl, q }: BuildCtx) => {
     tl.fromTo(q(".g-intro-video"), { opacity: 0 }, { opacity: 1, duration: 0.65, ease: "power2.inOut" }, 0.1);
     tl.fromTo(q(".g-cloud-a"), { opacity: 1, scale: 1.25 }, { opacity: 0, scale: 4.2, duration: 0.95, ease: "power2.in" }, 0)

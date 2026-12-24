@@ -4,19 +4,27 @@ import { useRef } from "react";
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Lines } from "@/scroll-film/components/Kinetic";
 import PackingScene from "@/scroll-film/components/PackingScene";
-import { PACK } from "@/scroll-film/lib/data";
+import { PACK, PACK_INTRO } from "@/scroll-film/lib/data";
 import { norm } from "@/scroll-film/lib/gsap";
+import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 
 const LEN = 9.5;
 const DUR = 14.3;
 const F0 = 0.7;
 const F1 = 6.3;
+// Logistics begins at packing progress 8.5; its first frame is fully visible
+// by 9.1, before the footage starts pulling back at logistics progress 1.
+const HANDOFF_END = 9.1;
+const HANDOFF_STOPS = [{ t: F1, end: HANDOFF_END + 0.045 }];
+const identity = (value: number) => value;
+const handoffDuration = () => 5.5;
 /** film seconds → viewports */
 const at = (t: number) => F0 + (Math.min(t, DUR) / DUR) * (F1 - F0);
 
 const script = (
   <>
     <h2>Coolmix — Apple wholesale, packed and ready</h2>
+    <p>{PACK_INTRO}</p>
     {PACK.map((s) => (
       <div key={s.h.join(" ")}>
         <h3>{s.h.join(" ")}</h3>
@@ -27,6 +35,7 @@ const script = (
 );
 
 export default function Coolmix({ reduced }: { reduced: boolean }) {
+  useCountryPlayback(reduced, HANDOFF_STOPS, identity, identity, F1, HANDOFF_END, HANDOFF_END, handoffDuration, HANDOFF_END, "coolmix", F1);
   const packingProgress = useRef(0);
   const handoff = useRef(0);
 
@@ -34,11 +43,6 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
     // The preceding chapter carries its original logo here before this stage appears.
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.95);
     tl.fromTo(q(".p-scene"), { opacity: 0 }, { opacity: 1, duration: 0.55 }, 0.95);
-    tl.fromTo(q(".p-glow"),
-      { opacity: 0.35, yPercent: 0 },
-      { opacity: 0, yPercent: -65, duration: 1.6, ease: "power1.inOut" },
-      1.0,
-    );
     tl.fromTo(q(".p-tagline"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.1, ease: "power3.out" }, 1.0)
       .to(q(".p-intro"), { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.25, ease: "power1.in" }, at(PACK[0].a) - 0.3);
 
@@ -51,8 +55,9 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
     });
     // Finish packing, pause on the pallet, then zoom into the truck's first frame.
     tl.to(q(".p-cap"), { opacity: 0, duration: 0.3 }, 6.6)
-      .to(q(".p-scene"), { opacity: 0, duration: 0.38, ease: "power1.inOut" }, 8.1)
-      .fromTo(q(".p-handoff"), { opacity: 0 }, { opacity: 1, duration: 0.42, ease: "power1.inOut" }, 8.48);
+      .fromTo(q(".p-handoff"), { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "power1.inOut" }, 7.9)
+      // The first logistics frame covers the scene before it is removed.
+      .set(q(".p-scene"), { opacity: 0 }, 8.46);
   };
 
   const onProgress = (s: number) => {
@@ -79,15 +84,11 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/media/truck-v4-poster.jpg" alt="" loading="lazy" decoding="async" aria-hidden="true" className="p-handoff pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0" />
-      <div
-        aria-hidden="true"
-        className="p-glow pointer-events-none absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(60%_70%_at_50%_0%,rgba(232,162,92,.5),rgba(232,162,92,0))] opacity-[0.35]"
-      />
 
       <div className="p-intro absolute w-[clamp(220px,23vw,390px)] left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 max-md:inset-x-6 max-md:top-[68svh] max-md:w-auto max-md:translate-y-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/coolmix-supplied-white.svg" alt="coolmix" className="p-logo block h-auto w-full origin-center" />
-        <p className="p-tagline whitespace-nowrap mt-[clamp(18px,3vh,34px)] text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">Apple wholesale <span className="mx-2 text-coolmix">·</span> packed and ready</p>
+        <p className="p-tagline mt-[clamp(18px,3vh,34px)] max-w-[34ch] text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">{PACK_INTRO}</p>
       </div>
 
       <div className="p-captions absolute left-[calc(var(--pad)+1.6vw)] top-1/2 w-[min(40vw,640px)] -translate-y-1/2 max-md:inset-x-6 max-md:top-[68svh] max-md:w-auto max-md:translate-y-0">

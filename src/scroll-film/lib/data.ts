@@ -22,7 +22,8 @@ export const BEATS: Beat[] = [
   { n: "06", place: "Ukraine", a: 16.708, b: 20.083, text: "We crawled under barbed wire in the dark just to reach the other side. Every border was fear. Every step was hope." },
   { n: "07", place: "Romania", a: 20.083, b: 22.25, text: "In Romania, we slept in a cornfield for four nights. No roof, no bed, just the ground beneath us and the silence of the night. That’s where I learned what survival means." },
   { n: "08", place: "Czechia", a: 22.25, b: 23.625, text: "We got back up and kept walking, country after country, getting closer to a new life." },
-  { n: "09", place: "Austria · Germany", a: 23.625, b: 26.708, text: "Slowly the landscape changed, and with it something inside us changed too. We were almost there." },
+  { n: "09", place: "Austria", a: 23.625, b: 25.083, text: "Slowly the landscape changed, and with it something inside us changed too. A different future finally felt close." },
+  { n: "09", place: "Germany", a: 25.083, b: 26.708, text: "We were almost there. With every step, the hope of a new life grew stronger. The Netherlands was finally within reach." },
   { n: "10", place: "The Netherlands", when: "August 1999", a: 26.708, b: 28.4, text: "After eleven countries, we arrived in the Netherlands. I had nothing except my family and a promise: that this journey would not be for nothing." },
   { n: "10", place: "The Netherlands", when: "August 1999", a: 28.4, b: 30, text: "I promised my parents that before I turned thirty, I would become successful, become a millionaire, make them proud, and repay them for everything. That promise drove every step that followed." },
 ];
@@ -67,8 +68,10 @@ export const VISION = {
   ],
 };
 
+export const PACK_INTRO = "Europe’s trusted Apple distributor since 2014.";
+
 export const PACK = [
-  { h: ["In stock.", "In bulk."], p: "Europe’s trusted Apple distributor since 2014. Scroll to pack one.", a: 2.35, b: 4.95 },
+  { h: ["In stock.", "In bulk."], p: "Scroll to pack one.", a: 2.35, b: 4.95 },
   { h: ["Packed for", "the journey."], p: "Retail boxes are placed together in a protective shipping carton.", a: 5.05, b: 7.4 },
   { h: ["Closed tight."], p: "Packed so nothing shifts between our warehouse and yours.", a: 7.5, b: 8.8 },
   { h: ["Sealed with", "Coolmix."], p: "Our tape is the last thing to touch the carton before you open it.", a: 8.9, b: 10.35 },

@@ -7,7 +7,7 @@ import { EV_NAVIGATE, scroller } from "@/scroll-film/lib/scroll";
 type Stop = { t: number; end?: number };
 
 /** One wheel/swipe gesture plays a complete country, then waits for a new gesture. */
-export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (screen: number) => number, screenAt: (time: number) => number, start: number, end: number, closingScreen = end, durationFor?: (from: number, to: number) => number, finalScreen = closingScreen, sectionId = "journey") {
+export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (screen: number) => number, screenAt: (time: number) => number, start: number, end: number, closingScreen = end, durationFor?: (from: number, to: number) => number, finalScreen = closingScreen, sectionId = "journey", activationScreen = 0) {
   useEffect(() => {
     if (reduced) return;
     let animation: gsap.core.Timeline | undefined;
@@ -33,7 +33,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       const section = document.getElementById(sectionId);
       if (!section || !window.__filmStarted) return;
       const screen = -section.getBoundingClientRect().top / window.innerHeight;
-      if (screen < -0.05 || screen > finalScreen + 0.05) return;
+      if (screen < activationScreen - 0.05 || screen > finalScreen + 0.05) return;
       if (event.target instanceof Element && event.target.closest("a,button,input,textarea,select")) return;
       const now = performance.now();
       const quiet = now - lastInput > 220;
@@ -167,5 +167,5 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       window.removeEventListener("touchmove", touchMove, true);
       window.removeEventListener("keydown", key, true);
     };
-  }, [reduced, stops, timeAt, screenAt, start, end, closingScreen, durationFor, finalScreen, sectionId]);
+  }, [reduced, stops, timeAt, screenAt, start, end, closingScreen, durationFor, finalScreen, sectionId, activationScreen]);
 }

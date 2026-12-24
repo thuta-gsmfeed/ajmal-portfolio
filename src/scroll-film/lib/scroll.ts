@@ -8,13 +8,10 @@ export const scroller: { lenis: Lenis | null; navigating: boolean } = { lenis: n
 
 export const EV_NAVIGATE = "film:navigate";
 let navigation: gsap.core.Animation | undefined;
-let veil: HTMLDivElement | undefined;
 
 export function cancelNavigation() {
   navigation?.kill();
   navigation = undefined;
-  veil?.remove();
-  veil = undefined;
   if (scroller.navigating) {
     scroller.lenis?.stop();
     scroller.lenis?.start();
@@ -37,28 +34,9 @@ export function scrollToY(y: number, immediate = false) {
 
   scroller.navigating = true;
   scroller.lenis?.stop();
-  if (screens > 3) {
-    // Crossing dozens of pinned viewports would rush every scene backwards.
-    // Hide the reposition, let scrubbed scenes settle, then reveal the target.
-    veil = document.createElement("div");
-    veil.setAttribute("aria-hidden", "true");
-    veil.dataset.navigationVeil = "";
-    Object.assign(veil.style, {
-      position: "fixed", inset: "0", zIndex: "150", background: "#060606",
-      opacity: "0", touchAction: "none",
-    });
-    veil.addEventListener("wheel", event => event.preventDefault(), { passive: false });
-    document.body.appendChild(veil);
-    navigation = gsap.timeline({ onComplete: cancelNavigation })
-      .to(veil, { opacity: 1, duration: 0.45, ease: "power2.inOut" })
-      .call(land)
-      .to(veil, { opacity: 0, duration: 0.65, ease: "power2.inOut" }, "+=0.5");
-    return;
-  }
-
   const position = { y: window.scrollY };
   navigation = gsap.to(position, {
-    y: target, duration: Math.min(2.8, 0.9 + screens * 0.6), ease: "sine.inOut",
+    y: target, duration: Math.min(10, 0.9 + screens * 0.6), ease: "sine.inOut",
     onUpdate: () => {
       if (scroller.lenis) scroller.lenis.scrollTo(position.y, { immediate: true, force: true });
       else window.scrollTo({ top: position.y, behavior: "instant" });

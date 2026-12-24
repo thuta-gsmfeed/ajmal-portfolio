@@ -13,8 +13,6 @@ function chapterTop(id: string) {
   return el.getBoundingClientRect().top + window.scrollY + lead * window.innerHeight;
 }
 
-const pad2 = (n: number) => String(Math.floor(n)).padStart(2, "0");
-
 /**
  * Film navigation: mark, one call to action, and the vertical chapter rail.
  */
@@ -122,7 +120,6 @@ export default function Hud({ reduced }: { reduced: boolean }) {
               >
                 <span ref={(el) => void (fills.current[i] = el)} className="rail-fill" />
                 <span className="rail-tip eyebrow text-white">
-                  <span className="mr-2 text-white/50">{pad2(i + 1)}</span>
                   {c.label}
                 </span>
               </button>

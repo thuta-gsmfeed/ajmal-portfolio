@@ -35,6 +35,8 @@ type Props = {
   /** Called every scroll update with the position in viewports. */
   onProgress?: (screens: number, ctx: BuildCtx) => void;
   stageClassName?: string;
+  /** Accessible controls rendered alongside the decorative scene. */
+  controls?: ReactNode;
   children: ReactNode;
 };
 
@@ -57,6 +59,7 @@ export default function Chapter({
   build,
   onProgress,
   stageClassName = "",
+  controls,
   children,
 }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -190,11 +193,12 @@ export default function Chapter({
       {!interactive && <div className="sr-script sr-only">{sr}</div>}
       <div
         ref={stageRef}
-        aria-hidden={interactive ? undefined : true}
+        aria-hidden={interactive || controls ? undefined : true}
         className={`stage sticky top-0 h-svh w-full overflow-hidden ${stageClassName}`}
         style={first ? undefined : { visibility: "hidden" }}
       >
-        {children}
+        {controls && !interactive ? <div className="contents" aria-hidden="true">{children}</div> : children}
+        {controls}
       </div>
     </section>
   );

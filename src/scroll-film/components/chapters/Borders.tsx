@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef } from "react";
-import { useNearViewport } from "@/scroll-film/lib/hooks";
+import { useEffect, useRef, useState } from "react";
+import { preloadShippingGlobe } from "@/components/three/shipping-globe-loader";
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Lines, Words } from "@/scroll-film/components/Kinetic";
 import { BORDERS } from "@/scroll-film/lib/data";
@@ -25,7 +25,29 @@ const script = (
 
 export default function Borders({ reduced }: { reduced: boolean }) {
   const globeHost = useRef<HTMLDivElement>(null);
-  const near = useNearViewport(globeHost, "75% 0px");
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const host = globeHost.current;
+    if (!host || reduced) return;
+    if (!("IntersectionObserver" in window)) {
+      setLoaded(true);
+      return;
+    }
+    // Fetch during Projectmix, then initialize several screens before the reveal.
+    const warm = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      preloadShippingGlobe();
+      warm.disconnect();
+    }, { rootMargin: "100% 0px" });
+    warm.observe(document.getElementById("projectmix") || host);
+    const mount = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setLoaded(true);
+      mount.disconnect();
+    }, { rootMargin: "300% 0px" });
+    mount.observe(host);
+    return () => { warm.disconnect(); mount.disconnect(); };
+  }, [reduced]);
   const build = ({ tl, q, stage }: BuildCtx) => {
     // Sweep the actual globe scene across the product tour with an angled edge.
     tl.fromTo(stage,
@@ -48,7 +70,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
         ref={globeHost}
         className="borders-shipping-globe b-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 will-change-transform max-md:right-auto max-md:left-1/2 max-md:top-[-7svh] max-md:h-auto max-md:w-[128vw] max-md:-translate-x-1/2 max-md:translate-y-0"
       >
-        {near && <Globe />}
+        {loaded && <Globe />}
       </div>
 
       <div className="pointer-events-none absolute inset-y-0 left-[calc(var(--pad)+1.6vw)] flex w-[min(40vw,620px)] flex-col justify-center max-md:inset-x-5 max-md:bottom-[5svh] max-md:top-auto max-md:h-[44svh] max-md:w-auto max-md:justify-start">

@@ -6,7 +6,9 @@ import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { CLIMB } from "@/scroll-film/lib/data";
 
 const LEN = 6;
-const CLIMB_STOPS = [{ t: 0 }, { t: 2.2, end: 3.4 }];
+// Pause after the first milestone and opening trace have appeared.
+const CHART_PAUSE = 4.05;
+const CLIMB_STOPS = [{ t: 0 }, { t: 2.2, end: CHART_PAUSE }];
 const identity = (value: number) => value;
 const revealDuration = () => 3.2;
 
@@ -33,7 +35,7 @@ const script = (
 );
 
 export default function Climb({ reduced }: { reduced: boolean }) {
-  useCountryPlayback(reduced, CLIMB_STOPS, identity, identity, 0, 3.4, 3.4, revealDuration, 3.4, "climb");
+  useCountryPlayback(reduced, CLIMB_STOPS, identity, identity, 0, CHART_PAUSE, CHART_PAUSE, revealDuration, CHART_PAUSE, "climb");
   const build = ({ tl, q, mobile }: BuildCtx) => {
     const cam = q(".c-cam");
     // crane up from the rocks to the ridge

@@ -113,7 +113,7 @@ const M = {
   front: std({ map: frontTex, roughness: .9 }), cend: std({ map: endTex, roughness: .9 }),
   tape: std({ map: tapeTex, roughness: .32 }), tapePlain: std({ color: 0x0071e3, roughness: .32 }),
   core: std({ color: 0xd9d4cc, roughness: .8 }), label: std({ map: labelTex, roughness: .5 }),
-  wood: std({ color: 0x8a6a48, roughness: .85 }), floor: std({ color: 0x08090b, roughness: .75, metalness: .05, transparent: true, opacity: 0 }),
+  wood: std({ color: 0x8a6a48, roughness: .85 }), floor: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }),
 };
 /* face order: +x, -x, +y, -y, +z, -z  (+x = "iPhone" side, +z = logo end, top = phone print, phone top toward -z) */
 /* clean card faces: even colour + the printed phone, wordmark and logo from the photo */

@@ -225,3 +225,16 @@ test("HTML stays fresh online and falls back to the saved page only when offline
   online = false;
   assert.equal(await visit(), "latest HTML");
 });
+
+test("the uploaded gsmfeed WebM filename supports full caching and byte-range seeks", async () => {
+  let calls = 0;
+  const app = harness(async () => { calls++; return media(); });
+  const original = `${origin}/media/gsmfeed%20intro.webm?quality=original-v1`;
+  await app.message({ type: "WARM_MEDIA", urls: [original] });
+  const cached = await (await app.caches.open(app.VIDEO_CACHE)).match(original);
+  assert.equal(cached.status, 200);
+  const response = await app.serveVideo(new Request(original, { headers: { Range: "bytes=0-1" } }));
+  assert.equal(response.status, 206);
+  assert.equal(await response.text(), "01");
+  assert.equal(calls, 1);
+});
