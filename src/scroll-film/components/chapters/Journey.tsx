@@ -78,15 +78,13 @@ export default function Journey({ reduced }: { reduced: boolean }) {
       .fromTo(stars.current, { gain: 0 }, { gain: 1, duration: 2.2, ease: "power2.out" }, 0)
       .set(q(".j-lockup"), { opacity: 1 }, 0)
       .fromTo(q(".j-titlecard .ln"), { yPercent: 118 }, { yPercent: 0, duration: 1.4, stagger: 0.14, ease: "power4.out" }, 0.55)
-      .fromTo(q(".j-eyebrow"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1, ease: "power2.out" }, 1.2)
-      .fromTo(q(".j-cue"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out" }, 1.9);
+      .fromTo(q(".j-eyebrow"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1, ease: "power2.out" }, 1.2);
     const play = () => intro.play();
     if (window.__filmStarted) play();
     else window.addEventListener(EV_START, play, { once: true });
 
     // 0 → 1.2  Transition from the title card into the film.
-    tl.to(q(".j-cue-wrap"), { autoAlpha: 0, duration: 0.12 }, 0)
-      .fromTo(q(".j-stars"), { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.45)
+    tl.fromTo(q(".j-stars"), { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.45)
       .to(q(".j-titlecard"), { scale: 1.22, opacity: 0, filter: "blur(14px)", duration: 0.5, ease: "power2.in" }, 0.1)
       .fromTo(q(".j-film"), { opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1.035, duration: 0.8, ease: "power2.out" }, 0.48)
       .fromTo(q(".j-bar-t"), { yPercent: -101 }, { yPercent: 0, duration: 0.4, ease: "power3.out" }, 0.8)
@@ -200,20 +198,12 @@ export default function Journey({ reduced }: { reduced: boolean }) {
           <br className="md:hidden" /> 1998 – 1999
         </p>
       </div>
-      <div className="j-cue-wrap absolute inset-x-0 bottom-[clamp(22px,4.5vh,48px)] flex justify-center">
-        <div className="j-cue eyebrow flex flex-col items-center gap-3 text-bone/70">
-          <span>Scroll to begin</span>
-          <span className="cue-line block h-10 w-px bg-bone/20" />
-        </div>
-      </div>
 
       {/* the beats */}
       <div className="absolute bottom-[23.5vh] left-[calc(var(--pad)+1.6vw)] w-[min(39vw,600px)] max-md:inset-x-5 max-md:bottom-auto max-md:top-[58svh] max-md:w-auto">
         {BEATS.map((b, i) => (
           <div key={i} className="j-beat absolute bottom-0 left-0 w-full will-change-transform max-md:bottom-auto max-md:top-0">
             <p className="b-meta eyebrow mb-[1.2em] flex items-center gap-3 text-ember">
-              <span>{b.n}</span>
-              <span className="h-px w-6 bg-ember/60" />
               <span>
                 {b.place}
                 {b.when ? ` · ${b.when}` : ""}
@@ -247,7 +237,7 @@ export default function Journey({ reduced }: { reduced: boolean }) {
 
       {/* today */}
       <div className="j-today absolute inset-0 flex flex-col items-center justify-center px-6 text-center max-md:justify-start max-md:pt-[63svh]">
-        <p className="b-meta eyebrow mb-[1.6em] text-ember opacity-0">11 — Today · Dubai</p>
+        <p className="b-meta eyebrow mb-[1.6em] text-ember opacity-0">Today · Dubai</p>
         <p className="font-display max-w-[21ch] text-[clamp(26px,3.5vw,58px)] leading-[1.12]">
           <Words text={TODAY} />
         </p>

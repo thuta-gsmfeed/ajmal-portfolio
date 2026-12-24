@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
-import { scroller } from "@/scroll-film/lib/scroll";
+import { EV_NAVIGATE, scroller } from "@/scroll-film/lib/scroll";
 
 type Stop = { t: number; end?: number };
 
@@ -29,6 +29,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       ScrollTrigger.update();
     };
     const advance = (direction: number, event: Event) => {
+      if (scroller.navigating) return;
       const section = document.getElementById(sectionId);
       if (!section || !window.__filmStarted) return;
       const screen = -section.getBoundingClientRect().top / window.innerHeight;
@@ -142,11 +143,23 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       if (["ArrowUp", "PageUp"].includes(event.key)) advance(-1, event);
       if (event.key === "Escape") { animation?.kill(); busy = false; scroller.lenis?.start(); }
     };
+    const navigate = () => {
+      animation?.kill();
+      if (busy) scroller.lenis?.start();
+      busy = false;
+      finished = -1;
+      closingDone = false;
+      finalDone = false;
+      manualUntil = 0;
+      lastInput = 0;
+    };
+    window.addEventListener(EV_NAVIGATE, navigate);
     window.addEventListener("wheel", wheel, { passive: false, capture: true });
     window.addEventListener("touchstart", touchStart, { passive: true });
     window.addEventListener("touchmove", touchMove, { passive: false, capture: true });
     window.addEventListener("keydown", key, true);
     return () => {
+      window.removeEventListener(EV_NAVIGATE, navigate);
       animation?.kill();
       if (busy) scroller.lenis?.start();
       window.removeEventListener("wheel", wheel, true);

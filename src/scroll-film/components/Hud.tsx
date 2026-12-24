@@ -9,7 +9,7 @@ import { scrollToY } from "@/scroll-film/lib/scroll";
 function chapterTop(id: string) {
   const el = document.getElementById(id);
   if (!el) return 0;
-  const lead = Number(el.dataset.lead ?? 0);
+  const lead = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Number(el.dataset.lead ?? 0);
   return el.getBoundingClientRect().top + window.scrollY + lead * window.innerHeight;
 }
 

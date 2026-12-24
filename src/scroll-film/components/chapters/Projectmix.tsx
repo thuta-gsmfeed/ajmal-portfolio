@@ -112,7 +112,7 @@ export default function Projectmix() {
   }, []);
 
   return (
-    <section ref={section} id="projectmix" className="pm-wrap" aria-label="Projectmix">
+    <section ref={section} id="projectmix" className="pm-wrap" aria-label="Projectmix" data-lead="1">
       <div ref={transitionRef} className="pm-transition" aria-hidden="true">
         <div className="pm-transition-wash" />
         <div className="pm-transition-center">
