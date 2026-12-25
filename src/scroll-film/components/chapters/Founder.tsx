@@ -72,23 +72,20 @@ export default function Founder({ reduced }: { reduced: boolean }) {
 
       <div aria-hidden="true" className="f-quote-shadow pointer-events-none absolute inset-0 opacity-0 bg-[linear-gradient(90deg,rgba(0,0,0,.78)_0%,rgba(0,0,0,.58)_30%,rgba(0,0,0,.15)_52%,transparent_70%)] max-md:bg-[linear-gradient(0deg,rgba(0,0,0,.9)_0%,rgba(0,0,0,.75)_38%,transparent_70%)]" />
 
-      <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[13vh] grid w-max max-w-[calc(100vw-48px)] text-black max-md:left-5 max-md:top-[55svh]">
-        <p className="f-name font-display text-[clamp(54px,7.6vw,154px)] uppercase leading-[1.06] max-md:text-[15vw]">
+      <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[22vh] grid w-max max-w-[calc(100vw-48px)] text-white max-md:left-5 max-md:top-[61svh]">
+        <p className="f-name font-display whitespace-nowrap text-[clamp(46px,7.2vw,146px)] uppercase leading-[1.12] max-md:text-[10.8vw]">
           <span className="ln-mask">
-            <Chars text={FOUNDER.first} />
-          </span>
-          <span className="ln-mask" style={{ position: "relative", left: "-0.055em" }}>
-            <Chars text={FOUNDER.last} />
+            <Chars text={`${FOUNDER.first} ${FOUNDER.last}`} />
           </span>
         </p>
-        <p className="f-roles mt-[clamp(10px,1.5vh,16px)] flex w-0 min-w-full items-center justify-between gap-[0.35em] whitespace-nowrap font-mono text-[clamp(12px,0.98vw,20px)] uppercase leading-normal tracking-[0.04em] max-md:text-[2.55vw]" aria-label={FOUNDER.roles}>
+        <p className="f-roles mt-[clamp(10px,1.5vh,16px)] flex w-0 min-w-[75%] items-center justify-between gap-[0.25em] whitespace-nowrap font-mono text-[clamp(12px,0.98vw,20px)] uppercase leading-normal tracking-[0.04em] max-md:text-[2.3vw]" aria-label={FOUNDER.roles}>
           <span>Entrepreneur</span><span aria-hidden="true">·</span>
           <span>Business Builder</span><span aria-hidden="true">·</span>
           <span>Founder</span>
         </p>
       </div>
 
-      <div className="absolute left-[calc(var(--pad)+1.6vw)] top-[30vh] w-[min(37vw,600px)] max-md:inset-x-5 max-md:top-[58svh] max-md:w-auto">
+      <div className="absolute left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 w-[min(37vw,600px)] max-md:inset-x-5 max-md:top-[58svh] max-md:w-auto max-md:translate-y-0">
         <p className="f-credit eyebrow mb-[1.6em] flex items-center gap-3 text-ember">
           <span>
             {FOUNDER.first} {FOUNDER.last}

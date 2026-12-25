@@ -72,7 +72,7 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       <div className="y-intro-shade pointer-events-none absolute inset-0 bg-black/45" />
       <div className="y-intro absolute inset-x-5 top-1/2 mx-auto w-[min(90%,680px)] -translate-y-1/2 text-center">
         <div>
-          <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="brightness-0 invert mx-auto h-[clamp(34px,3.3vw,60px)] max-w-full w-auto" />
+          <img src="/brand/dubai-marina-yachts-2025.svg" alt="Dubai Marina Yachts" loading="lazy" className="brightness-0 invert mx-auto h-auto max-w-full w-[clamp(180px,20vw,300px)]" />
         </div>
         <p className="font-display mt-[0.7em] text-[clamp(28px,3.4vw,62px)] leading-[1.04] [text-shadow:0_2px_24px_rgba(0,18,50,.6)]">
           {YACHTS.intro.map((l) => (
@@ -101,6 +101,9 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       <div className="y-copy y-next invisible absolute right-[7vw] top-1/2 w-[min(27vw,430px)] -translate-y-1/2 [text-shadow:0_1px_18px_rgba(0,20,60,.6)] max-md:inset-x-6 max-md:bottom-[9svh] max-md:top-auto max-md:w-auto max-md:translate-y-0">
         <h3 className="y-next-lead font-display text-[clamp(22px,2vw,36px)] leading-[1.15]">{YACHTS.nextLead}</h3>
         <p className="y-next-body mt-[1em] text-[clamp(15px,1.12vw,19px)] leading-[1.6] text-white/90"><Words text={YACHTS.nextBody} /></p>
+        <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" className="relative z-20 mt-6 inline-flex items-center gap-3 text-[clamp(14px,1.12vw,19px)] text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+          Explore Dubai Marina Yachts <span aria-hidden="true">↗</span>
+        </a>
       </div>
       <div className="y-exit-link invisible absolute inset-0 z-20 flex items-center justify-center px-5">
         <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" aria-label="Open Dubai Marina Yachts in a new tab" className="cursor-pointer pointer-events-auto px-3 py-3 text-center text-[clamp(14px,1.35vw,21px)] font-medium tracking-[0.08em] text-white  transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">www.dubaimarinayachts.com</a>

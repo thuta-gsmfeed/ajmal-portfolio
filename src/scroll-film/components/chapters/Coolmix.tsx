@@ -88,7 +88,7 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
       <div className="p-intro absolute w-[clamp(220px,23vw,390px)] left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 max-md:inset-x-6 max-md:top-[68svh] max-md:w-auto max-md:translate-y-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/coolmix-supplied-white.svg" alt="coolmix" className="p-logo block h-auto w-full origin-center" />
-        <p className="p-tagline mt-[clamp(18px,3vh,34px)] max-w-[34ch] text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">{PACK_INTRO}</p>
+        <p className="p-tagline mt-[clamp(18px,3vh,34px)] w-max max-w-[calc(100vw-48px)] whitespace-nowrap text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash max-md:whitespace-normal">{PACK_INTRO.replace("since ", "since\u00a0")}</p>
       </div>
 
       <div className="p-captions absolute left-[calc(var(--pad)+1.6vw)] top-1/2 w-[min(40vw,640px)] -translate-y-1/2 max-md:inset-x-6 max-md:top-[68svh] max-md:w-auto max-md:translate-y-0">

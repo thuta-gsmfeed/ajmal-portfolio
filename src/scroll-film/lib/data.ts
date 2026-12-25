@@ -71,15 +71,15 @@ export const VISION = {
 export const PACK_INTRO = "Europe’s trusted Apple distributor since 2014.";
 
 export const PACK = [
-  { h: ["In stock.", "In bulk."], p: "Scroll to pack one.", a: 2.35, b: 4.95 },
-  { h: ["Packed for", "the journey."], p: "Retail boxes are placed together in a protective shipping carton.", a: 5.05, b: 7.4 },
-  { h: ["Closed tight."], p: "Packed so nothing shifts between our warehouse and yours.", a: 7.5, b: 8.8 },
-  { h: ["Sealed with", "Coolmix."], p: "Our tape is the last thing to touch the carton before you open it.", a: 8.9, b: 10.35 },
-  { h: ["Ready to", "move."], p: "Apple wholesale, packed and ready for your business.", link: "Explore iPhones", a: 10.45, b: 99 },
+  { h: ["Connected across", "markets."], p: "Coolmix connects trusted suppliers and buyers across the global consumer electronics industry.", a: 2.35, b: 4.95 },
+  { h: ["Apple at scale."], p: "From brand-new to premium pre-owned devices, we supply Apple products to businesses worldwide.", a: 5.05, b: 7.4 },
+  { h: ["Beyond", "connectivity."], p: "We distribute Starlink products, bringing satellite connectivity solutions to international markets.", a: 7.5, b: 8.8 },
+  { h: ["Packed for", "the journey."], p: "From careful packaging to international shipping, we move products across borders with precision.", a: 8.9, b: 10.35 },
+  { h: ["Built on trust."], p: "Since 2014, Coolmix has built long-term relationships with trading partners around the world.", link: "Explore iPhones", a: 10.45, b: 99 },
 ];
 
 export const LOGISTICS = {
-  eyebrow: "From our warehouse to yours",
+  eyebrow: "Global Logistics",
   title: "From our warehouse to yours",
   lines: [
     "Packed with care, ready for the road.",
@@ -89,11 +89,11 @@ export const LOGISTICS = {
 
 export const YACHTS = {
   intro: ["Experience Unmatched", "Luxury with Dubai", "Marina Yachts."],
-  head: ["From Dubai", "to the world."],
-  lead: "Business today has no single address.",
-  body: "Gholzad's companies operate through international relationships, partners and markets across Europe, the Middle East, Hong Kong and other global trading hubs.",
-  nextLead: "Connections that move us forward.",
-  nextBody: "Across every market, lasting relationships bring people, ideas and opportunities together. A global perspective, built on trust and shared ambition.",
+  head: ["Beyond the Horizon,", "Into Luxury."],
+  lead: "Discover Dubai from a different perspective.",
+  body: "Dubai Marina Yachts brings luxury, leisure and the open sea together, offering unforgettable yachting experiences against the backdrop of Dubai’s iconic skyline.",
+  nextLead: "Every journey deserves something extraordinary.",
+  nextBody: "From private yacht experiences to Dubai's breathtaking coastline, we bring together comfort, elegance and exceptional moments on the water.",
   url: "https://www.dubaimarinayachts.com",
   urlLabel: "www.dubaimarinayachts.com",
 };

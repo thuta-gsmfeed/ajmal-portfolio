@@ -454,6 +454,24 @@ button:focus-visible {
 
 /* Hold captions at center briefly, then let continued scrolling carry them up. */
 @media (min-width: 861px) {
+  #projectmix .pm-scroll {
+    --pm-header: 0px;
+    --pm-size: min(40vw, 64svh, 620px);
+  }
+  #projectmix .pm-side { width: var(--pm-size); margin-left: -3vw; }
+  #network .gf { --gf-header: 0px; }
+  #network .gf-host {
+    inset: 50% auto auto 50%;
+    width: min(100%, 40vw, 70svh, 620px);
+    height: min(64svh, 565px);
+    transform: translate(-50%, -50%);
+  }
+  #network .gf-host.gf-globe {
+    inset: 0;
+    width: auto;
+    height: auto;
+    transform: none;
+  }
   #network .gf-step { display: block; min-height: 140svh; }
   #network .gf-step:first-child { min-height: 250svh; }
   #network .gf-copy {

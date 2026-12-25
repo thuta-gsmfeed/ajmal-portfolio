@@ -8,9 +8,8 @@ import { BORDERS } from "@/scroll-film/lib/data";
 const Globe = dynamic(() => import("@/components/three/CoolmixShippingGlobe").then((module) => module.CoolmixShippingGlobe), { ssr: false });
 
 const LEN = 5.5;
-// Keep the entire top edge transparent. The broad, eased falloff follows the
-// ellipse, so there is no rectangular edge or separate straight fade band.
-const REVEAL_MASK = "radial-gradient(ellipse 58% 30% at 50% var(--b-reveal-y, -30%), transparent 140%, rgba(0,0,0,.02) 150%, rgba(0,0,0,.1) 165%, rgba(0,0,0,.3) 185%, rgba(0,0,0,.6) 205%, rgba(0,0,0,.85) 225%, rgba(0,0,0,.97) 240%, #000 255%)";
+// Ease both ends of the fade so neither edge creates a visible horizontal seam.
+const REVEAL_MASK = "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.01) calc(var(--b-fade, 52%) * .12), rgba(0,0,0,.05) calc(var(--b-fade, 52%) * .25), rgba(0,0,0,.16) calc(var(--b-fade, 52%) * .38), rgba(0,0,0,.5) calc(var(--b-fade, 52%) * .58), rgba(0,0,0,.84) calc(var(--b-fade, 52%) * .78), rgba(0,0,0,.97) calc(var(--b-fade, 52%) * .92), #000 var(--b-fade, 52%))";
 
 const script = (
   <>
@@ -32,8 +31,8 @@ export default function Borders({ reduced }: { reduced: boolean }) {
       { yPercent: 0, duration: 1.1, ease: "sine.inOut" }, 0);
     // Only feather the background. The globe and copy remain fully opaque
     // above it, so the outgoing white scene cannot wash out the globe.
-    tl.fromTo(q(".b-reveal-background"), { "--b-reveal-y": "-30%" },
-      { "--b-reveal-y": "-90%", duration: 0.65, ease: "sine.inOut" }, 0.65);
+    tl.fromTo(q(".b-reveal-background"), { "--b-fade": "52%" },
+      { "--b-fade": "0%", duration: 1.25, ease: "sine.inOut" }, 0.5);
     tl.fromTo(q(".b-globe"), { xPercent: 110, scale: 0.94 },
       { xPercent: 0, scale: 1, duration: 1.3, ease: "power3.out" }, 0)
       .fromTo(q(".b-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 0.9)
@@ -75,7 +74,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
           </div>
           {BORDERS.body.map((p, i) => (
             <p key={i} className={`b-s${i + 2} absolute inset-x-0 top-0 max-w-[36ch] text-[clamp(16px,1.36vw,23px)] leading-[1.5] text-bone/90`}>
-              <Words text={p} />
+              <Words text={p.replace(/ (\S+)$/, "\u00a0$1")} />
             </p>
           ))}
           <p className="b-close font-display absolute inset-x-0 top-0 text-[clamp(30px,3.5vw,62px)] italic leading-[1.02]">
