@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Chars, Lines, Words } from "@/scroll-film/components/Kinetic";
 import ScrubVideo, { type ScrubHandle } from "@/scroll-film/components/ScrubVideo";
@@ -65,6 +65,12 @@ const script = (
 );
 
 export default function Journey({ reduced }: { reduced: boolean }) {
+  const opening = useRef<gsap.core.Timeline | null>(null);
+  useEffect(() => {
+    const start = () => { opening.current?.play(); };
+    window.addEventListener("film:start", start);
+    return () => { window.removeEventListener("film:start", start); };
+  }, []);
   useCountryPlayback(reduced, PLAYBACK_STOPS, filmTime, screenForTime, B0, B1, B1 + 0.98, undefined, LEN - 0.77);
   const film = useRef<ScrubHandle>(null);
   const stars = useRef<StarState>({ warp: 0, opacity: 1, gain: 0 });
@@ -112,9 +118,10 @@ export default function Journey({ reduced }: { reduced: boolean }) {
   );
 
   const build = ({ tl, q, mobile }: BuildCtx) => {
-    // Start immediately, without a loading screen or font gate.
+    // Reveal the opening title after the loading mark has landed.
     gsap.set(q(".j-lockup"), { opacity: 0 });
-    const intro = gsap.timeline();
+    const intro = gsap.timeline({ paused: !!document.querySelector(".pl-mark") });
+    opening.current = intro;
     intro
       .fromTo(stars.current, { gain: 0 }, { gain: 1, duration: 2.2, ease: "power2.out" }, 0)
       .set(q(".j-lockup"), { opacity: 1 }, 0)

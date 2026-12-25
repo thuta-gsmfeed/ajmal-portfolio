@@ -3,6 +3,7 @@
 import Lenis from "lenis";
 import { useEffect, useLayoutEffect } from "react";
 import Hud from "@/scroll-film/components/Hud";
+import Preloader from "@/scroll-film/components/Preloader";
 import Footer from "@/scroll-film/components/Footer";
 import Projectmix from "@/scroll-film/components/chapters/Projectmix";
 import Borders from "@/scroll-film/components/chapters/Borders";
@@ -52,6 +53,7 @@ export default function Experience() {
         Skip to content
       </a>
       {!reduced && <div className="grain" aria-hidden="true" />}
+      <Preloader reduced={reduced} />
       <Hud reduced={reduced} />
       <main id="main" tabIndex={-1} className="outline-none">
         <span id="top" />
