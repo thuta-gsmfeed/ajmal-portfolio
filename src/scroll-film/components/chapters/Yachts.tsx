@@ -71,7 +71,9 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
 
       <div className="y-intro-shade pointer-events-none absolute inset-0 bg-black/45" />
       <div className="y-intro absolute inset-x-5 top-1/2 mx-auto w-[min(90%,680px)] -translate-y-1/2 text-center">
-        <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="mx-auto h-[clamp(34px,3.3vw,60px)] max-w-full w-auto" />
+        <div>
+          <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="brightness-0 invert mx-auto h-[clamp(34px,3.3vw,60px)] max-w-full w-auto" />
+        </div>
         <p className="font-display mt-[0.7em] text-[clamp(28px,3.4vw,62px)] leading-[1.04] [text-shadow:0_2px_24px_rgba(0,18,50,.6)]">
           {YACHTS.intro.map((l) => (
             <span key={l} className="block">

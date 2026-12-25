@@ -41,8 +41,8 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
   const build = ({ tl, q, stage }: BuildCtx) => {
     // The preceding chapter carries its original logo here before this stage appears.
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.95);
-    tl.fromTo(q(".p-scene"), { opacity: 0 }, { opacity: 1, duration: 0.55 }, 0.95);
-    tl.fromTo(q(".p-tagline"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.1, ease: "power3.out" }, 1.0)
+    tl.fromTo(q(".p-scene"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.95);
+    tl.fromTo(q(".p-tagline"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, 1.0)
       .to(q(".p-intro"), { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.25, ease: "power1.in" }, at(PACK[0].a) - 0.3);
 
     q(".p-cap").forEach((el, i) => {
@@ -71,6 +71,7 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
       overlap={2}
       label="Coolmix — In stock. In bulk."
       len={LEN}
+      lead={1.25}
       reduced={reduced}
       still="/media/pack-last.jpg"
       sr={script}

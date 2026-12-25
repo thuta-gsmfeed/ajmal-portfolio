@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Geist, Geist_Mono, Instrument_Serif, Poppins } from "next/font/google";
+import "./globals.css";
+import { Geist, Geist_Mono, Instrument_Serif, Poppins } from "next/font/google";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -12,7 +13,6 @@ const poppins = Poppins({
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
 const display = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
-const caption = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: "500", preload: false });
 
 export const viewport: Viewport = {
   themeColor: "#030506",
@@ -124,7 +124,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${poppins.variable} ${sans.variable} ${mono.variable} ${display.variable} ${caption.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${poppins.variable} ${sans.variable} ${mono.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try{var theme=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=theme==='light'?'light':'dark';document.documentElement.style.colorScheme=document.documentElement.dataset.theme}catch(e){document.documentElement.dataset.theme='dark'}` }} />
         <script

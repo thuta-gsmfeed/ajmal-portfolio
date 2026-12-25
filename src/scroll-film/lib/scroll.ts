@@ -1,17 +1,18 @@
 "use client";
 
 import type Lenis from "lenis";
-import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
+import { ScrollTrigger } from "@/scroll-film/lib/gsap";
 
 /** Shared smooth-scroll handle so any component can jump the film to a position. */
 export const scroller: { lenis: Lenis | null; navigating: boolean } = { lenis: null, navigating: false };
 
 export const EV_NAVIGATE = "film:navigate";
-let navigation: gsap.core.Animation | undefined;
+export const EV_PLAY_CHAPTER = "film:play-chapter";
+let navigationFrame = 0;
 
 export function cancelNavigation() {
-  navigation?.kill();
-  navigation = undefined;
+  cancelAnimationFrame(navigationFrame);
+  navigationFrame = 0;
   if (scroller.navigating) {
     scroller.lenis?.stop();
     scroller.lenis?.start();
@@ -20,7 +21,7 @@ export function cancelNavigation() {
 }
 
 /** Section controls land directly; only ordinary scrolling plays transitions. */
-export function scrollToY(y: number) {
+export function scrollToY(y: number, onComplete?: () => void) {
   cancelNavigation();
   window.dispatchEvent(new Event(EV_NAVIGATE));
   const target = Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
@@ -36,18 +37,11 @@ export function scrollToY(y: number) {
     }
   } finally {
     // Keep entry callbacks suppressed through the browser's scroll event.
-    requestAnimationFrame(() => {
+    navigationFrame = requestAnimationFrame(() => {
+      navigationFrame = 0;
       scroller.navigating = false;
       scroller.lenis?.start();
+      onComplete?.();
     });
-  }
-}
-
-/** Coordinates the opening animation with the preloader. */
-export const EV_START = "film:start";
-
-declare global {
-  interface Window {
-    __filmStarted?: boolean;
   }
 }

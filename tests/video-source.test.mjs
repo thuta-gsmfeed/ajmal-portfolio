@@ -8,6 +8,7 @@ const source = ts.transpileModule(await readFile(new URL("../src/scroll-film/lib
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 const originals = {
+  founder: ["/media/founder.mp4?version=ajmal-20261225", "/media/founder.mp4?version=ajmal-20261225"],
   "truck-v4": ["/media/truck-v4-m.mp4?quality=4k-faststart-v2", "/media/truck-v4.webm?quality=original-v1"],
   "yacht-company": ["/media/yacht-company-m.mp4?quality=faststart-v2", "/media/yacht-company.webm?quality=original-v1"],
   "gsmfeed-intro": ["/media/gsmfeed-intro.mp4?quality=faststart-v2", "/media/gsmfeed%20intro.webm?quality=original-v1"],

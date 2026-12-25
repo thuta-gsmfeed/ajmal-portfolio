@@ -13,7 +13,7 @@ export default function NotFound() {
         <p className="mt-3 text-base text-white/55 md:text-xl">This page is outside the current journey.</p>
         <Link
           href="/"
-          className="pill mt-8 bg-white text-[#030506] hover:bg-cyan-100"
+          className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-[#030506] hover:bg-cyan-100"
         >
           Return to home
         </Link>

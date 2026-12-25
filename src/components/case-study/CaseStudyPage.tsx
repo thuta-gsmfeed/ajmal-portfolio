@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Check, Share2 } from "lucide-react";
 import { Product, products } from "@/data/content";
-import { CinematicLink } from "@/components/navigation/CinematicLink";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export function CaseStudyPage({ product }: { product: Product }) {
@@ -43,10 +43,10 @@ export function CaseStudyPage({ product }: { product: Product }) {
     <main className="case-study-page min-h-screen overflow-hidden bg-[#030506] text-white">
       <div className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-7">
         <div className="case-study__nav mx-auto grid h-14 max-w-[1380px] grid-cols-[1fr_auto_1fr] items-center rounded-full border border-white/12 bg-black/55 px-3 backdrop-blur-xl md:h-16 md:px-5">
-          <CinematicLink href="/#products" ariaLabel="Back to products" className="case-study__back group inline-flex items-center justify-self-start gap-3 text-sm text-white/65 transition-colors hover:text-white">
+          <Link href="/" aria-label="Back to portfolio" className="case-study__back group inline-flex items-center justify-self-start gap-3 text-sm text-white/65 transition-colors hover:text-white">
             <span className="grid size-9 place-items-center rounded-full border border-white/15 transition-transform group-hover:-translate-x-1"><ArrowLeft size={15} /></span>
             <span className="hidden font-mono uppercase tracking-[.1em] sm:block">Back to portfolio</span>
-          </CinematicLink>
+          </Link>
           <Image src={product.logo} alt={`${product.name} logo`} width={120} height={44} className="h-8 w-auto max-w-[108px] object-contain" />
           <div className="case-study__actions flex items-center justify-self-end gap-2"><ThemeToggle /><button type="button" onClick={share} aria-label={`Share ${product.name} case study`} className="case-study__share inline-flex min-h-9 items-center gap-2 rounded-full border border-white/12 px-3 font-mono text-xs uppercase tracking-[.13em] text-white/55 transition-colors hover:border-cyan-200/35 hover:text-cyan-100">
             {shared ? <Check size={13} /> : <Share2 size={13} />}<span className="hidden sm:inline">{shared ? "Copied" : "Share"}</span>
@@ -64,7 +64,6 @@ export function CaseStudyPage({ product }: { product: Product }) {
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,5,6,.94)_0%,rgba(3,5,6,.66)_48%,rgba(3,5,6,.22)_100%),linear-gradient(0deg,#030506_0%,transparent_50%,rgba(3,5,6,.3)_100%)]" />
         </motion.div>
         <div className="hero-grid absolute inset-0 opacity-20" />
-        <div className="grain" />
 
         <div className="container relative z-10 flex min-h-[110svh] items-end pb-20 pt-32 md:pb-24">
           <div className="case-study__hero-copy">
@@ -98,17 +97,7 @@ export function CaseStudyPage({ product }: { product: Product }) {
             <div className="case-study__details mt-10 space-y-7 border-t border-white/10 pt-9 text-white/58">
               {product.details.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
-            {product.features && (
-              <div className="case-study__feature-grid mt-14 grid gap-4">
-                {product.features.map((feature, index) => (
-                  <motion.article key={feature.title} initial={reducedMotion ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ delay: index * 0.06 }} className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
-                    <span className="font-mono text-sm text-cyan-200">0{index + 1}</span>
-                    <h3 className="case-study__feature-title mt-5 font-medium">{feature.title}</h3>
-                    <p className="case-study__feature-copy mt-2 text-white/48">{feature.description}</p>
-                  </motion.article>
-                ))}
-              </div>
-            )}
+
           </div>
         </div>
       </section>
@@ -116,10 +105,10 @@ export function CaseStudyPage({ product }: { product: Product }) {
       <section className="case-study__next border-t border-white/10 bg-[#dfe9eb] py-20 text-[#071013] md:py-28">
         <div className="container">
           <p className="font-mono text-sm uppercase tracking-[.13em] text-black/45">Next case study</p>
-          <CinematicLink href={`/work/${next.slug}`} className="group mt-5 flex items-end justify-between gap-7 border-b border-black/20 pb-8">
+          <Link href={`/work/${next.slug}`} className="group mt-5 flex items-end justify-between gap-7 border-b border-black/20 pb-8">
             <span className="case-study__next-title font-medium">{next.name}</span>
             <span className="grid size-14 shrink-0 place-items-center rounded-full border border-black/25 transition-transform duration-500 group-hover:rotate-45 group-hover:bg-black group-hover:text-white md:size-20"><ArrowUpRight /></span>
-          </CinematicLink>
+          </Link>
         </div>
       </section>
     </main>

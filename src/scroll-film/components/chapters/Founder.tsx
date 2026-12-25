@@ -9,9 +9,17 @@ import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { norm } from "@/scroll-film/lib/gsap";
 
 const LEN = 7;
-const STOPS = [{ t: 0 }, { t: 8.5, end: 22 }];
-const founderTime = (screen: number) => 22 * norm(screen, 0.3, 6.3);
-const founderScreen = (time: number) => 0.3 + (time / 22) * 6;
+const VIDEO_DURATION = 19.042;
+// Hold the closed-car standing pose while the name and roles are fully visible.
+const STANDING_TIME = 10;
+const STANDING_SCREEN = 3.2;
+const STOPS = [{ t: 0, end: STANDING_TIME + 0.045 }, { t: STANDING_TIME, end: VIDEO_DURATION }];
+const founderTime = (screen: number) => screen <= STANDING_SCREEN
+  ? STANDING_TIME * norm(screen, 0.3, STANDING_SCREEN)
+  : STANDING_TIME + (VIDEO_DURATION - STANDING_TIME) * norm(screen, STANDING_SCREEN, 6.3);
+const founderScreen = (time: number) => time <= STANDING_TIME
+  ? 0.3 + (time / STANDING_TIME) * (STANDING_SCREEN - 0.3)
+  : STANDING_SCREEN + (time - STANDING_TIME) / (VIDEO_DURATION - STANDING_TIME) * (6.3 - STANDING_SCREEN);
 
 const script = (
   <>
@@ -26,18 +34,19 @@ const script = (
 );
 
 export default function Founder({ reduced }: { reduced: boolean }) {
-  useCountryPlayback(reduced, STOPS, founderTime, founderScreen, 0.3, 6.3, 6.3, undefined, 6.3, "founder");
+  useCountryPlayback(reduced, STOPS, founderTime, founderScreen, 0.3, 6.3, 6.3, undefined, 6.3, "founder", 0, STANDING_TIME);
   const film = useRef<ScrubHandle>(null);
 
   const build = ({ tl, q, stage }: BuildCtx) => {
-    tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.65, ease: "power1.inOut" }, 0)
+    tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.inOut" }, 0)
       .fromTo(q(".f-media"), { scale: 1.12 }, { scale: 1.035, duration: LEN }, 0)
       // the car door opens — the name arrives with him
       .fromTo(q(".f-name .ch"), { yPercent: 140 }, { yPercent: 0, duration: 0.55, stagger: 0.04, ease: "power4.out" }, 1.1)
-      .fromTo(q(".f-roles"), { opacity: 0, letterSpacing: "0.5em" }, { opacity: 1, letterSpacing: "0.22em", duration: 0.45, ease: "power2.out" }, 2.1)
-      // he sits — the name gives way to what he says
+      .fromTo(q(".f-roles"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 2.1)
+      // Continued scrolling moves beyond the standing hold into the quote.
       .to(q(".f-name .ch"), { yPercent: -150, duration: 0.4, stagger: 0.02, ease: "power3.in" }, 4.2)
       .to(q(".f-roles"), { opacity: 0, duration: 0.25 }, 4.3)
+      .fromTo(q(".f-quote-shadow"), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "sine.inOut" }, 4.05)
       .fromTo(q(".f-credit"), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 4.75)
       .fromTo(q(".f-quote .w"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.22, stagger: 0.035, ease: "power2.out" }, 4.85);
   };
@@ -47,6 +56,7 @@ export default function Founder({ reduced }: { reduced: boolean }) {
       id="founder"
       label={`${FOUNDER.first} ${FOUNDER.last}, founder`}
       len={LEN}
+      lead={0.3}
       overlap={1.75}
       enter="custom"
       reduced={reduced}
@@ -60,16 +70,22 @@ export default function Founder({ reduced }: { reduced: boolean }) {
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,6,.5)_0%,rgba(6,6,6,0)_55%)] max-md:bg-[linear-gradient(0deg,#060606_2%,rgba(6,6,6,0)_40%)]" />
       </div>
 
-      <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[13vh] max-md:left-5 max-md:top-[55svh]">
-        <p className="f-name font-display text-[clamp(64px,10.4vw,210px)] uppercase leading-[0.84] tracking-[-0.025em] max-md:text-[19.5vw]">
+      <div aria-hidden="true" className="f-quote-shadow pointer-events-none absolute inset-0 opacity-0 bg-[linear-gradient(90deg,rgba(0,0,0,.78)_0%,rgba(0,0,0,.58)_30%,rgba(0,0,0,.15)_52%,transparent_70%)] max-md:bg-[linear-gradient(0deg,rgba(0,0,0,.9)_0%,rgba(0,0,0,.75)_38%,transparent_70%)]" />
+
+      <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[13vh] grid w-max max-w-[calc(100vw-48px)] text-black max-md:left-5 max-md:top-[55svh]">
+        <p className="f-name font-display text-[clamp(54px,7.6vw,154px)] uppercase leading-[1.06] max-md:text-[15vw]">
           <span className="ln-mask">
             <Chars text={FOUNDER.first} />
           </span>
-          <span className="ln-mask">
+          <span className="ln-mask" style={{ position: "relative", left: "-0.055em" }}>
             <Chars text={FOUNDER.last} />
           </span>
         </p>
-        <p className="f-roles eyebrow mt-[clamp(14px,2.4vh,26px)] text-bone/75 max-md:text-[9.5px]">{FOUNDER.roles}</p>
+        <p className="f-roles mt-[clamp(10px,1.5vh,16px)] flex w-0 min-w-full items-center justify-between gap-[0.35em] whitespace-nowrap font-mono text-[clamp(12px,0.98vw,20px)] uppercase leading-normal tracking-[0.04em] max-md:text-[2.55vw]" aria-label={FOUNDER.roles}>
+          <span>Entrepreneur</span><span aria-hidden="true">·</span>
+          <span>Business Builder</span><span aria-hidden="true">·</span>
+          <span>Founder</span>
+        </p>
       </div>
 
       <div className="absolute left-[calc(var(--pad)+1.6vw)] top-[30vh] w-[min(37vw,600px)] max-md:inset-x-5 max-md:top-[58svh] max-md:w-auto">

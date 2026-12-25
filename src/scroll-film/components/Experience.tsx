@@ -3,7 +3,6 @@
 import Lenis from "lenis";
 import { useEffect, useLayoutEffect } from "react";
 import Hud from "@/scroll-film/components/Hud";
-import Preloader from "@/scroll-film/components/Preloader";
 import Footer from "@/scroll-film/components/Footer";
 import Projectmix from "@/scroll-film/components/chapters/Projectmix";
 import Borders from "@/scroll-film/components/chapters/Borders";
@@ -19,13 +18,13 @@ import Yachts from "@/scroll-film/components/chapters/Yachts";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
 import { cancelNavigation, scroller } from "@/scroll-film/lib/scroll";
-import { startMediaLoading } from "@/scroll-film/lib/media-loader";
+import { retireLegacyMediaCache } from "@/scroll-film/lib/media-loader";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export default function Experience() {
   const reduced = useReducedMotion();
-  useEffect(() => startMediaLoading(reduced), [reduced]);
+  useEffect(() => { void retireLegacyMediaCache(); }, []);
   useEffect(() => () => cancelNavigation(), []);
 
   useIsoLayoutEffect(() => {
@@ -52,7 +51,6 @@ export default function Experience() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <Preloader reduced={reduced} />
       {!reduced && <div className="grain" aria-hidden="true" />}
       <Hud reduced={reduced} />
       <main id="main" tabIndex={-1} className="outline-none">

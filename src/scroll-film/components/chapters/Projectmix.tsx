@@ -5,7 +5,7 @@ import { projectmixMarkup } from "@/scroll-film/lib/projectmix/markup";
 import { mountNearViewport } from "@/scroll-film/lib/mountNearViewport";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
-import { EV_NAVIGATE, scroller } from "@/scroll-film/lib/scroll";
+import { EV_NAVIGATE, EV_PLAY_CHAPTER, scroller } from "@/scroll-film/lib/scroll";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 
 const INITIAL_STOPS = [{ t: 2, end: 2.745 }];
@@ -104,7 +104,7 @@ export default function Projectmix() {
         const playIntro = (reverse = false) => {
           if (introPlayback?.isActive() || scroller.navigating) return;
           const trigger = timeline.scrollTrigger;
-          if (!trigger) return;
+          if (!trigger?.isActive) return;
           const image = mark.querySelector("img");
           const driver = { progress: Math.max(0, trigger.progress) };
           const write = () => {
@@ -133,7 +133,7 @@ export default function Projectmix() {
               .to(driver, { progress: 0, duration: 0.8, ease: "sine.inOut", onUpdate: write });
             return;
           }
-          introPlayback.to(driver, { progress: 0.4, duration: 0.8, ease: "sine.inOut", onUpdate: write })
+          introPlayback.to(driver, { progress: Math.max(0.4, driver.progress), duration: 0.8, ease: "sine.inOut", onUpdate: write })
             .to({}, { duration: 0.8 })
             .to(driver, { progress: 1, duration: 2.2, ease: "sine.inOut", onUpdate: write });
         };
@@ -172,6 +172,13 @@ export default function Projectmix() {
           .fromTo(logo, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 1.24)
           .to(mark, { opacity: 0, duration: 0.14, ease: "power2.inOut" }, 1.24)
           .set(transition, { autoAlpha: 0 }, 1.4);
+        const requestIntro = (event: Event) => {
+          if ((event as CustomEvent<{ id: string }>).detail?.id !== "projectmix") return;
+          introPlayback?.kill();
+          playIntro();
+        };
+        window.addEventListener(EV_PLAY_CHAPTER, requestIntro);
+        return () => window.removeEventListener(EV_PLAY_CHAPTER, requestIntro);
       }, container);
       return () => { context.revert(); container.style.removeProperty("visibility"); };
     });
@@ -190,7 +197,7 @@ export default function Projectmix() {
   }, []);
 
   return (
-    <section ref={section} id="projectmix" className="pm-wrap relative isolate" aria-label="Projectmix" data-lead="1">
+    <section ref={section} id="projectmix" className="pm-wrap relative isolate" aria-label="Projectmix" data-lead={reduced ? 0 : 0.6}>
       <div ref={transitionRef} className="pm-transition" aria-hidden="true">
         <div className="pm-transition-wash" />
         <div className="pm-transition-center">

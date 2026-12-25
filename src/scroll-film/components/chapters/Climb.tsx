@@ -68,6 +68,7 @@ export default function Climb({ reduced }: { reduced: boolean }) {
       id="climb"
       label="The climb was never linear"
       len={LEN}
+      lead={3.2}
       overlap={1.7}
       enter="iris"
       irisAt="50% 46%"

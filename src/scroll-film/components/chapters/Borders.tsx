@@ -1,8 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-import { preloadShippingGlobe } from "@/components/three/shipping-globe-loader";
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Lines, Words } from "@/scroll-film/components/Kinetic";
 import { BORDERS } from "@/scroll-film/lib/data";
@@ -27,31 +25,6 @@ const script = (
 );
 
 export default function Borders({ reduced }: { reduced: boolean }) {
-  const globeHost = useRef<HTMLDivElement>(null);
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    const host = globeHost.current;
-    if (!host || reduced) return;
-    if (!("IntersectionObserver" in window)) {
-      setLoaded(true);
-      return;
-    }
-    // Fetch during Projectmix, then initialize several screens before the reveal.
-    const warm = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      preloadShippingGlobe();
-      warm.disconnect();
-    }, { rootMargin: "100% 0px" });
-    warm.observe(document.getElementById("projectmix") || host);
-    // Observe the chapter rather than the animated globe, which starts offscreen.
-    const mount = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setLoaded(true);
-      mount.disconnect();
-    }, { rootMargin: "300% 0px" });
-    mount.observe(host.closest("section") || host);
-    return () => { warm.disconnect(); mount.disconnect(); };
-  }, [reduced]);
   const build = ({ tl, q, stage }: BuildCtx) => {
     // Lift the scene from below while the globe travels in from the right.
     tl.set(stage, { contain: "layout", overflow: "visible", backgroundColor: "transparent" }, 0);
@@ -74,7 +47,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
   };
 
   return (
-    <Chapter id="borders" label="Built Across Borders" len={LEN} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="bg-transparent">
+    <Chapter id="borders" label="Built Across Borders" len={LEN} lead={1.75} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="bg-transparent">
       <div className="b-surface absolute inset-0 overflow-hidden">
       <div aria-hidden="true" className="b-reveal-background pointer-events-none absolute inset-0 bg-ink" style={{
         maskImage: REVEAL_MASK,
@@ -82,12 +55,11 @@ export default function Borders({ reduced }: { reduced: boolean }) {
         maskRepeat: "no-repeat",
       }} />
       <div
-        ref={globeHost}
         className="borders-shipping-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 max-md:right-auto max-md:left-1/2 max-md:top-[-7svh] max-md:h-auto max-md:w-[128vw] max-md:-translate-x-1/2 max-md:translate-y-0"
       >
         {/* Keep animated transforms separate from the responsive centering transform. */}
         <div className="b-globe absolute inset-0 will-change-transform">
-          {loaded && <Globe />}
+          <Globe />
         </div>
       </div>
 

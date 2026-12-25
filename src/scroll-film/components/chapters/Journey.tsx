@@ -10,7 +10,7 @@ import type { StarState } from "@/scroll-film/components/three/Starfield";
 import { BEATS, LAST_LINE, ROUTE, TITLE, TODAY } from "@/scroll-film/lib/data";
 import { gsap, lerp, norm } from "@/scroll-film/lib/gsap";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
-import { EV_START, scrollToY } from "@/scroll-film/lib/scroll";
+import { scrollToY } from "@/scroll-film/lib/scroll";
 
 const Starfield = dynamic(() => import("@/scroll-film/components/three/Starfield"), { ssr: false });
 
@@ -112,17 +112,14 @@ export default function Journey({ reduced }: { reduced: boolean }) {
   );
 
   const build = ({ tl, q, mobile }: BuildCtx) => {
-    // Title card plays once the leader lifts.
+    // Start immediately, without a loading screen or font gate.
     gsap.set(q(".j-lockup"), { opacity: 0 });
-    const intro = gsap.timeline({ paused: true });
+    const intro = gsap.timeline();
     intro
       .fromTo(stars.current, { gain: 0 }, { gain: 1, duration: 2.2, ease: "power2.out" }, 0)
       .set(q(".j-lockup"), { opacity: 1 }, 0)
       .fromTo(q(".j-titlecard .ln"), { yPercent: 118 }, { yPercent: 0, duration: 1.4, stagger: 0.14, ease: "power4.out" }, 0.55)
       .fromTo(q(".j-eyebrow"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1, ease: "power2.out" }, 1.2);
-    const play = () => intro.play();
-    if (window.__filmStarted) play();
-    else window.addEventListener(EV_START, play, { once: true });
 
     // 0 → 1.2  Transition from the title card into the film.
     tl.fromTo(q(".j-stars"), { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.45)

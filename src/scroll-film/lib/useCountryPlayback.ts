@@ -2,15 +2,24 @@
 
 import { useEffect } from "react";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
-import { EV_NAVIGATE, scroller } from "@/scroll-film/lib/scroll";
+import { EV_NAVIGATE, EV_PLAY_CHAPTER, scroller } from "@/scroll-film/lib/scroll";
 
 type Stop = { t: number; end?: number };
 
 /** One wheel/swipe gesture plays a complete country, then waits for a new gesture. */
-export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (screen: number) => number, screenAt: (time: number) => number, start: number, end: number, closingScreen = end, durationFor?: (from: number, to: number) => number, finalScreen = closingScreen, sectionId = "journey", activationScreen = 0) {
+export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (screen: number) => number, screenAt: (time: number) => number, start: number, end: number, closingScreen = end, durationFor?: (from: number, to: number) => number, finalScreen = closingScreen, sectionId = "journey", activationScreen = 0, autoplayEndTime?: number) {
   useEffect(() => {
     if (reduced) return;
     let animation: gsap.core.Timeline | undefined;
+    let pendingPlayback: AbortController | undefined;
+    let stopAutomaticPlayback: (() => void) | undefined;
+    const cancelPlayback = () => {
+      animation?.kill();
+      pendingPlayback?.abort();
+      pendingPlayback = undefined;
+      stopAutomaticPlayback?.();
+      stopAutomaticPlayback = undefined;
+    };
     let busy = false;
     let playbackDirection = 1;
     let manualUntil = 0;
@@ -31,7 +40,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
     const advance = (direction: number, event: Event) => {
       if (scroller.navigating) return;
       const section = document.getElementById(sectionId);
-      if (!section || !window.__filmStarted) return;
+      if (!section) return;
       const screen = -section.getBoundingClientRect().top / window.innerHeight;
       if (screen < activationScreen - 0.05 || screen > finalScreen + 0.05) return;
       if (event.target instanceof Element && event.target.closest("a,button,input,textarea,select")) return;
@@ -41,7 +50,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       // A new gesture takes control immediately; momentum from the initiating
       // gesture is ignored so a single wheel action still starts playback.
       if (busy && (quiet || direction !== playbackDirection)) {
-        animation?.kill();
+        cancelPlayback();
         busy = false;
         finished = -1;
         closingDone = false;
@@ -148,10 +157,10 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
     const key = (event: KeyboardEvent) => {
       if (["ArrowDown", "PageDown", " "].includes(event.key)) advance(1, event);
       if (["ArrowUp", "PageUp"].includes(event.key)) advance(-1, event);
-      if (event.key === "Escape") { animation?.kill(); busy = false; scroller.lenis?.start(); }
+      if (event.key === "Escape") { cancelPlayback(); busy = false; scroller.lenis?.start(); }
     };
     const navigate = () => {
-      animation?.kill();
+      cancelPlayback();
       if (busy) scroller.lenis?.start();
       busy = false;
       finished = -1;
@@ -160,19 +169,71 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       manualUntil = 0;
       lastInput = 0;
     };
+    const playChapter = (event: Event) => {
+      if ((event as CustomEvent<{ id: string }>).detail?.id !== sectionId) return;
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      const video = section.querySelector("video");
+      if (!video) return;
+      navigate();
+      busy = true;
+      playbackDirection = 1;
+      lastInput = performance.now();
+      scroller.lenis?.stop();
+      write(start);
+      const play = () => {
+        pendingPlayback?.abort();
+        pendingPlayback = undefined;
+        const from = timeAt(start);
+        const to = autoplayEndTime ?? timeAt(end);
+        video.currentTime = from;
+        video.playbackRate = 1;
+        video.dataset.chapterPlayback = "auto";
+        const tick = () => {
+          write(screenAt(Math.min(video.currentTime, to)));
+          if (video.ended || video.currentTime >= to - 0.05) {
+            cancelPlayback();
+            video.currentTime = to;
+            write(screenAt(to));
+            busy = false;
+            finished = stops.findIndex((stop, index) => to <= (stop.end ?? stops[index + 1]?.t ?? timeAt(end)));
+            lastDirection = 1;
+            lastInput = performance.now();
+            scroller.lenis?.start();
+          }
+        };
+        const stop = () => {
+          gsap.ticker.remove(tick);
+          video.removeEventListener("error", navigate);
+          video.pause();
+          delete video.dataset.chapterPlayback;
+        };
+        stopAutomaticPlayback = stop;
+        video.addEventListener("error", navigate, { once: true });
+        gsap.ticker.add(tick);
+        void video.play().catch(() => { if (stopAutomaticPlayback === stop) navigate(); });
+      };
+      if (video.readyState < 2) {
+        pendingPlayback = new AbortController();
+        video.addEventListener("loadeddata", play, { once: true, signal: pendingPlayback.signal });
+        video.addEventListener("error", navigate, { once: true, signal: pendingPlayback.signal });
+      } else play();
+    };
     window.addEventListener(EV_NAVIGATE, navigate);
+    window.addEventListener(EV_PLAY_CHAPTER, playChapter);
     window.addEventListener("wheel", wheel, { passive: false, capture: true });
     window.addEventListener("touchstart", touchStart, { passive: true });
     window.addEventListener("touchmove", touchMove, { passive: false, capture: true });
     window.addEventListener("keydown", key, true);
     return () => {
       window.removeEventListener(EV_NAVIGATE, navigate);
-      animation?.kill();
+      window.removeEventListener(EV_PLAY_CHAPTER, playChapter);
+      cancelPlayback();
       if (busy) scroller.lenis?.start();
       window.removeEventListener("wheel", wheel, true);
       window.removeEventListener("touchstart", touchStart);
       window.removeEventListener("touchmove", touchMove, true);
       window.removeEventListener("keydown", key, true);
     };
-  }, [reduced, stops, timeAt, screenAt, start, end, closingScreen, durationFor, finalScreen, sectionId, activationScreen]);
+  }, [reduced, stops, timeAt, screenAt, start, end, closingScreen, durationFor, finalScreen, sectionId, activationScreen, autoplayEndTime]);
 }

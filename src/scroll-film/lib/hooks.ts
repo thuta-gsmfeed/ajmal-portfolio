@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useSyncExternalStore } from "react";
 
 function subscribeMq(query: string) {
   return (cb: () => void) => {
@@ -19,17 +19,4 @@ export function useReducedMotion() {
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     () => false,
   );
-}
-
-/** True once the element is within `margin` of the viewport. Stays reactive. */
-export function useNearViewport(ref: RefObject<Element | null>, margin = "100% 0px") {
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: margin });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref, margin]);
-  return near;
 }

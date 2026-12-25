@@ -21,6 +21,8 @@ type Props = {
    *  spent underneath the next chapter's transition. */
   len: number;
   first?: boolean;
+  /** Timeline position shown when this chapter is selected in the rail. */
+  lead?: number;
   overlap?: number;
   interactive?: boolean;
   /** How this scene arrives over the previous one. */
@@ -49,6 +51,7 @@ export default function Chapter({
   label,
   len,
   first = false,
+  lead = 1,
   overlap = 1,
   interactive = false,
   enter = "fade",
@@ -183,7 +186,7 @@ export default function Chapter({
       ref={sectionRef}
       aria-label={label}
       data-chapter
-      data-lead={first ? 0 : 1}
+      data-lead={first ? 0 : lead}
       className="relative"
       style={{
         height: `calc(${len + 1} * 100svh)`,

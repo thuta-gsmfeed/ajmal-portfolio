@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "@/scroll-film/lib/data";
-import { scrollToY } from "@/scroll-film/lib/scroll";
+import { EV_PLAY_CHAPTER, scrollToY } from "@/scroll-film/lib/scroll";
 
 /** Where a chapter "starts" for navigation: after its transition has landed. */
 function chapterTop(id: string) {
@@ -95,7 +95,11 @@ export default function Hud({ reduced }: { reduced: boolean }) {
             <li key={c.id}>
               <button
                 type="button"
-                onClick={() => scrollToY(chapterTop(c.id) + 2)}
+                onClick={() => scrollToY(chapterTop(c.id) + 2, () => {
+                  if (!reduced && "autoplay" in c && c.autoplay) {
+                    window.dispatchEvent(new CustomEvent(EV_PLAY_CHAPTER, { detail: { id: c.id } }));
+                  }
+                })}
                 aria-label={`Chapter ${i + 1}: ${c.label}`}
                 aria-current={i === active ? "step" : undefined}
                 className={`rail-btn ${i < active ? "is-past" : ""} ${i === active ? "is-active" : ""}`}

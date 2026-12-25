@@ -83,7 +83,7 @@ export default function Vision({ reduced }: { reduced: boolean }) {
   };
 
   return (
-    <Chapter id="vision" label="One Vision. Multiple Businesses." len={LEN} overlap={2} enter="custom" reduced={reduced} sr={script} build={build}>
+    <Chapter id="vision" label="One Vision. Multiple Businesses." len={LEN} lead={1.5} overlap={2} enter="custom" reduced={reduced} sr={script} build={build}>
       <div className="v-glow absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(60%_70%_at_50%_0%,rgba(232,162,92,.5),rgba(232,162,92,0))]" />
 
       <h2 className="v-title font-display absolute inset-0 flex flex-col items-center justify-center text-center text-[clamp(44px,7.6vw,156px)] leading-[0.95] max-md:text-[13.5vw]">
@@ -118,7 +118,7 @@ export default function Vision({ reduced }: { reduced: boolean }) {
               <img src="/brand/gsmfeed-supplied-white.svg" alt="gsmfeed" loading="lazy" className="h-[clamp(26px,3.2vw,56px)] w-[85%] scale-[0.8] object-contain" />
             </li>
             <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
-              <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="h-[clamp(25px,3vw,51px)] w-full scale-[0.8] object-contain" />
+              <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="brightness-0 invert h-[clamp(25px,3vw,51px)] w-full scale-[0.8] object-contain" />
             </li>
           </ul>
         </div>

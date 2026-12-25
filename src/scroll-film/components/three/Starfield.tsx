@@ -3,7 +3,7 @@
 /* Shader uniforms are GPU-side state that the frame loop mutates by design. */
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
 /** `gain` is the one-off fade-in after the leader; `opacity` belongs to scroll. */
@@ -121,6 +121,13 @@ function Stars({ state, count }: { state: RefObject<StarState>; count: number })
 
     return { points: new THREE.Points(pg, pm), streaks: new THREE.LineSegments(lg, lm), uniforms: u };
   }, [count]);
+
+  useEffect(() => () => {
+    points.geometry.dispose();
+    points.material.dispose();
+    streaks.geometry.dispose();
+    streaks.material.dispose();
+  }, [points, streaks]);
 
   useFrame(({ pointer, gl }, delta) => {
     const s = state.current;

@@ -48,7 +48,7 @@ export const ROUTE = [
 ];
 
 export const FOUNDER = {
-  first: "Adjmal",
+  first: "Ajmal",
   last: "Gholzad",
   roles: "Entrepreneur · Business Builder · Founder",
   quote:
@@ -80,10 +80,10 @@ export const PACK = [
 
 export const LOGISTICS = {
   eyebrow: "From our warehouse to yours",
-  title: "A Childhood Left Behind",
+  title: "From our warehouse to yours",
   lines: [
-    "He was just a boy, with dreams bigger than the world around him.",
-    "But life gave him a reason to leave everything he knew.",
+    "Packed with care, ready for the road.",
+    "Connecting your business to Apple wholesale across borders.",
   ],
 };
 
@@ -103,22 +103,6 @@ export const GSM = {
   appUrl: "https://apps.apple.com/in/app/gsmfeed/id6759554515",
   appHead: ["Available on", "App Store"],
   appBody: "Download the gsmfeed app today and join the global trading community.",
-};
-
-/** The eight scenes of the gsmfeed product film, with in/out points in seconds.
- *  Captions are transcribed from the film; phones set them in live type. */
-export const NETWORK = {
-  title: "gsmfeed — the trading network for mobile phones and consumer electronics",
-  duration: 41.6667,
-  scenes: [
-    { tag: "The problem", head: "Deals scattered across chats and spreadsheets?", sub: "Hard to track. Hard to trust. Hard to keep up with.", a: 0, b: 3 },
-    { tag: "What is gsmfeed", head: "One network for the whole trade.", sub: "Traders, wholesalers, distributors, retailers and suppliers, connected in one trusted platform.", a: 3, b: 7.5 },
-    { tag: "Tradingfeed", head: "Live offers and requests, all in one feed.", sub: "See what the market wants and what it is selling, live.", a: 7.5, b: 14 },
-    { tag: "Post in seconds", head: "List your stock in under a minute.", sub: "Pick sell or buy, add details, and broadcast to the trade.", a: 14, b: 21.1 },
-    { tag: "Advanced search", head: "Every member’s price in one search.", sub: "Compare prices from verified members in a single search.", a: 21.1, b: 28.2 },
-    { tag: "Newsfeed + AI", head: "A newsfeed with AI built in.", sub: "Write posts that stand out: concise, professional or friendly.", a: 28.2, b: 35.3 },
-    { tag: "Verified + safe", head: "Trade with verified partners.", sub: "VAT, IMEI and company checks built right into the app.", a: 35.3, b: 41.6667 },
-  ],
 };
 
 export const BORDERS = {
@@ -145,13 +129,13 @@ export const FOOTER = {
 /** Chapter index for the progress indicator. `id` is the section element id. */
 export const CHAPTERS = [
   { id: "journey", label: "One Promise" },
-  { id: "founder", label: "Founder" },
+  { id: "founder", label: "Founder", autoplay: true },
   { id: "climb", label: "The Climb" },
   { id: "vision", label: "One Vision" },
   { id: "coolmix", label: "Coolmix" },
-  { id: "logistics", label: "Logistics" },
+  { id: "logistics", label: "Logistics", autoplay: true },
   { id: "yachts", label: "Dubai Marina Yachts" },
-  { id: "gsmfeed", label: "gsmfeed" },
-  { id: "projectmix", label: "Projectmix" },
+  { id: "gsmfeed", label: "gsmfeed", autoplay: true },
+  { id: "projectmix", label: "Projectmix", autoplay: true },
   { id: "borders", label: "Built Across Borders" },
 ] as const;

@@ -73,7 +73,7 @@ export default function Footer({ reduced }: { reduced: boolean }) {
       </div>
 
       <div className="ft-fade flex w-full max-w-[var(--film-content-max)] flex-wrap items-center justify-between gap-x-[var(--film-gap)] gap-y-4 border-t border-ink/[0.15] pt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/60 max-lg:justify-center">
-        <p>© 2027 All rights reserved Gholzad</p>
+        <p>© {new Date().getFullYear()} All rights reserved Gholzad</p>
 
         <button type="button" onClick={() => scrollToY(0)} className="cursor-pointer uppercase tracking-[0.2em] transition-colors hover:text-ink">
           Back to the first step ↑

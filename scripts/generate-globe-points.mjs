@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
-const source = fs.readFileSync(path.join(root, 'public/vendor/coolmix-events-globe.js'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'src/components/three/shipping-globe.js'), 'utf8');
 const sampling = source.slice(source.indexOf('    function latLonToVector('), source.indexOf('    function getLandDotScale('));
 const positions = [];
 class BufferGeometry {
@@ -23,11 +23,13 @@ const context = {
     ShaderMaterial: class {},
     Points: class {},
   },
-  radius: 100, mode: 'shipping', dotTheme: '', loading: null,
+  radius: 100, loading: null,
   globe: { add() {} }, getLandDotScale: () => 1,
   data: JSON.parse(fs.readFileSync(path.join(root, 'public/data/ne_110m_land.geojson'), 'utf8')),
 };
-vm.runInNewContext(sampling + '\nbuildLandDots(flattenLand(data));', context);
+const polygons = context.data.features.flatMap(({ geometry }) => geometry?.type === 'Polygon'
+  ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : []);
+vm.runInNewContext(sampling + '\nbuildLandDots(polygons);', { ...context, polygons });
 const header = Buffer.alloc(12);
 header.write('GLB1');
 header.writeUInt32LE(positions[0].length / 3, 4);

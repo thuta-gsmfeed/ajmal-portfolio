@@ -2,12 +2,11 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
-import { prepareVideoSource, prioritizeVideo, videoSource } from "@/scroll-film/lib/media-loader";
+import { videoSource } from "@/scroll-film/lib/media-loader";
 
 export type ScrubHandle = {
   /** Ask the film to settle on this time (seconds). */
   seek: (t: number) => void;
-  el: () => HTMLVideoElement | null;
 };
 
 type Props = {
@@ -41,7 +40,6 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
       seek: (t: number) => {
         target.current = Math.max(0, t);
       },
-      el: () => videoRef.current,
     }),
     [],
   );
@@ -49,7 +47,6 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    let cancelled = false;
     if (mobilePosition && window.matchMedia("(max-width: 767px)").matches) setPos(mobilePosition);
 
     const soon = new IntersectionObserver(
@@ -57,22 +54,20 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
         if (e.isIntersecting) {
           soon.disconnect();
           setShowPoster(true);
-          void prepareVideoSource(name).then(source => { if (!cancelled) setSrc(source); });
+          setSrc(videoSource(name));
         }
       },
-      { rootMargin: "300% 0px" },
+      { rootMargin: "100% 0px" },
     );
     const visible = new IntersectionObserver(([e]) => {
       near.current = e.isIntersecting;
       setBuffer(e.isIntersecting);
       if (e.isIntersecting) {
-        prioritizeVideo(videoSource(name));
-        // An off-screen speculative request may have yielded to a skipped-to
-        // section. Retry playback when this section is visited again.
+        // Retry a failed network request when the visitor returns to this scene.
         if (video.error && video.hasAttribute("src")) video.load();
       }
     }, {
-      rootMargin: name === "truck-v4" ? "200% 0px" : "75% 0px",
+      rootMargin: "25% 0px",
     });
     soon.observe(video);
     visible.observe(video);
@@ -86,7 +81,6 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
     window.addEventListener("touchstart", unlock, { passive: true });
 
     return () => {
-      cancelled = true;
       soon.disconnect();
       visible.disconnect();
       window.removeEventListener("touchstart", unlock);
@@ -99,6 +93,7 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
     const tick = () => {
       const v = videoRef.current;
       if (!v) return;
+      if (v.dataset.chapterPlayback === "auto") return;
       if (!near.current) { if (!v.paused) v.pause(); return; }
       if (v.readyState < 1 || v.seeking) return;
       const end = Math.max(0, (v.duration || 0) - 0.05);

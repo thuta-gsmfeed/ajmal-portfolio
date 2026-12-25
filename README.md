@@ -1,55 +1,56 @@
-# Ajmal Gholzad — Cinematic Portfolio
+# Ajmal Gholzad portfolio
 
-A single-page Next.js portfolio built with TypeScript, Tailwind CSS, Framer Motion, GSAP, Lenis, Three.js, React Three Fiber, and Drei.
+Next.js 15 and React 19, with a scroll-film homepage and two product case studies (Projectmix and Coolmix).
 
-## Setup
+## Local development
 
-```bash
+```sh
 npm install
 npm run dev
 ```
 
-Use `npm run typecheck`, `npm run lint`, and `npm run build` before shipping.
+```sh
+npm run test
+npm run typecheck
+npm run lint
+npm run build
+```
 
-## Content editing
+## Structure
 
-All repeatable content and contact details live in `src/data/content.ts`. Product, venture, timeline, partner, route, and media objects are typed. Replace the placeholder email, LinkedIn URL, location, product URLs, and business details there.
+- `src/scroll-film/components/Experience.tsx` orders the homepage chapters.
+- `src/scroll-film/lib/data.ts` contains the film copy and timing.
+- `src/data/content.ts` contains case-study content.
+- `src/components/case-study/` contains the case-study page and scoped styles.
+- `src/components/three/shipping-globe.js` mounts and disposes the globe, using the same Three.js dependency as the other scenes.
+- `public/media/` and `public/brand/` contain film assets.
 
-## Asset replacement guide
+The film uses GSAP, Lenis and Three.js. Case studies use native scrolling, Next.js links and Framer Motion. The homepage has a readable reduced-motion edition. Case-study CSS stays scoped to those pages.
 
-| Asset | Current source | Final recommendation |
-| --- | --- | --- |
-| Hero | Remote city still | 2400×1600 AVIF/WebP, under 450 KB; or muted 1920×1080 WebM/MP4 with matching poster |
-| Portrait | Remote executive placeholder | Ajmal portrait, 4:5, at least 1600 px, AVIF/WebP |
-| Globe backdrop | Procedural WebGL | No replacement required; edit routes in `content.ts` |
-| Manifesto | Remote space image | 2200×1400, low-contrast AVIF/WebP |
-| Ventures | Four remote placeholders | 1600×1000 editorial imagery focused on mobile products, global distribution, commerce, and software |
-| Products | Four remote screenshots | 1600×1000 UI screenshots, no sensitive information |
-| Partners | Typographic placeholders | Confirmed monochrome SVG/PNG logos only; never imply unconfirmed partnerships |
+## Loading and caching
 
-Remote placeholders use Unsplash and are centralized or visibly marked in the relevant section. For a stable production launch, download approved final assets into `public/images`, `public/videos`, and `public/logos`, then update the data references. Add descriptive alt text whenever an image conveys meaning.
+The opening appears immediately, without a preloader. Videos receive a source shortly before their chapter enters view. Selecting Founder, Logistics or gsmfeed plays its video natively and keeps the chapter copy in sync; scrolling or selecting another chapter cancels playback. Other rail buttons land on a fully revealed scene, and Projectmix starts with its animated logo. The browser handles buffering, HTTP caching and byte-range requests. There is no bulk video download queue or persistent media cache.
 
-## Contact integration
+`public/media-cache-sw.js` is a small retirement worker for previous visitors. Keep its URL available: it clears only the old `gholzad-film-` caches, unregisters itself and does not intercept network requests. New visitors do not register a service worker. Stable asset URLs revalidate with the server so replacements do not remain stale.
 
-`POST /api/contact` validates name, email, and message, then returns a demo confirmation without sending email. Before launch, replace the documented demo return in `src/app/api/contact/route.ts` with a provider call. Keep provider credentials server-only in `.env.local`, such as `RESEND_API_KEY`, and configure the same variable in Vercel. Never expose secret keys through `NEXT_PUBLIC_` variables.
+The Founder chapter uses the supplied Ajmal clip. Original sources remain selected for the truck, yacht and gsmfeed films; journey retains its existing smaller encode for mobile or limited connections. Edit `src/scroll-film/lib/media-loader.ts` if filenames change.
 
-## Performance and accessibility
+## Contact
 
-The globe is client-only and pixel ratio is capped. Heavy imagery is lazy-loaded below the fold; the hero alone is prioritized. Continuous effects are reduced by system motion preferences. Navigation, forms, and section content remain usable without hover, WebGL, or animation.
+The footer keeps the existing social links only, as requested. No contact form, email provider credentials or contact API is required. Edit the social destinations in `src/scroll-film/lib/data.ts`.
 
-## Deploy to Vercel
+## Deployment
 
-1. Push the project to a Git repository.
-2. Import it in Vercel; the framework preset should detect Next.js automatically.
-3. Keep the standard `npm run build` command and default output settings.
-4. Add contact-provider environment variables after choosing a provider.
-5. Assign the production domain and update `metadataBase` in `src/app/layout.tsx` if it differs from `https://ajmalgholzad.com`.
-6. Verify the contact adapter, social metadata, remote images, keyboard navigation, reduced-motion mode, and all external links in production.
+For a normal Next.js host, run `npm run build` and `npm run start`.
 
-## Final launch checklist
+For Cloudflare Workers:
 
-- Replace every placeholder image, logo, product link, social URL, location, and email.
-- Confirm all business claims and partnership permissions.
-- Add the final scroll video only after it has been compressed and tested on mobile.
-- Replace the demo contact adapter with a real transactional email provider.
-- Generate a final 1200×630 Open Graph image using the approved brand photography.
+```sh
+npm run check:assets
+npm run build:worker
+npm run preview:worker
+```
+
+Each public file must be at most 25 MiB. `check:assets` identifies oversized files and runs automatically before the Worker build. The existing `public/media/truck-v4-m.mp4` still needs the replacement video before Cloudflare deployment. Preserve the filename, or update the source mapping.
+
+Regenerate globe dots with `node scripts/generate-globe-points.mjs` after changing the sampling algorithm or local map.
