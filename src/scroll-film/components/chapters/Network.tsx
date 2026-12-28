@@ -79,7 +79,13 @@ export default function Network({ reduced }: { reduced: boolean }) {
           { x: 0, duration: 1, ease: "sine.inOut" }, 0)
         .fromTo(container.querySelector(".n-pan-sky"), { x: 0 },
           { x: () => -window.innerWidth * 0.3, duration: 1, ease: "sine.inOut" }, 0);
-      const reveal = (active: boolean) => { container.style.visibility = active ? "visible" : "hidden"; };
+      const intro = document.querySelector<HTMLElement>("#gsmfeed .g-intro-background");
+      const reveal = (active: boolean) => {
+        container.style.visibility = active ? "visible" : "hidden";
+        // The preceding sticky stage can remain visible in Safari's changing
+        // viewport. Hide that original layer once the tour owns the screen.
+        if (intro) intro.style.visibility = active ? "hidden" : "";
+      };
       ScrollTrigger.create({
         trigger: container, start: "top top", end: "bottom top",
         onToggle: self => reveal(self.isActive),
@@ -117,7 +123,11 @@ export default function Network({ reduced }: { reduced: boolean }) {
         .fromTo(".n-download", { autoAlpha: 0 },
           { autoAlpha: 1, duration: 0.4, ease: "sine.inOut" }, 0.35);
     }, container);
-    return () => { context.revert(); container.style.removeProperty("visibility"); };
+    return () => {
+      context.revert();
+      container.style.removeProperty("visibility");
+      document.querySelector<HTMLElement>("#gsmfeed .g-intro-background")?.style.removeProperty("visibility");
+    };
   }, [reduced, tourReady]);
 
   return (

@@ -557,6 +557,7 @@ button:focus-visible {
   #coolmix .p-cap > p { margin-top: 12px; font-size: 14px; line-height: 1.45; }
 }
 @media (max-width: 860px) {
+  #network .n-outgoing-logo { display: none; }
   #projectmix .pm-side { background: #fff; }
   #projectmix .pm-copy {
     min-height: calc(100svh - var(--pm-header) - var(--pm-size) - 60px);
