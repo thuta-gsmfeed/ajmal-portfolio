@@ -78,20 +78,6 @@ export default function Network({ reduced }: { reduced: boolean }) {
           { x: 0, duration: 1, ease: "sine.inOut" }, 0)
         .fromTo(container.querySelector(".n-pan-sky"), { x: 0 },
           { x: () => -window.innerWidth * 0.3, duration: 1, ease: "sine.inOut" }, 0);
-      gsap.fromTo(container.querySelector(".n-pan-sky"),
-        { x: () => -window.innerWidth * 0.3 }, {
-          x: () => -window.innerWidth * 0.7,
-          ease: "none",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: container,
-            start: () => `top+=${window.innerHeight * 0.9} top`,
-            endTrigger: container.querySelector(".n-download-scene"),
-            end: "top top",
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
-        });
       const reveal = (active: boolean) => { container.style.visibility = active ? "visible" : "hidden"; };
       ScrollTrigger.create({
         trigger: container, start: "top top", end: "bottom top",

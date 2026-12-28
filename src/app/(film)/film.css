@@ -461,16 +461,22 @@ button:focus-visible {
     radial-gradient(ellipse at 28% 32%, rgba(35,49,88,.24), transparent 56%),
     radial-gradient(ellipse at 68% 62%, rgba(62,39,83,.2), transparent 48%),
     linear-gradient(120deg, #050a18, #030510 62%, #010207);
-  background-size: cover;
-  background-position: center;
+  background-size: 200vw 100svh;
+  background-position: left center;
+  background-repeat: no-repeat;
 }
 .gsmfeed-background::before,
 .gsmfeed-background::after {
   pointer-events: none;
 }
 .g-pan-sky,
-.n-pan-sky { width: 200vw; }
+.n-pan-sky {
+  width: 200vw;
+  background-size: 200vw 100svh;
+  background-position: left center;
+}
 .n-pan-sky { margin-left: 0; }
+#network .n-download { background-position: -30vw center; background-size: 200vw 100svh; }
 #network { overflow-x: clip; }
 .gsmfeed-background::before,
 .gsmfeed-background::after {
