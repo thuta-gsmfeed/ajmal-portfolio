@@ -448,6 +448,10 @@ button:focus-visible {
 }
 
 /* Projectmix shares one full-width canvas from the brand intro to its tour. */
+.f-name .f-name-line { display: inline-block; vertical-align: top; }
+@media (max-width: 767px) {
+  .f-name .f-name-line { display: block; }
+}
 .gsmfeed-background {
   background:
     radial-gradient(circle at 93.12% 24.19%, rgba(220,233,255,0.42) 0 1.5px, transparent 2.5px),
@@ -596,13 +600,22 @@ button:focus-visible {
   #coolmix .p-cap > p { margin-top: 12px; font-size: 14px; line-height: 1.45; }
 }
 @media (max-width: 860px) {
+  #projectmix .pm-side { background: #fff; }
+  #projectmix .pm-copy {
+    min-height: 0;
+    justify-content: flex-start;
+    padding-top: 18px;
+  }
   #network .gf { --gf-header: 64px; --gf-demo-height: min(48svh, 440px); }
-  #network .gf-stage { height: var(--gf-demo-height); }
+  #network .gf-stage {
+    height: var(--gf-demo-height);
+    background: radial-gradient(ellipse at top left, #142451 0%, #080f26 35%, #02040c 65%, #000 100%);
+  }
   #network .gf-stage::before {
     content: "";
     position: absolute;
     inset: calc(-1 * var(--gf-header)) 0 100%;
-    background: transparent;
+    background: #142451;
     pointer-events: none;
   }
   #network .gf-text { padding-inline: 24px; }

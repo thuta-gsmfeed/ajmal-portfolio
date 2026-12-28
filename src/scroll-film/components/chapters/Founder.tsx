@@ -74,11 +74,8 @@ export default function Founder({ reduced }: { reduced: boolean }) {
 
       <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[22vh] grid w-max max-w-[calc(100vw-48px)] text-white max-md:left-5 max-md:top-[58svh]">
         <p className="f-name font-display whitespace-nowrap text-[clamp(46px,7.2vw,146px)] uppercase leading-[1.12] max-md:text-[18vw] max-md:leading-[1.04]">
-          <span className="ln-mask max-md:hidden">
-            <Chars text={`${FOUNDER.first} ${FOUNDER.last}`} />
-          </span>
-          <span className="ln-mask md:hidden"><Chars text={FOUNDER.first} /></span>
-          <span className="ln-mask md:hidden"><Chars text={FOUNDER.last} /></span>
+          <span className="ln-mask f-name-line"><Chars text={FOUNDER.first} /></span>{" "}
+          <span className="ln-mask f-name-line"><Chars text={FOUNDER.last} /></span>
         </p>
         <p className="f-roles mt-[clamp(10px,1.5vh,16px)] flex w-max items-center gap-[0.8em] whitespace-nowrap font-mono text-[clamp(12px,0.98vw,20px)] uppercase leading-normal tracking-[0.04em] max-md:gap-[0.5em] max-md:text-[2.5vw]" aria-label={FOUNDER.roles}>
           <span>Entrepreneur</span><span aria-hidden="true">·</span>

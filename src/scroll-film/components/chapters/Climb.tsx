@@ -19,8 +19,8 @@ const AHEAD = "M750,58 L812,66 L875,36 L940,44 L1000,14";
 
 /* The only dates the story itself gives us. */
 const NOTES = [
-  { x: 0, y: 262, year: "1999", label: "The Netherlands", at: 0, labelPosition: "bottom-[72px] left-[-4px] max-md:bottom-[18px] max-md:left-0" },
-  { x: 346, y: 178, year: "2014", label: "Coolmix", at: 0.46, labelPosition: "top-[24px] left-[-4px] max-md:top-[18px] max-md:left-0" },
+  { x: 0, y: 262, year: "1999", label: "The Netherlands", at: 0, labelPosition: "bottom-[72px] left-[-4px] max-md:bottom-[18px] max-md:left-0 max-md:w-[100px] max-md:whitespace-normal" },
+  { x: 346, y: 178, year: "2014", label: "Coolmix", at: 0.46, labelPosition: "top-[24px] left-[-4px] max-md:top-auto max-md:bottom-[24px] max-md:left-0" },
   { x: 750, y: 58, year: "Today", label: "Dubai", at: 1, labelPosition: "bottom-[32px] right-[-6px] text-right max-md:bottom-[18px] max-md:right-0" },
 ];
 

@@ -66,7 +66,7 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       stageClassName="!bg-[#021a3d]"
     >
       <div data-depth="26" className="y-media absolute inset-0 will-change-transform">
-        <ScrubVideo ref={film} name="yacht-company" className="absolute inset-0 h-full w-full" position="50% 50%" mobilePosition="45% 50%" />
+        <ScrubVideo ref={film} name="yacht-company" className="absolute inset-0 h-full w-full" position="50% 50%" mobilePosition="53% 50%" />
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,14,38,.62)_0%,rgba(2,14,38,0)_34%,rgba(2,14,38,0)_48%,rgba(2,14,38,.86)_78%)] md:hidden" />
 

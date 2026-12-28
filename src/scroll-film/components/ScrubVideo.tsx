@@ -47,13 +47,21 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (mobilePosition && window.matchMedia("(max-width: 767px)").matches) setPos(mobilePosition);
+    const mobile = window.matchMedia("(max-width: 767px)");
+    let sourceLoaded = false;
+    const updateViewport = () => {
+      setPos(mobile.matches && mobilePosition ? mobilePosition : position);
+      if (sourceLoaded && name === "journey") setSrc(videoSource(name));
+    };
+    updateViewport();
+    mobile.addEventListener("change", updateViewport);
 
     const soon = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
           soon.disconnect();
           setShowPoster(true);
+          sourceLoaded = true;
           setSrc(videoSource(name));
         }
       },
@@ -84,8 +92,9 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
       soon.disconnect();
       visible.disconnect();
       window.removeEventListener("touchstart", unlock);
+      mobile.removeEventListener("change", updateViewport);
     };
-  }, [name, mobilePosition]);
+  }, [name, mobilePosition, position]);
 
   useEffect(() => {
     const element = videoRef.current;
