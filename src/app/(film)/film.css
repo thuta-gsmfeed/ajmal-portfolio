@@ -567,7 +567,7 @@ button:focus-visible {
     --pm-header: 0px;
     --pm-size: min(47vw, 77svh, 750px);
   }
-  #projectmix .pm-side { width: var(--pm-size); margin-left: -4.5vw; }
+  #projectmix .pm-side { width: var(--pm-size); margin-left: 0; }
   #network .gf { --gf-header: 0px; }
   #network .gf-host {
     inset: 50% auto auto 50%;
