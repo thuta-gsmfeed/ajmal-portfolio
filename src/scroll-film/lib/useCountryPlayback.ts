@@ -167,6 +167,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
         }
         lastDirection = direction;
         lastInput = performance.now();
+        if (sectionId === "climb") write(screenAt(finalTime));
         scroller.lenis?.start();
       } });
       if (sectionId === "projectmix" || sectionId === "network") {

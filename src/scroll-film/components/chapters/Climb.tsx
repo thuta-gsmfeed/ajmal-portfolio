@@ -7,7 +7,7 @@ import { CLIMB } from "@/scroll-film/lib/data";
 
 const LEN = 6;
 // Hold the completed chart just before the exit flare.
-const CHART_STOP = 4.96;
+const CHART_STOP = 4.8;
 const CLIMB_STOPS = [{ t: 0, end: CHART_STOP + 0.045 }];
 const identity = (value: number) => value;
 const revealDuration = (from: number, to: number) => Math.max(0.3, Math.abs(to - from) * 1.6);
@@ -52,7 +52,7 @@ export default function Climb({ reduced }: { reduced: boolean }) {
       .fromTo(q(".c-axis"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 3.5)
       .fromTo(q(".c-trace-wrap"), { clipPath: "inset(-30px 100% -30px -30px)" }, { clipPath: "inset(-30px 25% -30px -30px)", duration: 1.25 }, 3.6)
       .fromTo(q(".c-year"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, stagger: 0.19, ease: "power2.out" }, 3.55)
-      .fromTo(q(".c-ahead"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 4.65);
+      .fromTo(q(".c-ahead"), { opacity: 0 }, { opacity: 1, duration: 0.15 }, 4.65);
 
     q(".c-note").forEach((el, i) => {
       tl.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.4)" }, 3.6 + NOTES[i].at * 1.08);

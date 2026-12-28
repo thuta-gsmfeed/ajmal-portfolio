@@ -125,10 +125,10 @@ export default function Network({ reduced }: { reduced: boolean }) {
           onUpdate: self => { if (stage instanceof HTMLElement) stage.style.pointerEvents = self.progress > 0.35 ? "none" : ""; },
         },
       });
-      handoff.fromTo(".n-download", { opacity: 0 },
-          { opacity: 1, duration: 0.45, ease: "power2.inOut" }, 0)
-        .fromTo(".n-download-content > *", { opacity: 0 },
-          { opacity: 1, duration: 0.6, stagger: 0.12, ease: "sine.inOut" }, 0.55);
+      handoff.fromTo(container.querySelector(".gf-in"), { autoAlpha: 1 },
+          { autoAlpha: 0, duration: 0.3, ease: "sine.inOut" }, 0)
+        .fromTo(".n-download", { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.4, ease: "sine.inOut" }, 0.35);
     }, container);
     return () => { context.revert(); container.style.removeProperty("visibility"); };
   }, [reduced, tourReady]);

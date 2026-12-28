@@ -132,13 +132,7 @@ export default function Projectmix() {
             .to(driver, { progress: 1, duration: 2.2, ease: "sine.inOut", onUpdate: write });
         };
         ScrollTrigger.create({ trigger: container, start: "top top", end: () => `+=${window.innerHeight * 0.9}`, onEnter: () => playIntro() });
-        const outgoingCopy = document.querySelector<HTMLElement>("#network .n-download-content");
         const copyExitDuration = 0.18;
-        if (outgoingCopy) {
-          timeline.fromTo(outgoingCopy,
-            { autoAlpha: 1 },
-            { autoAlpha: 0, duration: copyExitDuration, ease: "power2.inOut" }, 0);
-        }
         // The animated ring leads a feathered white reveal, then travels
         // into the existing logo as the dashboard and copy appear.
         timeline

@@ -7,13 +7,7 @@ import { VISION } from "@/scroll-film/lib/data";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 
 const LEN = 5;
-// Match Variation 1's two-viewport overlap: Vision starts at Climb screen 5,
-// while the mountain is still pinned for the full entrance dissolve.
-// A fresh gesture at that hold owns the transition into the opening title.
-const TITLE_START = -0.04;
-const TITLE_END = 1.5;
-const TITLE_STOPS = [{ t: TITLE_START, end: TITLE_END + 0.045 }];
-const titleDuration = () => 2.4;
+// The entrance follows manual scrolling after the completed Climb chart.
 const BRAND_END = 3.9;
 const STOPS = [{ t: 2.75, end: BRAND_END + 0.045 }];
 const brandDuration = () => 1.5;
@@ -30,7 +24,6 @@ const script = (
 );
 
 export default function Vision({ reduced }: { reduced: boolean }) {
-  useCountryPlayback(reduced, TITLE_STOPS, identity, identity, TITLE_START, TITLE_END, TITLE_END, titleDuration, TITLE_END, "vision", TITLE_START);
   useCountryPlayback(reduced, STOPS, identity, identity, 2.75, BRAND_END, BRAND_END, brandDuration, BRAND_END, "vision", 2.75);
   const build = ({ tl, q, stage }: BuildCtx) => {
     const logo = q(".is-lead img")[0] as HTMLImageElement;
