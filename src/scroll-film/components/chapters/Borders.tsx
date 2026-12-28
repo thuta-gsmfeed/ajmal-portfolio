@@ -42,7 +42,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
     <Chapter id="borders" label="Built Across Borders" len={LEN} lead={1.75} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="bg-transparent">
       <div className="b-surface absolute inset-0 overflow-hidden bg-ink">
       <div
-        className="borders-shipping-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 max-md:right-auto max-md:left-1/2 max-md:top-[-7svh] max-md:h-auto max-md:w-[128vw] max-md:-translate-x-1/2 max-md:translate-y-0"
+        className="borders-shipping-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 max-md:right-auto max-md:left-1/2 max-md:top-[7svh] max-md:h-auto max-md:w-[min(108vw,48svh)] max-md:-translate-x-1/2 max-md:translate-y-0"
       >
         {/* Keep animated transforms separate from the responsive centering transform. */}
         <div className="b-globe absolute inset-0 will-change-transform">
@@ -50,8 +50,8 @@ export default function Borders({ reduced }: { reduced: boolean }) {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-y-0 left-[calc(var(--pad)+1.6vw)] flex w-[min(40vw,620px)] flex-col justify-center max-md:inset-x-5 max-md:bottom-[5svh] max-md:top-auto max-md:h-[44svh] max-md:w-auto max-md:justify-start">
-        <h2 className="b-title font-display text-[clamp(46px,6.8vw,136px)] leading-[0.93] max-md:text-[13.5vw]">
+      <div className="pointer-events-none absolute inset-y-0 left-[calc(var(--pad)+1.6vw)] flex w-[min(40vw,620px)] flex-col justify-center max-md:inset-x-5 max-md:bottom-[8svh] max-md:top-[54svh] max-md:h-auto max-md:w-auto max-md:justify-center">
+        <h2 className="b-title font-display text-[clamp(46px,6.8vw,136px)] leading-[0.93] max-md:text-[clamp(40px,12vw,56px)]">
           <Lines lines={[BORDERS.title[0], <em key="b" className="text-ember">{BORDERS.title[1]}</em>]} />
         </h2>
 

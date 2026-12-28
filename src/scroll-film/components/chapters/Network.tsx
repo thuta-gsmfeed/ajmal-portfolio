@@ -61,20 +61,21 @@ export default function Network({ reduced }: { reduced: boolean }) {
     if (reduced || !tourReady || !section.current || !host.current) return;
     const container = section.current;
     const context = gsap.context(() => {
-      // Move the sticky layers themselves, leaving their layout parent still.
+      const mobile = window.matchMedia("(max-width: 860px)").matches;
+      // Keep mobile panels within the viewport during the handoff.
       const entrance = gsap.timeline({
         scrollTrigger: {
           trigger: container, start: "top top",
-          end: () => `+=${window.innerHeight * 0.9}`,
+          end: () => `+=${window.innerHeight * (mobile ? 0.35 : 0.9)}`,
           scrub: 0.8, invalidateOnRefresh: true,
         },
       });
       entrance.fromTo(container.querySelector(".n-outgoing-logo"), { x: 0 },
-        { x: () => -window.innerWidth, duration: 1, ease: "sine.inOut" }, 0)
+        { x: () => -window.innerWidth * (mobile ? 0.25 : 1), duration: 1, ease: "sine.inOut" }, 0)
         .set(container.querySelector(".n-outgoing-logo"), { autoAlpha: 1 }, 0)
-        .set(container.querySelector(".n-outgoing-logo"), { autoAlpha: 0 }, 1)
-        .set(container.querySelector(".gf-in"), { autoAlpha: 1 }, 0)
-        .fromTo(container.querySelectorAll(".gf-copy, .gf-stage"), { x: () => window.innerWidth },
+        .to(container.querySelector(".n-outgoing-logo"), { autoAlpha: 0, duration: mobile ? 0.35 : 0.1 }, mobile ? 0 : 0.9)
+        .fromTo(container.querySelector(".gf-in"), { autoAlpha: mobile ? 0 : 1 }, { autoAlpha: 1, duration: mobile ? 0.55 : 0.01 }, mobile ? 0.4 : 0)
+        .fromTo(container.querySelectorAll(".gf-copy, .gf-stage"), { x: () => mobile ? 0 : window.innerWidth },
           { x: 0, duration: 1, ease: "sine.inOut" }, 0)
         .fromTo(container.querySelector(".n-pan-sky"), { x: 0 },
           { x: () => -window.innerWidth * 0.3, duration: 1, ease: "sine.inOut" }, 0);
