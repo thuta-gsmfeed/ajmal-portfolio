@@ -244,7 +244,8 @@ export default function Journey({ reduced }: { reduced: boolean }) {
           <Lines lines={["Thousands of", "Kilometers,", <em key="p" className="text-ember">One Promise</em>]} />
         </p>
         <p className="j-eyebrow eyebrow mt-[clamp(20px,4vh,46px)] text-bone/60">
-          A true story <span className="mx-2 text-ember">·</span> Afghanistan → The Netherlands
+          A true story <span className="mx-2 text-ember max-md:hidden">·</span>
+          <span className="max-md:block max-md:whitespace-nowrap max-md:text-[clamp(9px,2.4vw,12px)]">Afghanistan → The Netherlands</span>
           <span className="mx-2 text-ember max-md:hidden">·</span>
           <br className="md:hidden" /> 1998 – 1999
         </p>

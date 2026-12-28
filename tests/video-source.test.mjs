@@ -9,7 +9,7 @@ const source = ts.transpileModule(await readFile(new URL("../src/scroll-film/lib
 }).outputText;
 const originals = {
   founder: ["/media/founder.mp4?version=ajmal-20261225", "/media/founder.mp4?version=ajmal-20261225"],
-  "truck-v4": ["/media/truck-v4-m.mp4?quality=4k-faststart-v2", "/media/truck-v4.webm?quality=original-v1"],
+  "truck-v4": ["/media/truck-original.mp4?version=coolmix-20261228", "/media/truck-original.mp4?version=coolmix-20261228"],
   "yacht-company": ["/media/yacht-company-m.mp4?quality=faststart-v2", "/media/yacht-company.webm?quality=original-v1"],
   "gsmfeed-intro": ["/media/gsmfeed-intro.mp4?quality=faststart-v2", "/media/gsmfeed%20intro.webm?quality=original-v1"],
 };
@@ -28,5 +28,20 @@ for (const small of [false, true]) for (const h264 of [false, true]) {
       const pathname = decodeURIComponent(new URL(selected, "https://portfolio.test").pathname);
       await access(new URL(`../public${pathname}`, import.meta.url));
     }
+  });
+}
+
+for (const mobile of [false, true]) {
+  test(`journey selects the vertical original only on mobile=${mobile}`, async () => {
+    const exports = {};
+    vm.runInNewContext(source, {
+      exports,
+      require: () => ({ getConnection: () => ({}), preferSmallVideo: () => false }),
+      window: { matchMedia: () => ({ matches: mobile }) },
+      document: { createElement: () => ({ canPlayType: () => "probably" }) },
+    });
+    const selected = exports.videoSource("journey");
+    assert.equal(selected, mobile ? "/media/journey-vertical-original.mp4?version=20261228" : "/media/journey.mp4");
+    await access(new URL(`../public${new URL(selected, "https://portfolio.test").pathname}`, import.meta.url));
   });
 }

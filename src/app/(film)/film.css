@@ -561,14 +561,14 @@ button:focus-visible {
 @media (min-width: 861px) {
   #projectmix .pm-scroll {
     --pm-header: 0px;
-    --pm-size: min(44vw, 72svh, 700px);
+    --pm-size: min(47vw, 77svh, 750px);
   }
-  #projectmix .pm-side { width: var(--pm-size); margin-left: -3vw; }
+  #projectmix .pm-side { width: var(--pm-size); margin-left: -4.5vw; }
   #network .gf { --gf-header: 0px; }
   #network .gf-host {
     inset: 50% auto auto 50%;
-    width: min(100%, 44vw, 79svh, 700px);
-    height: min(72svh, 640px);
+    width: min(108%, 48vw, 86svh, 765px);
+    height: min(79svh, 700px);
     transform: translate(-50%, -50%);
   }
   #network .gf-host.gf-globe {

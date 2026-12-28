@@ -72,13 +72,15 @@ export default function Founder({ reduced }: { reduced: boolean }) {
 
       <div aria-hidden="true" className="f-quote-shadow pointer-events-none absolute inset-0 opacity-0 bg-[linear-gradient(90deg,rgba(0,0,0,.78)_0%,rgba(0,0,0,.58)_30%,rgba(0,0,0,.15)_52%,transparent_70%)] max-md:bg-[linear-gradient(0deg,rgba(0,0,0,.9)_0%,rgba(0,0,0,.75)_38%,transparent_70%)]" />
 
-      <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[22vh] grid w-max max-w-[calc(100vw-48px)] text-white max-md:left-5 max-md:top-[61svh]">
-        <p className="f-name font-display whitespace-nowrap text-[clamp(46px,7.2vw,146px)] uppercase leading-[1.12] max-md:text-[10.8vw]">
-          <span className="ln-mask">
+      <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[22vh] grid w-max max-w-[calc(100vw-48px)] text-white max-md:left-5 max-md:top-[58svh]">
+        <p className="f-name font-display whitespace-nowrap text-[clamp(46px,7.2vw,146px)] uppercase leading-[1.12] max-md:text-[18vw] max-md:leading-[1.04]">
+          <span className="ln-mask max-md:hidden">
             <Chars text={`${FOUNDER.first} ${FOUNDER.last}`} />
           </span>
+          <span className="ln-mask md:hidden"><Chars text={FOUNDER.first} /></span>
+          <span className="ln-mask md:hidden"><Chars text={FOUNDER.last} /></span>
         </p>
-        <p className="f-roles mt-[clamp(10px,1.5vh,16px)] flex w-max items-center gap-[0.8em] whitespace-nowrap font-mono text-[clamp(12px,0.98vw,20px)] uppercase leading-normal tracking-[0.04em] max-md:text-[2.3vw]" aria-label={FOUNDER.roles}>
+        <p className="f-roles mt-[clamp(10px,1.5vh,16px)] flex w-max items-center gap-[0.8em] whitespace-nowrap font-mono text-[clamp(12px,0.98vw,20px)] uppercase leading-normal tracking-[0.04em] max-md:gap-[0.5em] max-md:text-[2.5vw]" aria-label={FOUNDER.roles}>
           <span>Entrepreneur</span><span aria-hidden="true">·</span>
           <span>Business Builder</span><span aria-hidden="true">·</span>
           <span>Founder</span>

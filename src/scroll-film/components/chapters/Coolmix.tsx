@@ -54,14 +54,14 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
     });
     // Finish packing, pause on the pallet, then zoom into the truck's first frame.
     tl.to(q(".p-cap"), { opacity: 0, duration: 0.3 }, 6.6)
-      .fromTo(q(".p-handoff"), { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "power1.inOut" }, 7.9)
+      .fromTo(q(".p-handoff"), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 7.9)
       // The first logistics frame covers the scene before it is removed.
-      .set(q(".p-scene"), { opacity: 0 }, 8.46);
+      .set(q(".p-scene"), { opacity: 0 }, 8.36);
   };
 
   const onProgress = (s: number) => {
     packingProgress.current = norm(s, F0, F1);
-    handoff.current = norm(s, 6.7, 8.1);
+    handoff.current = norm(s, 6.7, 7.85);
   };
 
   return (

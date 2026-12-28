@@ -9,7 +9,7 @@ import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { norm } from "@/scroll-film/lib/gsap";
 
 const LEN = 6;
-const VIDEO_END = 19.99;
+const VIDEO_END = 20.864;
 const PLAY_END = 5.6;
 const STOPS = [{ t: 0, end: VIDEO_END + 0.045 }];
 const timeAt = (screen: number) => VIDEO_END * norm(screen, 1, PLAY_END);

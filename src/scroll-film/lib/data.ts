@@ -71,7 +71,7 @@ export const VISION = {
 export const PACK_INTRO = "Europe’s trusted Apple distributor since 2014.";
 
 export const PACK = [
-  { h: ["Connected across", "markets."], p: "Coolmix connects trusted suppliers and buyers across the global consumer electronics industry.", a: 2.35, b: 4.95 },
+  { h: ["Connected", "across markets."], p: "Coolmix connects trusted suppliers and buyers across the global consumer electronics industry.", a: 2.35, b: 4.95 },
   { h: ["Apple at scale."], p: "From brand-new to premium pre-owned devices, we supply Apple products to businesses worldwide.", a: 5.05, b: 7.4 },
   { h: ["Beyond", "connectivity."], p: "We distribute Starlink products, bringing satellite connectivity solutions to international markets.", a: 7.5, b: 8.8 },
   { h: ["Packed for", "the journey."], p: "From careful packaging to international shipping, we move products across borders with precision.", a: 8.9, b: 10.35 },

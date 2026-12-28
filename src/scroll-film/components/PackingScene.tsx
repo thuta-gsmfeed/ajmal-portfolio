@@ -23,13 +23,14 @@ export default function PackingScene({ progress, handoff }: { progress: RefObjec
       scene.render(progress.current);
       const bounds = scene.handoffBounds();
       const w = stage.clientWidth, h = stage.clientHeight;
-      // Measured top-face bounds in the truck video’s 1920 × 1076 opening frame.
-      const cover = Math.max(w / 1920, h / 1076);
-      const left = (w - 1920 * cover) / 2 + 245 * cover;
-      const top = (h - 1076 * cover) / 2 + 153 * cover;
-      const scale = 1495 * cover / Math.max(1, bounds.right - bounds.left);
-      const offsetX = left + 1495 * cover / 2 - (bounds.left + bounds.right) / 2 * scale;
-      const offsetY = top + 567 * cover / 2 - (bounds.top + bounds.bottom) / 2 * scale;
+      // Match the pallet top in the replacement truck video's 1920 × 1080 frame.
+      // Apply the same centered object-cover crop as the poster and video.
+      const cover = Math.max(w / 1920, h / 1080);
+      const left = (w - 1920 * cover) / 2 + 347 * cover;
+      const top = (h - 1080 * cover) / 2 + 201 * cover;
+      const scale = 1227 * cover / Math.max(1, bounds.right - bounds.left);
+      const offsetX = left + 1227 * cover / 2 - (bounds.left + bounds.right) / 2 * scale;
+      const offsetY = top + 430 * cover / 2 - (bounds.top + bounds.bottom) / 2 * scale;
       const t = handoff.current;
       const eased = t * t * (3 - 2 * t);
       stage.style.transformOrigin = "0 0";

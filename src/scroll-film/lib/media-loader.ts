@@ -2,12 +2,15 @@ import { getConnection, preferSmallVideo } from "@/scroll-film/lib/connection";
 
 const ORIGINAL_SOURCES: Record<string, { mp4: string; webm?: string }> = {
   founder: { mp4: "/media/founder.mp4?version=ajmal-20261225" },
-  "truck-v4": { mp4: "/media/truck-v4-m.mp4?quality=4k-faststart-v2", webm: "/media/truck-v4.webm?quality=original-v1" },
+  "truck-v4": { mp4: "/media/truck-original.mp4?version=coolmix-20261228" },
   "yacht-company": { mp4: "/media/yacht-company-m.mp4?quality=faststart-v2", webm: "/media/yacht-company.webm?quality=original-v1" },
   "gsmfeed-intro": { mp4: "/media/gsmfeed-intro.mp4?quality=faststart-v2", webm: "/media/gsmfeed%20intro.webm?quality=original-v1" },
 };
 /** The video element owns buffering and byte-range requests. */
 export function videoSource(name: string) {
+  if (name === "journey" && window.matchMedia("(max-width: 767px)").matches) {
+    return "/media/journey-vertical-original.mp4?version=20261228";
+  }
   const small = preferSmallVideo(getConnection());
   const probe = document.createElement("video");
   const h264 = probe.canPlayType('video/mp4; codecs="avc1.640028"') !== "";
