@@ -17,7 +17,8 @@ function chapterTop(id: string) {
  */
 export default function Hud({ reduced }: { reduced: boolean }) {
   const [active, setActive] = useState(0);
-  const darkLogo = ["founder", "climb", "projectmix"].includes(CHAPTERS[active]?.id);
+  const [onContact, setOnContact] = useState(false);
+  const darkLogo = onContact || ["founder", "climb", "projectmix"].includes(CHAPTERS[active]?.id);
   const fills = useRef<Array<HTMLSpanElement | null>>([]);
   const talk = useRef<HTMLAnchorElement>(null);
 
@@ -29,6 +30,8 @@ export default function Hud({ reduced }: { reduced: boolean }) {
     };
     const update = () => {
       const y = window.scrollY + 2;
+      const contact = document.getElementById("contact");
+      setOnContact(!!contact && contact.getBoundingClientRect().top <= 60);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       let idx = 0;
       for (let i = 0; i < tops.length; i++) if (y >= tops[i] - window.innerHeight * 0.5) idx = i;

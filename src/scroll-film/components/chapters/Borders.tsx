@@ -9,7 +9,7 @@ const Globe = dynamic(() => import("@/components/three/CoolmixShippingGlobe").th
 
 const LEN = 5.5;
 // Move a constant-width feather upward instead of squeezing it into a hard edge.
-const REVEAL_MASK = "linear-gradient(to bottom, transparent var(--b-edge, 0%), rgba(0,0,0,.01) calc(var(--b-edge, 0%) + 7%), rgba(0,0,0,.05) calc(var(--b-edge, 0%) + 14%), rgba(0,0,0,.16) calc(var(--b-edge, 0%) + 22%), rgba(0,0,0,.5) calc(var(--b-edge, 0%) + 34%), rgba(0,0,0,.84) calc(var(--b-edge, 0%) + 46%), rgba(0,0,0,.97) calc(var(--b-edge, 0%) + 54%), #000 calc(var(--b-edge, 0%) + 60%))";
+const REVEAL_MASK = "linear-gradient(to bottom, transparent var(--b-edge, 0%), rgba(0,0,0,.01) calc(var(--b-edge, 0%) + 3%), rgba(0,0,0,.05) calc(var(--b-edge, 0%) + 6%), rgba(0,0,0,.16) calc(var(--b-edge, 0%) + 9%), rgba(0,0,0,.5) calc(var(--b-edge, 0%) + 14%), rgba(0,0,0,.84) calc(var(--b-edge, 0%) + 19%), rgba(0,0,0,.97) calc(var(--b-edge, 0%) + 23%), #000 calc(var(--b-edge, 0%) + 25%))";
 
 const script = (
   <>
@@ -32,7 +32,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
     // Only feather the background. The globe and copy remain fully opaque
     // above it, so the outgoing white scene cannot wash out the globe.
     tl.fromTo(q(".b-reveal-background"), { "--b-edge": "0%" },
-      { "--b-edge": "-60%", duration: 1.25, ease: "sine.inOut" }, 1.1);
+      { "--b-edge": "-25%", duration: 1.25, ease: "sine.inOut" }, 1.1);
     tl.fromTo(q(".b-globe"), { xPercent: 110, scale: 0.94 },
       { xPercent: 0, scale: 1, duration: 1.3, ease: "power3.out" }, 0)
       .fromTo(q(".b-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 0.9)

@@ -448,6 +448,111 @@ button:focus-visible {
 }
 
 /* Projectmix shares one full-width canvas from the brand intro to its tour. */
+.gsmfeed-background {
+  background:
+    radial-gradient(circle at 93.12% 24.19%, rgba(220,233,255,0.42) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 48.35% 97.55%, rgba(220,233,255,0.55) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 25.66% 66.48%, rgba(220,233,255,0.39) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 77.02% 3.90%, rgba(220,233,255,0.31) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 82.74% 64.16%, rgba(220,233,255,0.71) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 51.97% 35.89%, rgba(220,233,255,0.40) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 32.41% 35.11%, rgba(220,233,255,0.65) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 20.34% 56.46%, rgba(220,233,255,0.32) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 15.63% 8.40%, rgba(220,233,255,0.38) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 75.85% 38.01%, rgba(220,233,255,0.45) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 4.87% 82.89%, rgba(220,233,255,0.46) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 43.43% 53.00%, rgba(220,233,255,0.48) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 39.76% 77.84%, rgba(220,233,255,0.44) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 81.45% 42.41%, rgba(220,233,255,0.48) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 76.86% 90.51%, rgba(220,233,255,0.27) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 29.60% 8.12%, rgba(220,233,255,0.65) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 86.26% 86.65%, rgba(220,233,255,0.32) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 12.02% 7.82%, rgba(220,233,255,0.29) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 23.54% 63.81%, rgba(220,233,255,0.41) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 7.49% 4.01%, rgba(220,233,255,0.49) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 36.74% 1.47%, rgba(220,233,255,0.67) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 64.65% 53.33%, rgba(220,233,255,0.46) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 87.33% 94.33%, rgba(220,233,255,0.27) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 49.08% 77.33%, rgba(220,233,255,0.53) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 86.52% 78.31%, rgba(220,233,255,0.46) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 83.61% 78.46%, rgba(220,233,255,0.47) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 69.94% 69.64%, rgba(220,233,255,0.66) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 68.08% 18.91%, rgba(220,233,255,0.36) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 3.78% 15.95%, rgba(220,233,255,0.47) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 86.78% 45.62%, rgba(220,233,255,0.32) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 18.05% 23.16%, rgba(220,233,255,0.54) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 27.52% 32.59%, rgba(220,233,255,0.47) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 36.48% 17.02%, rgba(220,233,255,0.65) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 19.90% 98.64%, rgba(220,233,255,0.47) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 10.27% 27.34%, rgba(220,233,255,0.42) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 71.92% 40.38%, rgba(220,233,255,0.58) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 80.66% 14.81%, rgba(220,233,255,0.30) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 22.20% 86.22%, rgba(220,233,255,0.26) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 30.24% 91.41%, rgba(220,233,255,0.63) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 53.88% 98.84%, rgba(220,233,255,0.43) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 4.88% 11.27%, rgba(220,233,255,0.39) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 45.86% 49.37%, rgba(220,233,255,0.41) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 44.80% 62.57%, rgba(220,233,255,0.33) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 74.88% 13.13%, rgba(220,233,255,0.32) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 37.31% 37.82%, rgba(220,233,255,0.72) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 67.42% 64.08%, rgba(220,233,255,0.60) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70.79% 89.20%, rgba(220,233,255,0.46) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 80.61% 61.51%, rgba(220,233,255,0.41) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 96.63% 95.00%, rgba(220,233,255,0.47) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 57.64% 48.45%, rgba(220,233,255,0.57) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 92.44% 97.55%, rgba(220,233,255,0.70) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 74.08% 42.25%, rgba(220,233,255,0.34) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 29.49% 80.08%, rgba(220,233,255,0.62) 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 88.99% 69.97%, rgba(220,233,255,0.50) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 91.49% 58.66%, rgba(220,233,255,0.48) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 22.96% 41.34%, rgba(220,233,255,0.44) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 97.68% 52.82%, rgba(220,233,255,0.52) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 54.36% 90.15%, rgba(220,233,255,0.49) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 10.60% 54.53%, rgba(220,233,255,0.32) 0 0.8px, transparent 1.8px),
+    radial-gradient(circle at 23.40% 7.64%, rgba(220,233,255,0.67) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 13.65% 21.10%, rgba(220,233,255,0.51) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 24.69% 24.05%, rgba(220,233,255,0.70) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 15.77% 33.16%, rgba(220,233,255,0.61) 0 1px, transparent 2.0px),
+    radial-gradient(circle at 42.23% 36.73%, rgba(220,233,255,0.41) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 94.72% 66.46%, rgba(220,233,255,0.66) 0 1.2px, transparent 2.2px),
+    radial-gradient(ellipse at top left, #142451 0%, #080f26 35%, #02040c 65%, #000 100%);
+}
+.gsmfeed-background::before,
+.gsmfeed-background::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: clamp(80px, 12vw, 180px);
+  height: 2px;
+  left: 8%;
+  top: 12%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(148,189,255,.45) 65%, #eef6ff);
+  filter: drop-shadow(0 0 4px rgba(166,202,255,.7));
+  opacity: 0;
+  transform-origin: right center;
+  animation: gsmfeed-comet 11s linear infinite;
+}
+.gsmfeed-background::after {
+  left: 38%;
+  top: 5%;
+  width: clamp(60px, 8vw, 130px);
+  animation-delay: 4.8s;
+  animation-duration: 14s;
+}
+@keyframes gsmfeed-comet {
+  0%, 4% { opacity: 0; transform: translate(0, 0) rotate(28deg); }
+  6% { opacity: .85; }
+  16% { opacity: .6; }
+  21%, 100% { opacity: 0; transform: translate(42vw, 22vw) rotate(28deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gsmfeed-background::before,
+  .gsmfeed-background::after { animation: none; }
+}
+#network .gf,
+#network .gf-stage { background: transparent; }
+#network .gf-stage::before { background: transparent; }
 #projectmix { background: #fff; }
 #projectmix .pm-tour-canvas { background: transparent; }
 .pm-transition { display: none; }
@@ -456,14 +561,14 @@ button:focus-visible {
 @media (min-width: 861px) {
   #projectmix .pm-scroll {
     --pm-header: 0px;
-    --pm-size: min(40vw, 64svh, 620px);
+    --pm-size: min(44vw, 72svh, 700px);
   }
   #projectmix .pm-side { width: var(--pm-size); margin-left: -3vw; }
   #network .gf { --gf-header: 0px; }
   #network .gf-host {
     inset: 50% auto auto 50%;
-    width: min(100%, 40vw, 70svh, 620px);
-    height: min(64svh, 565px);
+    width: min(100%, 44vw, 79svh, 700px);
+    height: min(72svh, 640px);
     transform: translate(-50%, -50%);
   }
   #network .gf-host.gf-globe {
@@ -497,7 +602,7 @@ button:focus-visible {
     content: "";
     position: absolute;
     inset: calc(-1 * var(--gf-header)) 0 100%;
-    background: #000;
+    background: transparent;
     pointer-events: none;
   }
   #network .gf-text { padding-inline: 24px; }

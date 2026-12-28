@@ -75,7 +75,7 @@ export const PACK = [
   { h: ["Apple at scale."], p: "From brand-new to premium pre-owned devices, we supply Apple products to businesses worldwide.", a: 5.05, b: 7.4 },
   { h: ["Beyond", "connectivity."], p: "We distribute Starlink products, bringing satellite connectivity solutions to international markets.", a: 7.5, b: 8.8 },
   { h: ["Packed for", "the journey."], p: "From careful packaging to international shipping, we move products across borders with precision.", a: 8.9, b: 10.35 },
-  { h: ["Built on trust."], p: "Since 2014, Coolmix has built long-term relationships with trading partners around the world.", link: "Explore iPhones", a: 10.45, b: 99 },
+  { h: ["Built on trust."], p: "Since 2014, Coolmix has built long-term relationships with trading partners around the world.", link: "Explore Coolmix", a: 10.45, b: 99 },
 ];
 
 export const LOGISTICS = {
@@ -135,7 +135,7 @@ export const CHAPTERS = [
   { id: "coolmix", label: "Coolmix" },
   { id: "logistics", label: "Logistics", autoplay: true },
   { id: "yachts", label: "Dubai Marina Yachts" },
-  { id: "gsmfeed", label: "gsmfeed", autoplay: true },
+  { id: "gsmfeed", label: "gsmfeed" },
   { id: "projectmix", label: "Projectmix", autoplay: true },
   { id: "borders", label: "Built Across Borders" },
 ] as const;

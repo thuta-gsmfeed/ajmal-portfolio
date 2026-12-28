@@ -97,11 +97,11 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
             <h3 className="font-display text-[clamp(44px,6.2vw,124px)] leading-[0.94] max-md:text-[clamp(32px,8vw,48px)]">
               <Lines lines={s.h} />
             </h3>
-            <p className="p-fade mt-[clamp(14px,2.6vh,30px)] max-w-[34ch] text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">{s.p}</p>
+            <p className="p-fade mt-[clamp(14px,2.6vh,30px)] max-w-[34ch] text-pretty text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">{s.p.replace(/ (\S+)$/, "\u00a0$1")}</p>
             {s.link && (
-              <p className="p-fade eyebrow mt-[clamp(14px,2.4vh,26px)] flex items-center gap-3 text-coolmix">
+              <a href="https://coolmix.eu" target="_blank" rel="noopener noreferrer" className="p-fade eyebrow mt-[clamp(14px,2.4vh,26px)] flex w-fit items-center gap-3 text-coolmix hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-coolmix">
                 {s.link} <span aria-hidden="true">→</span>
-              </p>
+              </a>
             )}
           </div>
         ))}

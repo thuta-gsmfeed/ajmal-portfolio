@@ -70,10 +70,14 @@ export default function Network({ reduced }: { reduced: boolean }) {
         onToggle: self => reveal(self.isActive),
         onRefresh: self => reveal(self.isActive),
       });
-      // Crossfade the incoming content over the held intro frame.
-      gsap.fromTo(container, { opacity: 0 }, { opacity: 1, ease: "sine.inOut",
-        scrollTrigger: { trigger: container, start: "top top", end: () => `+=${window.innerHeight * 0.3}`, scrub: true, invalidateOnRefresh: true },
+      // Start only after the intro has completed its own exit.
+      const entrance = gsap.timeline({
+        scrollTrigger: { trigger: container, start: "top top", end: () => `+=${window.innerHeight * 0.9}`, scrub: 0.45, invalidateOnRefresh: true },
       });
+      entrance.fromTo(container.querySelector(".gf-stage"), { xPercent: 120 },
+        { xPercent: 0, duration: 0.9, ease: "sine.inOut" }, 0)
+        .fromTo(container.querySelector(".gf-step:first-child .gf-copy"), { opacity: 0 },
+          { opacity: 1, duration: 0.18, ease: "sine.inOut" }, 0.72);
       const download = container.querySelector(".n-download-scene");
       const stage = container.querySelector(".gf-stage");
       const handoff = gsap.timeline({
@@ -93,10 +97,13 @@ export default function Network({ reduced }: { reduced: boolean }) {
   }, [reduced]);
 
   return (
-    <section ref={section} id="network" aria-label="gsmfeed — interactive product tour" className="relative isolate bg-black" data-lead={reduced ? 0 : 0.65} style={{ marginTop: reduced ? undefined : "-130svh", visibility: reduced ? undefined : "hidden" }} data-reduced-motion={reduced || undefined}>
+    <section ref={section} id="network" aria-label="gsmfeed — interactive product tour" className="relative isolate" data-lead={reduced ? 0 : 0.95} style={{ marginTop: reduced ? undefined : "-100svh", visibility: reduced ? undefined : "hidden" }} data-reduced-motion={reduced || undefined}>
+      <div aria-hidden="true" className="n-background pointer-events-none absolute inset-0 -z-10">
+        <div className="gsmfeed-background sticky top-0 h-svh" />
+      </div>
       <div ref={host} dangerouslySetInnerHTML={{ __html: tourMarkup }} />
       <div className="n-download-scene relative z-20 min-h-[200svh]">
-        <div className="n-download bg-black flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
+        <div className="n-download gsmfeed-background relative overflow-hidden flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
           <div className="n-download-content pointer-events-auto relative z-30 flex w-full flex-col items-center">
             <h3 className="font-display text-[clamp(52px,8.4vw,168px)] leading-[0.94] max-md:text-[15vw]">
               {GSM.appHead[0]}<br /><em className="text-[#8ea3ff]">{GSM.appHead[1]}</em>

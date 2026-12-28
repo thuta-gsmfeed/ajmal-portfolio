@@ -273,10 +273,26 @@ export function mountShippingGlobe(root) {
                 head: { value: 0 },
                 tail: { value: 0 },
                 opacity: { value: opacity },
-                routeColor: { value: new THREE.Color(color) }
+                routeColor: { value: new THREE.Color(color) },
+                headColor: { value: new THREE.Color(0xffc58a) }
             },
             vertexShader: 'varying float routePosition;void main(){routePosition=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-            fragmentShader: 'uniform float head;uniform float tail;uniform float opacity;uniform vec3 routeColor;varying float routePosition;void main(){if(routePosition>head||routePosition<tail)discard;float tailFade=smoothstep(tail,min(1.0,tail+.2),routePosition);gl_FragColor=vec4(routeColor,opacity*tailFade);}',
+            fragmentShader: `
+                uniform float head;
+                uniform float tail;
+                uniform float opacity;
+                uniform vec3 routeColor;
+                uniform vec3 headColor;
+                varying float routePosition;
+                void main() {
+                    if (routePosition > head || routePosition < tail) discard;
+                    float progress = clamp((routePosition - tail) / max(head - tail, .0001), 0.0, 1.0);
+                    float trailFade = pow(smoothstep(0.0, 1.0, progress), 1.4);
+                    float tipFade = 1.0 - smoothstep(.94, 1.0, progress);
+                    vec3 color = mix(routeColor, headColor, smoothstep(.25, 1.0, progress));
+                    gl_FragColor = vec4(color, opacity * trailFade * tipFade);
+                }
+            `,
             transparent: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,

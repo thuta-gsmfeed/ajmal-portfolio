@@ -40,14 +40,15 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       .fromTo(q(".y-head .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 2.6)
       .fromTo(q(".y-lead"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 2.85)
       .fromTo(q(".y-body .w"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.16, stagger: 0.022, ease: "power2.out" }, 3.0)
-      .fromTo(q(".y-url"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 3.7)
       .to(q(".y-first"), { autoAlpha: 0, y: -14, duration: 0.25 }, 4.0)
       .fromTo(q(".y-next"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, 4.25)
       .fromTo(q(".y-next-lead"), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, 4.25)
       .fromTo(q(".y-next-body .w"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.16, stagger: 0.025 }, 4.4)
       .to(q(".y-copy"), { opacity: 0, duration: 0.35 }, 5.7)
       .to(q(".y-intro-shade"), { opacity: 1, duration: 0.5 }, 5.65)
-      .fromTo(q(".y-exit-link"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 6.05);
+      .fromTo(q(".y-exit-link"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 6.05)
+      .to(q(".y-exit-link"), { autoAlpha: 0, duration: 0.35, ease: "sine.inOut" }, 6.45)
+      .fromTo(q(".y-white-handoff"), { opacity: 0 }, { opacity: 1, duration: 0.75, ease: "sine.inOut" }, 6.25);
   };
 
   return (
@@ -92,10 +93,6 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
           <p className="y-body mt-[1em] text-[clamp(15px,1.12vw,19px)] leading-[1.6] text-white/90">
             <Words text={YACHTS.body} />
           </p>
-          <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" aria-label="Open Dubai Marina Yachts in a new tab" className="y-url eyebrow relative z-20 mt-[2em] flex w-fit cursor-pointer items-center gap-3 text-white hover:underline">
-            <span className="h-px w-6 bg-white/60" />
-            {YACHTS.urlLabel}
-          </a>
         </div>
       </div>
       <div className="y-copy y-next invisible absolute right-[7vw] top-1/2 w-[min(27vw,430px)] -translate-y-1/2 [text-shadow:0_1px_18px_rgba(0,20,60,.6)] max-md:inset-x-6 max-md:bottom-[9svh] max-md:top-auto max-md:w-auto max-md:translate-y-0">
@@ -108,6 +105,7 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       <div className="y-exit-link invisible absolute inset-0 z-20 flex items-center justify-center px-5">
         <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" aria-label="Open Dubai Marina Yachts in a new tab" className="cursor-pointer pointer-events-auto px-3 py-3 text-center text-[clamp(14px,1.35vw,21px)] font-medium tracking-[0.08em] text-white  transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">www.dubaimarinayachts.com</a>
       </div>
+      <div aria-hidden="true" className="y-white-handoff pointer-events-none absolute inset-0 z-30 bg-white opacity-0" />
     </Chapter>
   );
 }

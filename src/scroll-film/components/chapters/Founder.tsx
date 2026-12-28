@@ -78,7 +78,7 @@ export default function Founder({ reduced }: { reduced: boolean }) {
             <Chars text={`${FOUNDER.first} ${FOUNDER.last}`} />
           </span>
         </p>
-        <p className="f-roles mt-[clamp(10px,1.5vh,16px)] flex w-0 min-w-[75%] items-center justify-between gap-[0.25em] whitespace-nowrap font-mono text-[clamp(12px,0.98vw,20px)] uppercase leading-normal tracking-[0.04em] max-md:text-[2.3vw]" aria-label={FOUNDER.roles}>
+        <p className="f-roles mt-[clamp(10px,1.5vh,16px)] flex w-max items-center gap-[0.8em] whitespace-nowrap font-mono text-[clamp(12px,0.98vw,20px)] uppercase leading-normal tracking-[0.04em] max-md:text-[2.3vw]" aria-label={FOUNDER.roles}>
           <span>Entrepreneur</span><span aria-hidden="true">·</span>
           <span>Business Builder</span><span aria-hidden="true">·</span>
           <span>Founder</span>
