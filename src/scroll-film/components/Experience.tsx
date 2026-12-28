@@ -69,7 +69,6 @@ export default function Experience() {
         <Projectmix />
         <Borders reduced={reduced} />
       </main>
-      <div aria-hidden="true" className="relative h-[clamp(100px,18svh,220px)] bg-ink" />
       <Footer reduced={reduced} />
     </>
   );

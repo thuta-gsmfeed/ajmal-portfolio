@@ -10,7 +10,8 @@ import { norm } from "@/scroll-film/lib/gsap";
 
 const LEN = 6;
 const VIDEO_END = 20.864;
-const PLAY_END = 5.6;
+// Yachts begins at Logistics screen 5; finish the film before that overlap.
+const PLAY_END = 4.9;
 const STOPS = [{ t: 0, end: VIDEO_END + 0.045 }];
 const timeAt = (screen: number) => VIDEO_END * norm(screen, 1, PLAY_END);
 const screenAt = (time: number) => 1 + (time / VIDEO_END) * (PLAY_END - 1);

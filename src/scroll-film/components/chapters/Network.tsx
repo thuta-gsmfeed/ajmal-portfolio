@@ -71,9 +71,9 @@ export default function Network({ reduced }: { reduced: boolean }) {
         },
       });
       entrance.fromTo(container.querySelector(".n-outgoing-logo"), { x: 0 },
-        { x: () => -window.innerWidth * (mobile ? 0.25 : 1), duration: 1, ease: "sine.inOut" }, 0)
+        { x: () => -window.innerWidth, duration: 1, ease: "sine.inOut" }, 0)
         .set(container.querySelector(".n-outgoing-logo"), { autoAlpha: 1 }, 0)
-        .to(container.querySelector(".n-outgoing-logo"), { autoAlpha: 0, duration: mobile ? 0.35 : 0.1 }, mobile ? 0 : 0.9)
+        .to(container.querySelector(".n-outgoing-logo"), { autoAlpha: 0, duration: 0.1 }, 0.9)
         .fromTo(container.querySelector(".gf-in"), { autoAlpha: mobile ? 0 : 1 }, { autoAlpha: 1, duration: mobile ? 0.55 : 0.01 }, mobile ? 0.4 : 0)
         .fromTo(container.querySelectorAll(".gf-copy, .gf-stage"), { x: () => mobile ? 0 : window.innerWidth },
           { x: 0, duration: 1, ease: "sine.inOut" }, 0)

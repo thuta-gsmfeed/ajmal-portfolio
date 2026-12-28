@@ -43,6 +43,7 @@ export default function Footer({ reduced }: { reduced: boolean }) {
     <footer
       id="contact"
       ref={root}
+      style={reduced ? undefined : { marginTop: "-100svh" }}
       className="relative z-10 flex min-h-svh flex-col items-center justify-between bg-[#f1ede4] px-[var(--pad)] pb-[clamp(28px,4.5vh,52px)] pt-[clamp(72px,13vh,150px)] text-center text-ink"
     >
       <div className="ft-logo" style={{ width: "clamp(150px, 13vw, 230px)", fontSize: "clamp(150px, 13vw, 230px)" }}>

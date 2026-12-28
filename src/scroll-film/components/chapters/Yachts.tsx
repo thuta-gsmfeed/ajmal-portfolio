@@ -7,9 +7,17 @@ import { Lines, Words } from "@/scroll-film/components/Kinetic";
 import ScrubVideo, { type ScrubHandle } from "@/scroll-film/components/ScrubVideo";
 import { YACHTS } from "@/scroll-film/lib/data";
 import { norm } from "@/scroll-film/lib/gsap";
+import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 
 const LEN = 7;
 const VIDEO_DURATION = 13.1;
+const DESCRIPTION_STOPS = [
+  { t: 0, end: 1.845 },
+  { t: 2.5, end: 3.945 },
+  { t: 4.25, end: 5.595 },
+];
+const identity = (value: number) => value;
+const descriptionDuration = () => 2;
 
 const script = (
   <>
@@ -30,6 +38,8 @@ const script = (
 
 export default function Yachts({ reduced }: { reduced: boolean }) {
   const film = useRef<ScrubHandle>(null);
+  useCountryPlayback(reduced, DESCRIPTION_STOPS, identity, identity,
+    0, 5.55, 5.55, descriptionDuration, 5.55, "yachts");
 
   const build = ({ tl, q, stage }: BuildCtx) => {
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.65, ease: "power1.inOut" }, 0);

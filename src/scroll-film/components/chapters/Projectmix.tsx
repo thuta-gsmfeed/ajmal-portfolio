@@ -16,7 +16,7 @@ export default function Projectmix() {
   const reduced = useReducedMotion();
   const [stops, setStops] = useState(INITIAL_STOPS);
   const finalStop = stops[stops.length - 1].end - 0.045;
-  useCountryPlayback(reduced, stops, identity, identity, stops[0].t, finalStop, finalStop, captionDuration, finalStop, "projectmix", stops[0].t);
+  useCountryPlayback(reduced, stops, identity, identity, stops[0].t, finalStop, finalStop, captionDuration, finalStop, "projectmix", 1.4);
   const host = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
   const transitionRef = useRef<HTMLDivElement>(null);
@@ -66,11 +66,14 @@ export default function Projectmix() {
     });
     const measureStops = () => {
       const top = container.getBoundingClientRect().top;
+      const copy = demo.querySelector<HTMLElement>(".pm-step .pm-copy");
+      const inset = window.matchMedia("(max-width: 820px)").matches && copy
+        ? parseFloat(getComputedStyle(copy).top) || 0 : 0;
       const captions = Array.from(demo.querySelectorAll<HTMLElement>(".pm-step"));
       const measured = captions.map(caption => {
         const r = caption.getBoundingClientRect();
-        const position = (r.top - top) / innerHeight;
-        return { t: position, end: position + Math.min(0.7, r.height / innerHeight * 0.4) + 0.045 };
+        const position = (r.top - top - inset) / innerHeight + 0.08;
+        return { t: position, end: position + 0.045 };
       });
       if (measured.length) setStops(measured);
     };

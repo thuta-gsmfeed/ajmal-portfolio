@@ -67,6 +67,12 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
 
       const quiet = now - lastInput > 220;
       lastInput = now;
+      const captionTour = sectionId === "projectmix" || sectionId === "network";
+      if ((captionTour || sectionId === "climb") && busy && direction === playbackDirection) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       // A new gesture takes control immediately; momentum from the initiating
       // gesture is ignored so a single wheel action still starts playback.
       if (busy && (quiet || direction !== playbackDirection)) {
@@ -84,7 +90,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
         return;
       }
       if (direction < 0 && (screen < start || (!busy && finished === 0 && lastDirection === -1))) return;
-      if (sectionId === "climb" && !busy && finished === stops.length - 1 && lastDirection === 1 && direction > 0 && !quiet) {
+      if ((sectionId === "climb" || sectionId === "logistics") && !busy && finished === stops.length - 1 && lastDirection === 1 && direction > 0 && !quiet) {
         event.preventDefault();
         event.stopImmediatePropagation();
         return;
@@ -145,8 +151,11 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       const time = timeAt(screen);
       let current = 0;
       for (let i = 0; i < stops.length; i++) if (time >= stops[i].t) current = i;
-      const index = (sectionId === "projectmix" || sectionId === "network")
-        ? Math.max(0, Math.min(stops.length - 1, current + (direction > 0 && time >= stops[current].t - 0.05 ? 1 : direction < 0 ? -1 : 0)))
+      const nextCaption = direction > 0
+        ? stops.findIndex(stop => stop.t > time + 0.05)
+        : stops.reduce((found, stop, i) => stop.t < time - 0.05 ? i : found, -1);
+      const index = captionTour
+        ? nextCaption
         : finished >= 0 ? finished + (direction === lastDirection ? direction : 0) : current;
       if (index < 0 || index >= stops.length) return;
       busy = true;

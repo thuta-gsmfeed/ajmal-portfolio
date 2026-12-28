@@ -7,7 +7,11 @@ import { VISION } from "@/scroll-film/lib/data";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 
 const LEN = 5;
-// The entrance follows manual scrolling after the completed Climb chart.
+// A fresh gesture after Climb plays only the entrance and title, then holds.
+const TITLE_START = -0.2;
+const TITLE_END = 1.5;
+const TITLE_STOPS = [{ t: TITLE_START, end: TITLE_END + 0.045 }];
+const titleDuration = () => 2.4;
 const BRAND_END = 3.9;
 const STOPS = [{ t: 2.75, end: BRAND_END + 0.045 }];
 const brandDuration = () => 1.5;
@@ -24,6 +28,8 @@ const script = (
 );
 
 export default function Vision({ reduced }: { reduced: boolean }) {
+  useCountryPlayback(reduced, TITLE_STOPS, identity, identity,
+    TITLE_START, TITLE_END, TITLE_END, titleDuration, TITLE_END, "vision", TITLE_START);
   useCountryPlayback(reduced, STOPS, identity, identity, 2.75, BRAND_END, BRAND_END, brandDuration, BRAND_END, "vision", 2.75);
   const build = ({ tl, q, stage }: BuildCtx) => {
     const logo = q(".is-lead img")[0] as HTMLImageElement;
@@ -99,7 +105,7 @@ export default function Vision({ reduced }: { reduced: boolean }) {
         <p className="v-eyebrow eyebrow mb-[clamp(28px,6vh,64px)] text-bone/60">One vision <span className="mx-2 text-ember">·</span> four companies</p>
         <div className="v-brand-layout relative [transform-style:preserve-3d]">
           <span className="v-line absolute inset-x-0 top-[-22px] block h-px origin-left bg-bone/30 max-lg:hidden" />
-          <div className="absolute inset-x-0 top-[-22px] grid h-px grid-cols-4 items-center justify-items-center gap-x-[var(--film-gap)] max-lg:hidden" aria-hidden="true">
+          <div className="absolute inset-x-0 top-[-25px] grid h-[7px] grid-cols-4 items-center justify-items-center gap-x-[var(--film-gap)] max-lg:hidden" aria-hidden="true">
             {[0, 1, 2, 3].map((index) => (
               <span key={index} className="v-node block h-[7px] w-[7px] rounded-full bg-ember" />
             ))}
