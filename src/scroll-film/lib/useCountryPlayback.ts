@@ -4,6 +4,10 @@ import { useEffect } from "react";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 import { EV_NAVIGATE, EV_PLAY_CHAPTER, scroller } from "@/scroll-film/lib/scroll";
 
+let climbPlaybackActive = false;
+let climbAwaitingGesture = false;
+let climbGestureTime = 0;
+
 type Stop = { t: number; end?: number };
 
 /** One wheel/swipe gesture plays a complete country, then waits for a new gesture. */
@@ -14,6 +18,11 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
     let pendingPlayback: AbortController | undefined;
     let stopAutomaticPlayback: (() => void) | undefined;
     const cancelPlayback = () => {
+      if (sectionId === "climb" && climbPlaybackActive) {
+        climbPlaybackActive = false;
+        climbAwaitingGesture = true;
+        climbGestureTime = performance.now();
+      }
       animation?.kill();
       pendingPlayback?.abort();
       pendingPlayback = undefined;
@@ -45,6 +54,17 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       if (screen < activationScreen - 0.05 || screen > finalScreen + 0.05) return;
       if (event.target instanceof Element && event.target.closest("a,button,input,textarea,select")) return;
       const now = performance.now();
+      if (sectionId === "vision" && direction > 0 && (climbPlaybackActive || climbAwaitingGesture)) {
+        const freshGesture = !climbPlaybackActive && now - climbGestureTime > 400;
+        climbGestureTime = now;
+        if (!freshGesture) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+        climbAwaitingGesture = false;
+      }
+
       const quiet = now - lastInput > 220;
       lastInput = now;
       // A new gesture takes control immediately; momentum from the initiating
@@ -64,6 +84,11 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
         return;
       }
       if (direction < 0 && (screen < start || (!busy && finished === 0 && lastDirection === -1))) return;
+      if (sectionId === "climb" && !busy && finished === stops.length - 1 && lastDirection === 1 && direction > 0 && !quiet) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       if (!busy && direction > 0 && finalScreen === end && screen >= end - 0.02) return;
       if (direction > 0 && !busy && finished === stops.length - 1 && lastDirection === 1 && closingScreen === end) return;
       if (direction > 0 && (finalDone || (closingDone && finalScreen === closingScreen))) return;
@@ -120,7 +145,7 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       const time = timeAt(screen);
       let current = 0;
       for (let i = 0; i < stops.length; i++) if (time >= stops[i].t) current = i;
-      const index = sectionId === "projectmix"
+      const index = (sectionId === "projectmix" || sectionId === "network")
         ? Math.max(0, Math.min(stops.length - 1, current + (direction > 0 && time >= stops[current].t - 0.05 ? 1 : direction < 0 ? -1 : 0)))
         : finished >= 0 ? finished + (direction === lastDirection ? direction : 0) : current;
       if (index < 0 || index >= stops.length) return;
@@ -131,15 +156,21 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       const initialTime = finished < 0 && time >= from && time <= to ? time : direction > 0 ? from : to;
       const finalTime = direction > 0 ? to : from;
       const driver = { time: initialTime, screen };
+      if (sectionId === "climb") climbPlaybackActive = true;
       animation = gsap.timeline({ onComplete: () => {
         busy = false;
         finished = index;
+        if (sectionId === "climb") {
+          climbPlaybackActive = false;
+          climbAwaitingGesture = direction > 0;
+          climbGestureTime = performance.now();
+        }
         lastDirection = direction;
         lastInput = performance.now();
         scroller.lenis?.start();
       } });
-      if (sectionId === "projectmix") {
-        animation.to(driver, { screen: screenAt(direction > 0 ? to : from), duration: 3.5,
+      if (sectionId === "projectmix" || sectionId === "network") {
+        animation.to(driver, { screen: screenAt(direction > 0 ? to : from), duration: durationFor?.(from, to) ?? 3.5,
           ease: "sine.inOut", onUpdate: () => write(driver.screen) });
         return;
       }

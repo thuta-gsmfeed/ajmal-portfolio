@@ -18,7 +18,7 @@ function chapterTop(id: string) {
 export default function Hud({ reduced }: { reduced: boolean }) {
   const [active, setActive] = useState(0);
   const [onContact, setOnContact] = useState(false);
-  const darkLogo = onContact || ["founder", "climb", "projectmix"].includes(CHAPTERS[active]?.id);
+  const darkLogo = onContact || ["climb", "projectmix"].includes(CHAPTERS[active]?.id);
   const fills = useRef<Array<HTMLSpanElement | null>>([]);
   const talk = useRef<HTMLAnchorElement>(null);
 
@@ -74,7 +74,7 @@ export default function Hud({ reduced }: { reduced: boolean }) {
           className="fixed left-[var(--pad)] top-[clamp(14px,2.6vh,28px)] z-50 block"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/gholzad-mark-white.svg" alt="" className={`h-[clamp(34px,2.6vw,48px)] w-auto transition-[filter] duration-300 ${darkLogo ? "brightness-0" : "brightness-0 invert"} ${CHAPTERS[active]?.id === "founder" ? "max-md:invert max-md:drop-shadow-[0_1px_3px_rgba(0,0,0,.7)]" : ""}`} />
+          <img src="/brand/gholzad-mark-white.svg" alt="" className={`h-[clamp(34px,2.6vw,48px)] w-auto transition-[filter] duration-300 ${darkLogo ? "brightness-0" : "brightness-0 invert"} ${CHAPTERS[active]?.id === "founder" ? "drop-shadow-[0_1px_3px_rgba(0,0,0,.7)]" : ""}`} />
         </a>
       <header className="pointer-events-none fixed right-[var(--pad)] top-[clamp(14px,2.6vh,28px)] z-50">
         <a

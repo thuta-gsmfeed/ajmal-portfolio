@@ -35,7 +35,7 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.65, ease: "power1.inOut" }, 0);
     tl.fromTo(q(".y-intro-shade"), { opacity: 1 }, { opacity: 0, duration: 0.4 }, 2.25);
     tl.fromTo(q(".y-media"), { scale: 1.24 }, { scale: 1.04, duration: LEN }, 0)
-      .fromTo(q(".y-intro > *"), { opacity: 0, y: 34, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, stagger: 0.12, ease: "power3.out" }, 0.2)
+      .fromTo(q(".y-intro > *"), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.12, ease: "sine.inOut" }, 0.2)
       .to(q(".y-intro"), { opacity: 0, y: -30, filter: "blur(8px)", duration: 0.3, ease: "power1.in" }, 2.25)
       .fromTo(q(".y-head .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 2.6)
       .fromTo(q(".y-lead"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 2.85)
@@ -54,7 +54,7 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
   return (
     <Chapter
       id="yachts"
-      overlap={1}
+      overlap={2}
       enter="custom"
       label="Dubai Marina Yachts"
       len={LEN}
@@ -66,7 +66,7 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       stageClassName="!bg-[#021a3d]"
     >
       <div data-depth="26" className="y-media absolute inset-0 will-change-transform">
-        <ScrubVideo ref={film} name="yacht-company" className="absolute inset-0 h-full w-full" position="50% 50%" mobilePosition="53% 50%" />
+        <ScrubVideo ref={film} name="yacht-company" className="absolute inset-0 h-full w-full" position="50% 50%" mobilePosition="50% 50%" />
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,14,38,.62)_0%,rgba(2,14,38,0)_34%,rgba(2,14,38,0)_48%,rgba(2,14,38,.86)_78%)] md:hidden" />
 
@@ -89,14 +89,14 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
           <Lines lines={[YACHTS.head[0], <em key="w">{YACHTS.head[1]}</em>]} />
         </h3>
         <div className="y-first absolute right-[7vw] top-1/2 w-[min(27vw,430px)] -translate-y-1/2 max-md:inset-x-6 max-md:bottom-[9svh] max-md:top-auto max-md:w-auto max-md:translate-y-0">
-          <p className="y-lead font-display text-[clamp(22px,2vw,36px)] leading-[1.15]">{YACHTS.lead}</p>
+          <p className="y-lead font-display text-balance text-[clamp(22px,2vw,36px)] leading-[1.15]">{YACHTS.lead.replace(/ (\S+)$/, "\u00a0$1")}</p>
           <p className="y-body mt-[1em] text-[clamp(15px,1.12vw,19px)] leading-[1.6] text-white/90">
             <Words text={YACHTS.body} />
           </p>
         </div>
       </div>
       <div className="y-copy y-next invisible absolute right-[7vw] top-1/2 w-[min(27vw,430px)] -translate-y-1/2 [text-shadow:0_1px_18px_rgba(0,20,60,.6)] max-md:inset-x-6 max-md:bottom-[9svh] max-md:top-auto max-md:w-auto max-md:translate-y-0">
-        <h3 className="y-next-lead font-display text-[clamp(22px,2vw,36px)] leading-[1.15]">{YACHTS.nextLead}</h3>
+        <h3 className="y-next-lead font-display text-balance text-[clamp(22px,2vw,36px)] leading-[1.15]">{YACHTS.nextLead.replace(/ (\S+)$/, "\u00a0$1")}</h3>
         <p className="y-next-body mt-[1em] text-[clamp(15px,1.12vw,19px)] leading-[1.6] text-white/90"><Words text={YACHTS.nextBody} /></p>
         <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" className="relative z-20 mt-6 inline-flex items-center gap-3 text-[clamp(14px,1.12vw,19px)] text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
           Explore Dubai Marina Yachts <span aria-hidden="true">↗</span>

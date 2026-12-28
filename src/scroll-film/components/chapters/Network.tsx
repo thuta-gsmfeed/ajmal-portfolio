@@ -3,12 +3,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { tourMarkup } from "@/scroll-film/lib/gsmfeed/markup";
 import { GSM } from "@/scroll-film/lib/data";
-import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
+import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 
 const identity = (value: number) => value;
-const captionTravelDuration = () => 1.6;
-const INITIAL_CAPTION_STOPS = [{ t: 1.1, end: 2.545 }];
+const captionDuration = () => 1.6;
+
 // A stable prop prevents React updates from replacing the mounted shadow host.
 const TOUR_HTML = { __html: tourMarkup };
 
@@ -16,36 +16,29 @@ export default function Network({ reduced }: { reduced: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
   const [tourReady, setTourReady] = useState(false);
-  const [captionStops, setCaptionStops] = useState(INITIAL_CAPTION_STOPS);
-  const lastCaption = captionStops[captionStops.length - 1].end - 0.045;
-  useCountryPlayback(reduced, captionStops, identity, identity, 0, lastCaption, lastCaption, captionTravelDuration, lastCaption, "network", 1.1);
+  const [captionStops, setCaptionStops] = useState([{ t: 1.1, end: 1.145 }]);
+  const lastCaption = captionStops[captionStops.length - 1].t;
+  useCountryPlayback(reduced, captionStops, identity, identity, 1.1, lastCaption, lastCaption,
+    captionDuration, lastCaption, "network", 1.05);
   useLayoutEffect(() => {
+    if (!tourReady || !section.current) return;
     const container = section.current;
-    if (!container) return;
     const measure = () => {
-      const sectionTop = container.getBoundingClientRect().top;
-      const captions = Array.from(container.querySelectorAll<HTMLElement>(".gf-step"));
+      const top = container.getBoundingClientRect().top;
       const stage = container.querySelector<HTMLElement>(".gf-stage");
-      const mobile = window.matchMedia("(max-width: 860px)").matches;
-      const inset = mobile && stage
-        ? (parseFloat(getComputedStyle(stage).top) || 0) + stage.offsetHeight
-        : 0;
-      const positions = captions.map(caption => Math.max(0,
-        (caption.getBoundingClientRect().top - sectionTop - inset) / window.innerHeight));
-      if (positions.length > 1) {
-        const next = positions.slice(0, -1).map((t, index) => ({
-          t: index === 0 ? 1.1 : t, end: positions[index + 1] + 0.045,
-        }));
-        setCaptionStops(previous => previous.length === next.length && previous.every((stop, i) =>
-          Math.abs(stop.t - next[i].t) < 0.001 && Math.abs(stop.end - next[i].end) < 0.001) ? previous : next);
-      }
+      const inset = window.matchMedia("(max-width: 860px)").matches && stage
+        ? (parseFloat(getComputedStyle(stage).top) || 0) + stage.offsetHeight : 0;
+      const stops = Array.from(container.querySelectorAll<HTMLElement>(".gf-step")).map((caption, i) => {
+        const t = i === 0 ? 1.1 : Math.max(1.1, (caption.getBoundingClientRect().top - top - inset) / innerHeight);
+        return { t, end: t + 0.045 };
+      });
+      if (stops.length) setCaptionStops(stops);
     };
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(container);
     window.addEventListener("resize", measure);
-    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
-  }, []);
+    return () => window.removeEventListener("resize", measure);
+  }, [tourReady]);
+
   useLayoutEffect(() => {
     const container = host.current;
     if (!container) return;
@@ -68,29 +61,61 @@ export default function Network({ reduced }: { reduced: boolean }) {
     if (reduced || !tourReady || !section.current || !host.current) return;
     const container = section.current;
     const context = gsap.context(() => {
-      // Build against the mounted tour, then start exactly when it is shown.
-      const entrance = gsap.timeline({ paused: true });
-      entrance.fromTo(container.querySelector(".gf-stage"), { xPercent: 120, autoAlpha: 0 },
-        { xPercent: 0, autoAlpha: 1, duration: 2.2, ease: "power2.inOut" }, 0)
-        .fromTo(container.querySelectorAll(".gf-step:first-child .gf-copy > *"), { opacity: 0, y: 90 },
-          { opacity: 1, y: 0, duration: 1.25, stagger: 0.16, ease: "power2.out" }, 0.5);
-      let entered = false;
-      const reveal = (active: boolean) => {
-        container.style.visibility = active ? "visible" : "hidden";
-        if (active && !entered) {
-          entered = true;
-          entrance.restart();
-        } else if (!active && container.getBoundingClientRect().top > 0) {
-          entered = false;
-          entrance.pause(0);
-        }
-      };
+      // Move the sticky layers themselves, leaving their layout parent still.
+      const entrance = gsap.timeline({
+        scrollTrigger: {
+          trigger: container, start: "top top",
+          end: () => `+=${window.innerHeight * 0.9}`,
+          scrub: 0.8, invalidateOnRefresh: true,
+        },
+      });
+      entrance.fromTo(container.querySelector(".n-outgoing-logo"), { x: 0 },
+        { x: () => -window.innerWidth, duration: 1, ease: "sine.inOut" }, 0)
+        .set(container.querySelector(".n-outgoing-logo"), { autoAlpha: 1 }, 0)
+        .set(container.querySelector(".n-outgoing-logo"), { autoAlpha: 0 }, 1)
+        .set(container.querySelector(".gf-in"), { autoAlpha: 1 }, 0)
+        .fromTo(container.querySelectorAll(".gf-copy, .gf-stage"), { x: () => window.innerWidth },
+          { x: 0, duration: 1, ease: "sine.inOut" }, 0)
+        .fromTo(container.querySelector(".n-pan-sky"), { x: 0 },
+          { x: () => -window.innerWidth * 0.3, duration: 1, ease: "sine.inOut" }, 0);
+      gsap.fromTo(container.querySelector(".n-pan-sky"),
+        { x: () => -window.innerWidth * 0.3 }, {
+          x: () => -window.innerWidth * 0.7,
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: container,
+            start: () => `top+=${window.innerHeight * 0.9} top`,
+            endTrigger: container.querySelector(".n-download-scene"),
+            end: "top top",
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        });
+      const reveal = (active: boolean) => { container.style.visibility = active ? "visible" : "hidden"; };
       ScrollTrigger.create({
         trigger: container, start: "top top", end: "bottom top",
         onToggle: self => reveal(self.isActive),
         onRefresh: self => reveal(self.isActive),
       });
       const download = container.querySelector(".n-download-scene");
+      const downloadPanel = container.querySelector(".n-download");
+      if (downloadPanel) {
+        ScrollTrigger.create({
+          trigger: download,
+          start: "top top",
+          end: () => {
+            const next = document.getElementById("projectmix");
+            return next
+              ? next.getBoundingClientRect().top + window.scrollY + window.innerHeight * 1.4
+              : container.getBoundingClientRect().bottom + window.scrollY;
+          },
+          pin: downloadPanel,
+          pinSpacing: false,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        });
+      }
       const stage = container.querySelector(".gf-stage");
       const handoff = gsap.timeline({
         scrollTrigger: {
@@ -102,17 +127,22 @@ export default function Network({ reduced }: { reduced: boolean }) {
       });
       handoff.fromTo(".n-download", { opacity: 0 },
           { opacity: 1, duration: 0.45, ease: "power2.inOut" }, 0)
-        .fromTo(".n-download-content > *", { y: 65, scale: 0.95, filter: "blur(8px)", opacity: 0 },
-          { y: 0, scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 0.55);
+        .fromTo(".n-download-content > *", { opacity: 0 },
+          { opacity: 1, duration: 0.6, stagger: 0.12, ease: "sine.inOut" }, 0.55);
     }, container);
     return () => { context.revert(); container.style.removeProperty("visibility"); };
   }, [reduced, tourReady]);
 
   return (
-    <section ref={section} id="network" aria-label="gsmfeed — interactive product tour" className="relative isolate" data-lead={reduced ? 0 : 1.15} style={{ marginTop: reduced ? undefined : "-100svh", visibility: reduced ? undefined : "hidden" }} data-reduced-motion={reduced || undefined}>
-      <div aria-hidden="true" className="n-background pointer-events-none absolute inset-0 -z-10">
-        <div className="gsmfeed-background sticky top-0 h-svh" />
+    <section ref={section} id="network" aria-label="gsmfeed — interactive product tour" className="relative isolate" data-lead={reduced ? 0 : 1.15} style={{ marginTop: reduced ? undefined : "-190svh", visibility: reduced ? undefined : "hidden" }} data-reduced-motion={reduced || undefined}>
+      <div aria-hidden="true" className="n-background pointer-events-none fixed inset-0 -z-10">
+        <div className="gsmfeed-background n-pan-sky absolute inset-y-0 left-0" />
       </div>
+      {!reduced && <div aria-hidden="true" className="n-outgoing-logo pointer-events-none fixed inset-0 z-10 flex flex-col items-center justify-center gap-6 px-6 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/gsmfeed-supplied-white.svg" alt="" className="h-auto w-[min(36vw,480px)] brightness-0 invert max-md:w-[64vw]" />
+        <p className="font-mono text-[clamp(14px,1.3vw,24px)] uppercase tracking-[0.2em] text-white">{GSM.tagline}</p>
+      </div>}
       <div ref={host} dangerouslySetInnerHTML={TOUR_HTML} />
       <div className="n-download-scene relative z-20 min-h-[200svh]">
         <div className="n-download gsmfeed-background relative overflow-hidden flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">

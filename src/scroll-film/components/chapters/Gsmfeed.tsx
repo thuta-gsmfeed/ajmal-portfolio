@@ -20,9 +20,8 @@ export default function Gsmfeed({ reduced }: { reduced: boolean }) {
     tl.fromTo(q(".g-logo"), { scale: 300, transformOrigin: "48.79% 60.63%" },
       { scale: 1, duration: 1.5, ease: "expo.out" }, 0.4);
     tl.fromTo(q(".g-tagline"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.6);
-    // Complete this exit before the next section becomes visible.
-    tl.to(q(".g-content"), { y: () => -window.innerHeight, autoAlpha: 0, duration: 0.75, ease: "power2.inOut" }, 2.35);
-    tl.to({}, { duration: 0.15 }, LEN - 0.15);
+    // The tour owns the shared camera-pan handoff.
+    tl.to({}, { duration: LEN - 2.1 }, 2.1);
 
   };
   return (
@@ -30,10 +29,10 @@ export default function Gsmfeed({ reduced }: { reduced: boolean }) {
       reduced={reduced} sr={script}
       stageClassName="!bg-black">
       <div className="g-intro-background absolute inset-0 z-10 bg-black opacity-0">
-        <div className="gsmfeed-background absolute inset-0" />
+        <div className="gsmfeed-background g-pan-sky absolute inset-y-0 left-0" />
         <div className="g-content absolute inset-0 flex flex-col items-center justify-center gap-6 px-6 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/gsmfeed-supplied-white.svg" alt="gsmfeed" className="g-logo h-auto w-[min(48vw,620px)] brightness-0 invert max-md:w-[76vw]" />
+          <img src="/brand/gsmfeed-supplied-white.svg" alt="gsmfeed" className="g-logo h-auto w-[min(36vw,480px)] brightness-0 invert max-md:w-[64vw]" />
           <p className="g-tagline font-mono text-[clamp(14px,1.3vw,24px)] uppercase tracking-[0.2em] text-white">{GSM.tagline}</p>
         </div>
       </div>

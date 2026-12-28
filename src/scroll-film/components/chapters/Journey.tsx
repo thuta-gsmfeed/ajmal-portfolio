@@ -131,7 +131,7 @@ export default function Journey({ reduced }: { reduced: boolean }) {
     // 0 → 1.2  Transition from the title card into the film.
     tl.fromTo(q(".j-stars"), { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.45)
       .to(q(".j-titlecard"), { scale: 1.22, opacity: 0, filter: "blur(14px)", duration: 0.5, ease: "power2.in" }, 0.1)
-      .fromTo(q(".j-film"), { opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1.035, duration: 0.8, ease: "power2.out" }, 0.48)
+      .fromTo(q(".j-film"), { opacity: 0, scale: mobile ? 1 : 1.18 }, { opacity: 1, scale: mobile ? 1 : 1.035, duration: 0.8, ease: "power2.out" }, 0.48)
       .fromTo(q(".j-bar-t"), { yPercent: -101 }, { yPercent: 0, duration: 0.4, ease: "power3.out" }, 0.8)
       .fromTo(q(".j-bar-b"), { yPercent: 101 }, { yPercent: 0, duration: 0.4, ease: "power3.out" }, 0.8)
       .fromTo(q(".j-route"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 1.0)
@@ -223,8 +223,8 @@ export default function Journey({ reduced }: { reduced: boolean }) {
         <Starfield state={stars} active={sky} />
       </div>
       {/* the film */}
-      <div data-depth="22" className="j-film absolute inset-0 opacity-0 will-change-transform max-md:bottom-auto max-md:h-[60svh]">
-        <ScrubVideo ref={film} name="journey" className="absolute inset-0 h-full w-full" />
+      <div data-depth="22" className="j-film absolute inset-0 opacity-0 will-change-transform max-md:top-[80px] max-md:bottom-auto max-md:h-[65svh]">
+        <ScrubVideo ref={film} name="journey" mobilePosition="50% 0%" className="absolute inset-0 h-full w-full" />
         <div className="j-scrim absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,6,.78)_0%,rgba(6,6,6,.36)_34%,rgba(6,6,6,0)_60%)] max-md:bg-[linear-gradient(0deg,#060606_0%,rgba(6,6,6,0)_34%)]" />
       </div>
 
@@ -252,16 +252,16 @@ export default function Journey({ reduced }: { reduced: boolean }) {
       </div>
 
       {/* the beats */}
-      <div className="absolute bottom-[23.5vh] left-[calc(var(--pad)+1.6vw)] w-[min(39vw,600px)] max-md:inset-x-5 max-md:bottom-auto max-md:top-[58svh] max-md:w-auto">
+      <div className="absolute bottom-[23.5vh] left-[calc(var(--pad)+1.6vw)] w-[min(39vw,600px)] max-md:inset-x-5 max-md:bottom-[60px] max-md:w-auto">
         {BEATS.map((b, i) => (
-          <div key={i} className="j-beat absolute bottom-0 left-0 w-full will-change-transform max-md:bottom-auto max-md:top-0">
+          <div key={i} className="j-beat absolute bottom-0 left-0 w-full will-change-transform">
             <p className="b-meta eyebrow mb-[1.2em] flex items-center gap-3 text-ember">
               <span>
                 {b.place}
                 {b.when ? ` · ${b.when}` : ""}
               </span>
             </p>
-            <p className="font-display text-[clamp(21px,2.3vw,40px)] leading-[1.17] text-bone max-md:text-[clamp(19px,5.4vw,24px)] max-md:leading-[1.22]">
+            <p className={`font-display text-[clamp(21px,2.3vw,40px)] leading-[1.17] text-bone ${b.text.length < 200 ? "max-md:text-[clamp(23px,6.5vw,29px)] max-md:leading-[1.3]" : "max-md:text-[clamp(19px,5.4vw,24px)] max-md:leading-[1.25]"}`}>
               <Words text={`“${b.text}”`} />
             </p>
           </div>

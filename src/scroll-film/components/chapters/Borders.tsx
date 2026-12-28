@@ -8,9 +8,6 @@ import { BORDERS } from "@/scroll-film/lib/data";
 const Globe = dynamic(() => import("@/components/three/CoolmixShippingGlobe").then((module) => module.CoolmixShippingGlobe), { ssr: false });
 
 const LEN = 5.5;
-// Move a constant-width feather upward instead of squeezing it into a hard edge.
-const REVEAL_MASK = "linear-gradient(to bottom, transparent var(--b-edge, 0%), rgba(0,0,0,.01) calc(var(--b-edge, 0%) + 3%), rgba(0,0,0,.05) calc(var(--b-edge, 0%) + 6%), rgba(0,0,0,.16) calc(var(--b-edge, 0%) + 9%), rgba(0,0,0,.5) calc(var(--b-edge, 0%) + 14%), rgba(0,0,0,.84) calc(var(--b-edge, 0%) + 19%), rgba(0,0,0,.97) calc(var(--b-edge, 0%) + 23%), #000 calc(var(--b-edge, 0%) + 25%))";
-
 const script = (
   <>
     <h2>{BORDERS.title.join(" ")}</h2>
@@ -25,16 +22,12 @@ const script = (
 
 export default function Borders({ reduced }: { reduced: boolean }) {
   const build = ({ tl, q, stage }: BuildCtx) => {
-    // Lift the scene from below while the globe travels in from the right.
-    tl.set(stage, { contain: "layout", overflow: "visible", backgroundColor: "transparent" }, 0);
-    tl.fromTo(stage, { yPercent: 100 },
-      { yPercent: 0, duration: 1.1, ease: "sine.inOut" }, 0);
-    // Only feather the background. The globe and copy remain fully opaque
-    // above it, so the outgoing white scene cannot wash out the globe.
-    tl.fromTo(q(".b-reveal-background"), { "--b-edge": "0%" },
-      { "--b-edge": "-25%", duration: 1.25, ease: "sine.inOut" }, 1.1);
-    tl.fromTo(q(".b-globe"), { xPercent: 110, scale: 0.94 },
-      { xPercent: 0, scale: 1, duration: 1.3, ease: "power3.out" }, 0)
+    // Dissolve across the full viewport so no moving section edge is exposed.
+    tl.set(stage, { backgroundColor: "transparent" }, 0);
+    tl.fromTo(q(".b-surface"), { opacity: 0 },
+      { opacity: 1, duration: 0.6, ease: "sine.inOut" }, 0);
+    tl.fromTo(q(".b-globe"), { opacity: 0, xPercent: 35, yPercent: 24, scale: 0.94 },
+      { opacity: 1, xPercent: 0, yPercent: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 0.6)
       .fromTo(q(".b-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 0.9)
       .fromTo(q(".b-s1 > *"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.1, ease: "power2.out" }, 1.25)
       .to(q(".b-s1"), { opacity: 0, y: -16, duration: 0.2, ease: "power1.in" }, 2.3)
@@ -47,12 +40,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
 
   return (
     <Chapter id="borders" label="Built Across Borders" len={LEN} lead={1.75} enter="custom" reduced={reduced} sr={script} build={build} stageClassName="bg-transparent">
-      <div className="b-surface absolute inset-0 overflow-hidden bg-white">
-      <div aria-hidden="true" className="b-reveal-background pointer-events-none absolute inset-0 bg-ink" style={{
-        maskImage: REVEAL_MASK,
-        WebkitMaskImage: REVEAL_MASK,
-        maskRepeat: "no-repeat",
-      }} />
+      <div className="b-surface absolute inset-0 overflow-hidden bg-ink">
       <div
         className="borders-shipping-globe absolute right-[-7vw] top-1/2 aspect-square h-[min(108vh,68vw)] -translate-y-1/2 max-md:right-auto max-md:left-1/2 max-md:top-[-7svh] max-md:h-auto max-md:w-[128vw] max-md:-translate-x-1/2 max-md:translate-y-0"
       >

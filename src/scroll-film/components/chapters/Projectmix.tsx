@@ -101,7 +101,7 @@ export default function Projectmix() {
             scrub: 0.8, invalidateOnRefresh: true,
           },
         });
-        const playIntro = (reverse = false) => {
+        const playIntro = () => {
           if (introPlayback?.isActive() || scroller.navigating) return;
           const trigger = timeline.scrollTrigger;
           if (!trigger?.isActive) return;
@@ -127,23 +127,17 @@ export default function Projectmix() {
             animationURL = URL.createObjectURL(blob);
             image.src = animationURL;
           });
-          if (reverse) {
-            introPlayback.to(driver, { progress: 0.4, duration: 2.2, ease: "sine.inOut", onUpdate: write })
-              .to({}, { duration: 0.8 })
-              .to(driver, { progress: 0, duration: 0.8, ease: "sine.inOut", onUpdate: write });
-            return;
-          }
           introPlayback.to(driver, { progress: Math.max(0.4, driver.progress), duration: 0.8, ease: "sine.inOut", onUpdate: write })
             .to({}, { duration: 0.8 })
             .to(driver, { progress: 1, duration: 2.2, ease: "sine.inOut", onUpdate: write });
         };
-        ScrollTrigger.create({ trigger: container, start: "top top", end: () => `+=${window.innerHeight * 0.9}`, onEnter: () => playIntro(), onEnterBack: () => playIntro(true) });
+        ScrollTrigger.create({ trigger: container, start: "top top", end: () => `+=${window.innerHeight * 0.9}`, onEnter: () => playIntro() });
         const outgoingCopy = document.querySelector<HTMLElement>("#network .n-download-content");
         const copyExitDuration = 0.18;
         if (outgoingCopy) {
           timeline.fromTo(outgoingCopy,
-            { autoAlpha: 1, y: 0 },
-            { autoAlpha: 0, y: -24, duration: copyExitDuration, ease: "power2.inOut" }, 0);
+            { autoAlpha: 1 },
+            { autoAlpha: 0, duration: copyExitDuration, ease: "power2.inOut" }, 0);
         }
         // The animated ring leads a feathered white reveal, then travels
         // into the existing logo as the dashboard and copy appear.
