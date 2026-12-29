@@ -9,7 +9,7 @@ const INTRO_START = -0.45;
 const INTRO_END = 2.1;
 const INTRO_STOPS = [{ t: INTRO_START, end: INTRO_END + 0.045 }];
 const identity = (value: number) => value;
-const introDuration = () => 1.8;
+const introDuration = () => 2.4;
 const script = <><h2>gsmfeed</h2><p>{GSM.tagline}</p></>;
 
 export default function Gsmfeed({ reduced }: { reduced: boolean }) {
@@ -18,8 +18,8 @@ export default function Gsmfeed({ reduced }: { reduced: boolean }) {
     tl.set(q(".g-intro-background"), { opacity: 1 }, 0);
     // Zoom into the solid vertical stroke of the central f.
     tl.fromTo(q(".g-logo"), { scale: 300, transformOrigin: "48.79% 60.63%" },
-      { scale: 1, duration: 1, ease: "expo.out" }, 0.2);
-    tl.fromTo(q(".g-tagline"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 1.05);
+      { scale: 1, duration: 1.3, ease: "expo.out" }, 0.2);
+    tl.fromTo(q(".g-tagline"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 1.35);
     // The tour owns the shared camera-pan handoff.
     tl.to({}, { duration: LEN - 2.1 }, 2.1);
 

@@ -262,7 +262,9 @@ export default function Journey({ reduced }: { reduced: boolean }) {
               </span>
             </p>
             <p className={`font-display text-[clamp(21px,2.3vw,40px)] leading-[1.17] text-bone ${b.text.length < 200 ? "max-md:text-[clamp(23px,6.5vw,29px)] max-md:leading-[1.3]" : "max-md:text-[clamp(19px,5.4vw,24px)] max-md:leading-[1.25]"}`}>
-              <Words text={`“${b.text}”`} />
+              <Words text={`“${b.text.endsWith("not be for nothing.")
+                ? b.text.replace("not be for nothing.", "not\u00a0be\u00a0for\u00a0nothing.")
+                : b.text.replace(/ (\S+)$/, "\u00a0$1")}”`} />
             </p>
           </div>
         ))}

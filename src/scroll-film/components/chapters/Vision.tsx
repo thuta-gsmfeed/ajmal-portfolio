@@ -12,7 +12,9 @@ const TITLE_START = -0.2;
 const TITLE_END = 1.5;
 const TITLE_STOPS = [{ t: TITLE_START, end: TITLE_END + 0.045 }];
 const titleDuration = () => 2.4;
-const BRAND_END = 3.9;
+// The fourth logo finishes its 3D entrance at 3.97. Hold after it lands,
+// before the exit starts at 4.0, so every logo can receive pointer input.
+const BRAND_END = 3.98;
 const STOPS = [{ t: 2.75, end: BRAND_END + 0.045 }];
 const brandDuration = () => 1.5;
 const identity = (value: number) => value;
@@ -112,16 +114,16 @@ export default function Vision({ reduced }: { reduced: boolean }) {
           </div>
           <ul className="v-brand-grid grid items-center justify-items-center [transform-style:preserve-3d]">
             <li className="v-brand is-lead relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
-              <img src="/brand/coolmix-supplied-white.svg" alt="coolmix" loading="lazy" className="h-[clamp(37px,4.8vw,82px)] w-full scale-[0.8] object-contain" />
+              <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/coolmix-supplied-white.svg" alt="coolmix" loading="lazy" className="h-[clamp(37px,4.8vw,82px)] w-full scale-[0.8] object-contain" /></div>
             </li>
             <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
-              <img src="/brand/projectmix-supplied-white.svg" alt="projectmix" loading="lazy" className="h-[clamp(32px,3.9vw,68px)] w-full scale-[0.8] object-contain" />
+              <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/projectmix-supplied-white.svg" alt="projectmix" loading="lazy" className="h-[clamp(32px,3.9vw,68px)] w-full scale-[0.8] object-contain" /></div>
             </li>
             <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
-              <img src="/brand/gsmfeed-supplied-white.svg" alt="gsmfeed" loading="lazy" className="h-[clamp(26px,3.2vw,56px)] w-[85%] scale-[0.8] object-contain" />
+              <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/gsmfeed-supplied-white.svg" alt="gsmfeed" loading="lazy" className="h-[clamp(26px,3.2vw,56px)] w-[85%] scale-[0.8] object-contain" /></div>
             </li>
             <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
-              <img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="brightness-0 invert h-[clamp(25px,3vw,51px)] w-full scale-[0.8] object-contain" />
+              <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="brightness-0 invert h-[clamp(25px,3vw,51px)] w-full scale-[0.8] object-contain" /></div>
             </li>
           </ul>
         </div>

@@ -21,9 +21,34 @@
   --journey-bar-height: clamp(80px, 9svh, 120px);
 }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .v-brand-hover {
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .v-brand:hover .v-brand-hover {
+    transform: translate3d(0, -4px, 0) scale(1.045);
+  }
+}
+
 .v-brand-layout {
+  z-index: 10;
+  pointer-events: auto;
   width: min(calc(100% - 2 * var(--pad)), var(--film-content-max));
 }
+.v-brand { pointer-events: auto; }
+.v-brand-hover { pointer-events: none; }
+
+#projectmix .pm-ready .pm-step { opacity: 1; }
+#projectmix .pm-word { transition: opacity 350ms ease; }
+@media (prefers-reduced-motion: no-preference) {
+  #projectmix .pm-ready .pm-word { opacity: 0.16; }
+  #projectmix .pm-ready .pm-word.lit { opacity: 1; }
+}
+
+/* The overlapping Coolmix section must not intercept the logo row's hover. */
+#coolmix { pointer-events: none; }
+#coolmix .reduced-copy { pointer-events: auto; }
 .v-brand-grid {
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(12px, 4svh, 40px) var(--film-gap);

@@ -107,13 +107,13 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       </div>
       <div className="y-copy y-next invisible absolute right-[7vw] top-1/2 w-[min(27vw,430px)] -translate-y-1/2 [text-shadow:0_1px_18px_rgba(0,20,60,.6)] max-md:inset-x-6 max-md:bottom-[9svh] max-md:top-auto max-md:w-auto max-md:translate-y-0">
         <h3 className="y-next-lead font-display text-balance text-[clamp(22px,2vw,36px)] leading-[1.15]">{YACHTS.nextLead.replace(/ (\S+)$/, "\u00a0$1")}</h3>
-        <p className="y-next-body mt-[1em] text-[clamp(15px,1.12vw,19px)] leading-[1.6] text-white/90"><Words text={YACHTS.nextBody} /></p>
+        <p className="y-next-body mt-[1em] text-[clamp(15px,1.12vw,19px)] leading-[1.6] text-white/90"><Words text={YACHTS.nextBody.replace("on the water.", "on\u00a0the\u00a0water.")} /></p>
         <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" className="relative z-20 mt-6 inline-flex items-center gap-3 text-[clamp(14px,1.12vw,19px)] text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
           Explore Dubai Marina Yachts <span aria-hidden="true">↗</span>
         </a>
       </div>
       <div className="y-exit-link invisible absolute inset-0 z-20 flex items-center justify-center px-5">
-        <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" aria-label="Open Dubai Marina Yachts in a new tab" className="cursor-pointer pointer-events-auto px-3 py-3 text-center text-[clamp(14px,1.35vw,21px)] font-medium tracking-[0.08em] text-white  transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">www.dubaimarinayachts.com</a>
+        <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" aria-label="Open Dubai Marina Yachts in a new tab" className="cursor-pointer pointer-events-auto px-3 py-3 text-center text-[clamp(14px,1.35vw,21px)] font-medium tracking-[0.08em] text-white  transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{YACHTS.urlLabel}</a>
       </div>
       <div aria-hidden="true" className="y-white-handoff pointer-events-none absolute inset-0 z-30 bg-white opacity-0" />
     </Chapter>

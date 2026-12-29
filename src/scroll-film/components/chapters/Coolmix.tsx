@@ -17,6 +17,17 @@ const PALLET_LANDING = 9;
 const HANDOFF_STOPS = [{ t: F1, end: PALLET_LANDING + 0.045 }];
 const identity = (value: number) => value;
 const handoffDuration = () => 4;
+const CAPTION_LINES: Record<string, string[]> = {
+  "Apple at scale.": [
+    "From brand-new to premium pre-owned devices,",
+    "we supply Apple products to businesses worldwide.",
+  ],
+  "Built on trust.": [
+    "Since 2014, Coolmix has built",
+    "long-term relationships",
+    "with trading partners around the world.",
+  ],
+};
 /** film seconds → viewports */
 const at = (t: number) => F0 + (Math.min(t, DUR) / DUR) * (F1 - F0);
 
@@ -59,7 +70,8 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
       .set(q(".p-scene"), { opacity: 0 }, 8.36);
   };
 
-  const onProgress = (s: number) => {
+  const onProgress = (s: number, { stage }: BuildCtx) => {
+    stage.style.pointerEvents = s >= 0.95 ? "auto" : "none";
     packingProgress.current = norm(s, F0, F1);
     handoff.current = norm(s, 6.7, 7.85);
   };
@@ -97,7 +109,14 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
             <h3 className="font-display text-[clamp(44px,6.2vw,124px)] leading-[0.94] max-md:text-[clamp(32px,8vw,48px)]">
               <Lines lines={s.h} />
             </h3>
-            <p className="p-fade mt-[clamp(14px,2.6vh,30px)] max-w-[34ch] text-pretty text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash">{s.p.replace(/ (\S+)$/, "\u00a0$1")}</p>
+            <p className={`p-fade mt-[clamp(14px,2.6vh,30px)] ${CAPTION_LINES[s.h.join(" ")] ? "max-w-full" : "max-w-[34ch] text-pretty"} text-[clamp(15px,1.15vw,19px)] leading-[1.55] text-ash`}>
+              {CAPTION_LINES[s.h.join(" ")]?.map((line, index) => (
+                <span key={line} className="md:block">
+                  {index > 0 && <span className="md:hidden"> </span>}
+                  {line.replace(/long-term/g, "long\u2011term").replace(/ (\S+)$/, "\u00a0$1")}
+                </span>
+              )) ?? s.p.replace(/ (\S+)$/, "\u00a0$1")}
+            </p>
             {s.link && (
               <a href="https://coolmix.eu" target="_blank" rel="noopener noreferrer" className="p-fade eyebrow mt-[clamp(14px,2.4vh,26px)] flex w-fit items-center gap-3 text-coolmix hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-coolmix">
                 {s.link} <span aria-hidden="true">→</span>

@@ -18,7 +18,7 @@ function chapterTop(id: string) {
 export default function Hud({ reduced }: { reduced: boolean }) {
   const [active, setActive] = useState(0);
   const [onContact, setOnContact] = useState(false);
-  const darkLogo = onContact || ["climb", "projectmix"].includes(CHAPTERS[active]?.id);
+  const darkLogo = onContact || CHAPTERS[active]?.id === "projectmix";
   const fills = useRef<Array<HTMLSpanElement | null>>([]);
   const talk = useRef<HTMLAnchorElement>(null);
 

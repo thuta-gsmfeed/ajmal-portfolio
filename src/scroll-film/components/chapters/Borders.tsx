@@ -66,7 +66,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
           </div>
           {BORDERS.body.map((p, i) => (
             <p key={i} className={`b-s${i + 2} col-start-1 row-start-1 self-start max-w-[36ch] text-[clamp(16px,1.36vw,23px)] leading-[1.5] text-bone/90`}>
-              <Words text={p.replace(/ (\S+)$/, "\u00a0$1")} />
+              <Words text={p.replace(/ (\S+)$/, "\u00a0$1").replace(/global trading\u00a0hubs\./, "global\u00a0trading\u00a0hubs.")} />
             </p>
           ))}
           <p className="b-close font-display col-start-1 row-start-1 self-start text-[clamp(30px,3.5vw,62px)] italic leading-[1.02]">

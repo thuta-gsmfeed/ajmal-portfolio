@@ -259,6 +259,17 @@ const steps=[...box.querySelectorAll('.pm-step')],btns=[...box.querySelectorAll(
 const root=view.attachShadow({mode:'open'});root.innerHTML=`<style>${CSS}</style><div id="stage">${HTML}</div>`;
 const stage=root.getElementById('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:820px)');
 const copyArea=box.querySelector('.pm-steps'),copies=[...box.querySelectorAll('.pm-copy')];
+// Match GSMfeed's gradual word reveal while preserving interactive keywords.
+steps.forEach(s=>s.querySelectorAll('h2,p').forEach(el=>[...el.childNodes].forEach(n=>{
+  if(n.nodeType===3){
+    const f=document.createDocumentFragment();
+    n.textContent.split(/([ \t\r\n]+)/).forEach(w=>{
+      if(!w.trim()){f.append(w);return}
+      const word=document.createElement('span');word.className='pm-word';word.textContent=w;f.append(word);
+    });n.replaceWith(f);
+  }else{const word=document.createElement('span');word.className='pm-word';n.replaceWith(word);word.append(n)}
+})));
+const captionWords=steps.map(s=>[...s.querySelectorAll('.pm-word')]);
 // On phones the demo sits above the text, so it has to come first in the page.
 const place=()=>small.matches?box.prepend(side):box.append(side);place();small.addEventListener('change',place,{signal:controller.signal});
 const seek=makeDemo(root);
@@ -280,6 +291,13 @@ function pick(){
     copies.forEach(copy=>copy.style.removeProperty('opacity'));
   }
   const line=small.matches?side.getBoundingClientRect().bottom+innerHeight*.2:innerHeight/2;
+  steps.forEach((s,i)=>{
+    const heading=s.querySelector('h2');if(!heading)return;
+    const from=innerHeight*(small.matches?.99:.86),to=small.matches?line+innerHeight*.05:innerHeight*.47;
+    const progress=calm.matches||i===0?1:(from-heading.getBoundingClientRect().top)/(from-to);
+    const count=Math.ceil(progress*captionWords[i].length);
+    captionWords[i].forEach((word,j)=>word.classList.toggle('lit',j<count));
+  });
   let best=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)best=i});
   copies.forEach(copy=>{if(copy.classList.contains('pm-brand-copy'))return;const parent=copy.closest('.pm-step');const r=parent.getBoundingClientRect();const fade=Math.max(0,Math.min(1,(r.bottom-innerHeight*.35)/(innerHeight*.8)));copy.style.opacity=String(fade);copy.style.transform=`translateY(${-40*(1-fade)}px)`;});
   step=best;steps.forEach((s,i)=>s.classList.toggle('pm-on',i===best));
@@ -340,7 +358,8 @@ window.addEventListener('scroll',()=>{
   const previous=step;pick();
   if(seen&&!calm.matches&&(previous!==step||direction!==scrollDirection)){
     back=direction<0;
-    if(back&&now<=PARTS[step][0]+.01)now=PARTS[step][1];
+    // Replay the selected segment in the scroll direction, including revisits.
+    now=PARTS[step][back?1:0];drawn=-1;
     key?.classList.remove('pm-lit');key=null;hov.classList.remove('on');
     if(view.animate)view.animate([{opacity:.8,transform:`translateY(${direction<0?-12:12}px)`},{opacity:1,transform:'translateY(0)'}],{duration:650,easing:'ease-out'});
     spot();

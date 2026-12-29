@@ -51,6 +51,7 @@ export default function Climb({ reduced }: { reduced: boolean }) {
     )
       .fromTo(q(".c-sub .w"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22, stagger: 0.04, ease: "power2.out" }, 1.0)
       .to(q(".c-sub"), { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.3, ease: "power1.in" }, 2.35)
+      .fromTo(q(".c-shade"), { opacity: 0 }, { opacity: 1, duration: 0.6 }, 2.3)
       .fromTo(q(".c-title-line"), { opacity: 0, yPercent: 24 }, { opacity: 1, yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 2.6)
       // the trace
       .fromTo(q(".c-axis"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 3.5)
@@ -106,12 +107,13 @@ export default function Climb({ reduced }: { reduced: boolean }) {
           />
         </picture>
       </div>
+      <div aria-hidden="true" className="c-shade pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,6,6,.55)_0%,rgba(6,6,6,0)_38%,rgba(6,6,6,0)_52%,rgba(6,6,6,.62)_100%)]" />
 
       <p className="c-sub font-display absolute bottom-[14vh] left-[calc(var(--pad)+1.6vw)] max-w-[20ch] text-[clamp(24px,3.2vw,56px)] leading-[1.1] max-md:inset-x-5 max-md:bottom-[16svh] max-md:left-5">
         <Words text="More than fifteen years of building. None of it in a straight line." />
       </p>
 
-      <h2 data-depth="-14" className="c-title font-display absolute inset-x-0 top-[13vh] text-center text-[clamp(44px,7vw,140px)] leading-[0.95] max-md:top-[14svh]">
+      <h2 data-depth="-14" className="c-title font-display absolute inset-x-0 top-[13vh] text-center text-[clamp(44px,7vw,140px)] leading-[0.95] [text-shadow:0_2px_40px_rgba(0,0,0,.45)] max-md:top-[14svh]">
         <span className="c-title-line block">{CLIMB.title[0]}</span>{" "}
         <em className="c-title-line block">{CLIMB.title[1]}</em>
       </h2>

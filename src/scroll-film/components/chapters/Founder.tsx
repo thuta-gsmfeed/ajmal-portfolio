@@ -10,7 +10,7 @@ import { norm } from "@/scroll-film/lib/gsap";
 
 const LEN = 7;
 const VIDEO_DURATION = 19.042;
-// Hold the closed-car standing pose while the name and roles are fully visible.
+// First gesture stops at the standing pose; the next resumes the walk.
 const STANDING_TIME = 10;
 const STANDING_SCREEN = 3.2;
 const STOPS = [{ t: 0, end: STANDING_TIME + 0.045 }, { t: STANDING_TIME, end: VIDEO_DURATION }];
@@ -18,8 +18,10 @@ const founderTime = (screen: number) => screen <= STANDING_SCREEN
   ? STANDING_TIME * norm(screen, 0.3, STANDING_SCREEN)
   : STANDING_TIME + (VIDEO_DURATION - STANDING_TIME) * norm(screen, STANDING_SCREEN, 6.3);
 const founderScreen = (time: number) => time <= STANDING_TIME
-  ? 0.3 + (time / STANDING_TIME) * (STANDING_SCREEN - 0.3)
+  ? 0.3 + time / STANDING_TIME * (STANDING_SCREEN - 0.3)
   : STANDING_SCREEN + (time - STANDING_TIME) / (VIDEO_DURATION - STANDING_TIME) * (6.3 - STANDING_SCREEN);
+const NAME_START = founderScreen(7);
+const NAME_DURATION = founderScreen(10) - NAME_START;
 
 const script = (
   <>
@@ -40,15 +42,14 @@ export default function Founder({ reduced }: { reduced: boolean }) {
   const build = ({ tl, q, stage }: BuildCtx) => {
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.inOut" }, 0)
       .fromTo(q(".f-media"), { scale: 1.12 }, { scale: 1.035, duration: LEN }, 0)
-      // the car door opens — the name arrives with him
-      .fromTo(q(".f-name .ch"), { yPercent: 140 }, { yPercent: 0, duration: 0.55, stagger: 0.04, ease: "power4.out" }, 1.1)
-      .fromTo(q(".f-roles"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 2.1)
-      // Continued scrolling moves beyond the standing hold into the quote.
-      .to(q(".f-name .ch"), { yPercent: -150, duration: 0.4, stagger: 0.02, ease: "power3.in" }, 4.2)
-      .to(q(".f-roles"), { opacity: 0, duration: 0.25 }, 4.3)
-      .fromTo(q(".f-quote-shadow"), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "sine.inOut" }, 4.05)
-      .fromTo(q(".f-credit"), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 4.75)
-      .fromTo(q(".f-quote .w"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.22, stagger: 0.035, ease: "power2.out" }, 4.85);
+      // Reveal from video 00:07 to 00:10, then hold until the next gesture.
+      .fromTo(q(".f-name .ch"), { yPercent: 140 }, { yPercent: 0, duration: NAME_DURATION * 0.55, stagger: { amount: NAME_DURATION * 0.45 }, ease: "power4.out" }, NAME_START)
+      .fromTo(q(".f-roles"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: NAME_DURATION * 0.45, ease: "power2.out" }, NAME_START + NAME_DURATION * 0.55)
+      .to(q(".f-name .ch"), { yPercent: -150, duration: 0.4, stagger: 0.02, ease: "power3.in" }, STANDING_SCREEN + 0.02)
+      .to(q(".f-roles"), { opacity: 0, duration: 0.25 }, STANDING_SCREEN + 0.1)
+      .fromTo(q(".f-quote-shadow"), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "sine.inOut" }, STANDING_SCREEN + 0.02)
+      .fromTo(q(".f-credit"), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, STANDING_SCREEN + 0.7)
+      .fromTo(q(".f-quote .w"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.22, stagger: 0.035, ease: "power2.out" }, STANDING_SCREEN + 0.8);
   };
 
   return (

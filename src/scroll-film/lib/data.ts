@@ -94,8 +94,8 @@ export const YACHTS = {
   body: "Dubai Marina Yachts brings luxury, leisure and the open sea together, offering unforgettable yachting experiences against the backdrop of Dubai’s iconic skyline.",
   nextLead: "Every journey deserves something extraordinary.",
   nextBody: "From private yacht experiences to Dubai's breathtaking coastline, we bring together comfort, elegance and exceptional moments on the water.",
-  url: "https://www.dubaimarinayachts.com",
-  urlLabel: "www.dubaimarinayachts.com",
+  url: "https://dubaimarinayachts.ae/",
+  urlLabel: "dubaimarinayachts.ae",
 };
 
 export const GSM = {
@@ -111,7 +111,7 @@ export const BORDERS = {
   lead: "Business today has no single address.",
   body: [
     "Gholzad's companies operate through international relationships, partners and markets across Europe, the Middle East, Hong Kong and other global trading hubs.",
-    "This international perspective allows ideas, products and technology to move between markets — creating opportunities that go beyond borders.",
+    "This international perspective allows ideas, products and technology to move between markets creating opportunities that go beyond borders.",
   ],
   close: ["Global thinking.", "Local execution."],
 };
