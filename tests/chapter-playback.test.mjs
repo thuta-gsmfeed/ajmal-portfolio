@@ -25,7 +25,7 @@ function harness(reduced = false, autoplayEndTime) {
   } };
   const exports = {};
   vm.runInNewContext(source, {
-    exports, window, AbortController, performance,
+    exports, window, AbortController, performance, Element: class Element {},
     document: { getElementById: id => id === "founder" ? section : null },
     require: name => name === "react" ? { useEffect: effect => { cleanup = effect(); } } : {
       scroller, EV_NAVIGATE: "navigate", EV_PLAY_CHAPTER: "play",
@@ -82,6 +82,24 @@ test("reduced motion does not autoplay video chapters", () => {
   app.select("founder");
   assert.equal(app.video.plays, 0);
   assert.equal(app.stopped(), false);
+  app.cleanup();
+});
+
+test("pinch zoom and modified keyboard shortcuts do not start chapter playback", () => {
+  const app = harness();
+  app.window.scrollY = 2000;
+  const pinch = new Event("touchmove", { cancelable: true });
+  Object.defineProperty(pinch, "touches", { value: [{ clientY: -100 }, { clientY: 100 }] });
+  app.window.dispatchEvent(pinch);
+  assert.equal(pinch.defaultPrevented, false);
+  for (const modifier of ["ctrlKey", "metaKey", "altKey"]) {
+    const shortcut = new Event("keydown", { cancelable: true });
+    Object.defineProperties(shortcut, { key: { value: "ArrowDown" }, [modifier]: { value: true } });
+    app.window.dispatchEvent(shortcut);
+    assert.equal(shortcut.defaultPrevented, false);
+  }
+  assert.equal(app.stopped(), false);
+  assert.equal(app.video.plays, 0);
   app.cleanup();
 });
 
