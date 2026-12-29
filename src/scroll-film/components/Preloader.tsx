@@ -49,6 +49,7 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
         exit = gsap
           .timeline({
             onComplete: () => {
+              gsap.ticker.remove(tick);
               setDone(true);
               document.documentElement.style.overflow = "";
               scroller.lenis?.start();

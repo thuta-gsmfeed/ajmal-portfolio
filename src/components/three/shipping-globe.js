@@ -447,7 +447,7 @@ export function mountShippingGlobe(root) {
             if (globeIsVisible && !document.hidden) frameId = window.requestAnimationFrame(render);
             return;
         }
-        var frameStep = mobile && lastRenderTime ? Math.min(3, (now - lastRenderTime) / (1000 / 60)) : 1;
+        var frameStep = lastRenderTime ? Math.min(3, (now - lastRenderTime) / (1000 / 60)) : 1;
         lastRenderTime = now;
         if (!dragging && !reducedMotion) {
             globe.rotation.y += velocity * frameStep;
@@ -515,6 +515,7 @@ export function mountShippingGlobe(root) {
     function resumeRendering() {
         if (disposed) return;
         if (!frameId && globeIsVisible && !document.hidden) {
+            lastRenderTime = 0;
             frameId = window.requestAnimationFrame(render);
         }
     }

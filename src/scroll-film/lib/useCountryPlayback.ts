@@ -192,10 +192,13 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
     };
     const touchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
     const touchMove = (event: TouchEvent) => {
+      // Leave multi-finger gestures to the browser's pinch zoom.
+      if (event.touches.length !== 1) return;
       const delta = touchY - (event.touches[0]?.clientY ?? touchY);
       if (Math.abs(delta) > 25) { advance(Math.sign(delta), event); touchY = event.touches[0]?.clientY ?? touchY; }
     };
     const key = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (["ArrowDown", "PageDown", " "].includes(event.key)) advance(1, event);
       if (["ArrowUp", "PageUp"].includes(event.key)) advance(-1, event);
       if (event.key === "Escape") { cancelPlayback(); busy = false; scroller.lenis?.start(); }

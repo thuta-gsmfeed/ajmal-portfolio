@@ -7,7 +7,8 @@ import { BORDERS } from "@/scroll-film/lib/data";
 
 const Globe = dynamic(() => import("@/components/three/CoolmixShippingGlobe").then((module) => module.CoolmixShippingGlobe), { ssr: false });
 
-const LEN = 5.5;
+// Hold the completed closing text before the footer overlaps the globe.
+const LEN = 6.5;
 const script = (
   <>
     <h2>{BORDERS.title.join(" ")}</h2>
