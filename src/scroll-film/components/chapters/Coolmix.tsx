@@ -23,8 +23,7 @@ const CAPTION_LINES: Record<string, string[]> = {
     "we supply Apple products to businesses worldwide.",
   ],
   "Built on trust.": [
-    "Since 2014, Coolmix has built",
-    "long-term relationships",
+    "Since 2014, Coolmix has built long-term relationships",
     "with trading partners around the world.",
   ],
 };

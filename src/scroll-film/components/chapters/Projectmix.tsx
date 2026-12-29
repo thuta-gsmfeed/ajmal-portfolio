@@ -10,7 +10,7 @@ import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 
 const INITIAL_STOPS = [{ t: 2, end: 2.745 }];
 const identity = (value: number) => value;
-const captionDuration = () => 3.5;
+const captionDuration = () => 2.8;
 
 export default function Projectmix() {
   const reduced = useReducedMotion();

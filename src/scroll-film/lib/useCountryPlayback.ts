@@ -188,7 +188,8 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
         .to(driver, { time: finalTime, duration: durationFor?.(from, to) ?? Math.max(0.15, Math.abs(finalTime - initialTime)), ease: sectionId === "network" ? "sine.inOut" : "none", onUpdate: () => write(screenAt(driver.time)) });
     };
     const wheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && Math.abs(event.deltaY) > 2) advance(Math.sign(event.deltaY), event);
+      const distance = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+      if (!event.ctrlKey && distance > 2) advance(Math.sign(event.deltaY), event);
     };
     const touchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
     const touchMove = (event: TouchEvent) => {

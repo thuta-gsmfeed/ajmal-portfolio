@@ -17,8 +17,7 @@ function chapterTop(id: string) {
  */
 export default function Hud({ reduced }: { reduced: boolean }) {
   const [active, setActive] = useState(0);
-  const [onContact, setOnContact] = useState(false);
-  const darkLogo = onContact || CHAPTERS[active]?.id === "projectmix";
+  const [darkLogo, setDarkLogo] = useState(false);
   const fills = useRef<Array<HTMLSpanElement | null>>([]);
   const talk = useRef<HTMLAnchorElement>(null);
 
@@ -31,7 +30,12 @@ export default function Hud({ reduced }: { reduced: boolean }) {
     const update = () => {
       const y = window.scrollY + 2;
       const contact = document.getElementById("contact");
-      setOnContact(!!contact && contact.getBoundingClientRect().top <= 60);
+      const projectmix = document.getElementById("projectmix");
+      const borders = document.getElementById("borders");
+      // Match the visible surfaces, independently of the rail's later landing points.
+      const onProjectmix = !!projectmix && projectmix.getBoundingClientRect().top <= -(reduced ? 0 : window.innerHeight * 0.6);
+      const onBorders = !!borders && borders.getBoundingClientRect().top <= -(reduced ? 0 : window.innerHeight * 0.3);
+      setDarkLogo((!!contact && contact.getBoundingClientRect().top <= 60) || (onProjectmix && !onBorders));
       const max = document.documentElement.scrollHeight - window.innerHeight;
       let idx = 0;
       for (let i = 0; i < tops.length; i++) if (y >= tops[i] - window.innerHeight * 0.5) idx = i;
