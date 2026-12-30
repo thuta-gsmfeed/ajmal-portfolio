@@ -247,7 +247,8 @@ function layoutStart() {
   /* how big one photo pixel is on screen at the start */
   const small = isSmall();
   k0 = Math.min((small ? .5 : .76) * SHh / STACK_H, (small ? .84 : .44) * SW / D.size.lid[0]);
-  k0 *= .80;
+  // Enlarge the mobile unboxing while preserving desktop framing.
+  k0 *= small ? 1.02 : .80;
   const f = D.f * k0;                                   /* focal length in screen px */
   fov0 = THREE.MathUtils.radToDeg(2 * Math.atan(SHh / 2 / f));
 }
