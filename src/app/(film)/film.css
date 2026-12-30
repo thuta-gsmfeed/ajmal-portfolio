@@ -396,10 +396,10 @@ button:focus-visible {
   overflow:hidden;
   cursor:grab;
   transform:translateY(-50%);
-  touch-action:none;
+  touch-action:pan-y;
 }
 .borders-shipping-globe .network-globe:active { cursor:grabbing; }
-.borders-shipping-globe .network-globe__canvas { position:relative; z-index:2; display:block; width:100%; height:100%; cursor:grab; touch-action:none; }
+.borders-shipping-globe .network-globe__canvas { position:relative; z-index:2; display:block; width:100%; height:100%; cursor:grab; touch-action:pan-y; }
 .borders-shipping-globe .network-globe__canvas.is-dragging { cursor:grabbing; }
 .borders-shipping-globe .network-globe__shadow {
   position:absolute;
@@ -453,8 +453,11 @@ button:focus-visible {
   transform: none;
 }
 @media (max-width: 767px) {
+  /* Shadows extend beyond the globe square; clipping it creates hard edges. */
+  .borders-shipping-globe .network-globe,
+  .borders-shipping-globe .network-globe__labels { overflow: visible; }
   .borders-shipping-globe .network-globe__canvas { touch-action: pan-y; }
-  .borders-shipping-globe .events-globe-label { font-size: 8px; }
+  .borders-shipping-globe .events-globe-label { font-size: 10px; }
 }
 
 /* Carry the outgoing white canvas beneath the angled globe reveal. */
@@ -682,9 +685,11 @@ button:focus-visible {
 
 /* Cover Safari's expanding viewport throughout the final scene and footer. */
 @media (max-width: 767px) {
-  #borders .stage { height: 100dvh; background: #060606; }
+  #borders .stage { height: 100svh; background: #060606; }
   #projectmix::after { display: none; }
   #contact {
+    min-height: 100svh;
+    /* The footer is not pinned: fill Safari's current expanded viewport. */
     min-height: 100dvh;
     padding-top: max(80px, env(safe-area-inset-top));
     padding-bottom: max(24px, env(safe-area-inset-bottom));

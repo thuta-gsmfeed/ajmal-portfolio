@@ -41,12 +41,12 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
   useCountryPlayback(reduced, DESCRIPTION_STOPS, identity, identity,
     0, 5.55, 5.55, descriptionDuration, 5.55, "yachts");
 
-  const build = ({ tl, q, stage }: BuildCtx) => {
+  const build = ({ tl, q, stage, mobile }: BuildCtx) => {
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.65, ease: "power1.inOut" }, 0);
     tl.fromTo(q(".y-intro-shade"), { opacity: 1 }, { opacity: 0, duration: 0.4 }, 2.25);
     tl.fromTo(q(".y-media"), { scale: 1.24 }, { scale: 1.04, duration: LEN }, 0)
       .fromTo(q(".y-intro > *"), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.12, ease: "sine.inOut" }, 0.2)
-      .to(q(".y-intro"), { opacity: 0, y: -30, filter: "blur(8px)", duration: 0.3, ease: "power1.in" }, 2.25)
+      .to(q(".y-intro"), { opacity: 0, y: -30, ...(mobile ? {} : { filter: "blur(8px)" }), duration: 0.3, ease: "power1.in" }, 2.25)
       .fromTo(q(".y-head .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 2.6)
       .fromTo(q(".y-lead"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 2.85)
       .fromTo(q(".y-body .w"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.16, stagger: 0.022, ease: "power2.out" }, 3.0)

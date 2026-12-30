@@ -105,6 +105,7 @@ export default function Projectmix() {
           },
         });
         const playIntro = () => {
+          if (window.matchMedia("(pointer: coarse), (max-width: 767px)").matches) return;
           if (introPlayback?.isActive() || scroller.navigating) return;
           const trigger = timeline.scrollTrigger;
           if (!trigger?.isActive) return;

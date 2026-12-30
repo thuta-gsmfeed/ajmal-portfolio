@@ -33,7 +33,7 @@ export default function Vision({ reduced }: { reduced: boolean }) {
   useCountryPlayback(reduced, TITLE_STOPS, identity, identity,
     TITLE_START, TITLE_END, TITLE_END, titleDuration, TITLE_END, "vision", TITLE_START);
   useCountryPlayback(reduced, STOPS, identity, identity, 2.75, BRAND_END, BRAND_END, brandDuration, BRAND_END, "vision", 2.75);
-  const build = ({ tl, q, stage }: BuildCtx) => {
+  const build = ({ tl, q, stage, mobile }: BuildCtx) => {
     const logo = q(".is-lead img")[0] as HTMLImageElement;
     let destination: { x: number; y: number; scale: number } | undefined;
     const landing = () => {
@@ -61,11 +61,11 @@ export default function Vision({ reduced }: { reduced: boolean }) {
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.inOut" }, 0.05)
       .fromTo(q(".v-glow"), { opacity: 1 }, { opacity: 0.35, duration: 2 }, 0.4)
       .fromTo(q(".v-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.12, ease: "power4.out" }, 0.85)
-      .to(q(".v-title"), { yPercent: -60, opacity: 0, filter: "blur(10px)", duration: 0.4, ease: "power2.in" }, 1.6)
+      .to(q(".v-title"), { yPercent: -60, opacity: 0, ...(mobile ? {} : { filter: "blur(10px)" }), duration: 0.4, ease: "power2.in" }, 1.6)
       .fromTo(q(".v-body .w"), { opacity: 0.12 }, { opacity: 1, duration: 0.12, stagger: 0.014 }, 1.85)
       .fromTo(q(".v-body"), { y: 40 }, { y: -40, duration: 1.2 }, 1.75)
       .fromTo(q(".v-body"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.75)
-      .to(q(".v-body"), { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power1.in" }, 2.7)
+      .to(q(".v-body"), { opacity: 0, ...(mobile ? {} : { filter: "blur(8px)" }), duration: 0.25, ease: "power1.in" }, 2.7)
       // one line, four companies
       .fromTo(q(".v-line"), { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.inOut" }, 2.85)
       .fromTo(q(".v-eyebrow"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.9)

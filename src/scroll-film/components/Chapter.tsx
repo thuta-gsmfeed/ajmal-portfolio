@@ -118,7 +118,10 @@ export default function Chapter({
         );
       } else if (enter === "fade") {
         // Keep the stage opaque: fading opacity would expose the previous chapter.
-        tl.fromTo(stage, { filter: "brightness(0)" }, { filter: "brightness(1)", duration: 0.65, ease: "power1.inOut" }, 0);
+        if (mobile) {
+          const shade = q(".chapter-shade");
+          tl.fromTo(shade, { opacity: 1 }, { opacity: 0, duration: 0.65, ease: "power1.inOut" }, 0);
+        } else tl.fromTo(stage, { filter: "brightness(0)" }, { filter: "brightness(1)", duration: 0.65, ease: "power1.inOut" }, 0);
       }
 
       buildRef.current?.(ctx);
@@ -202,6 +205,7 @@ export default function Chapter({
       >
         {controls && !interactive ? <div className="contents" aria-hidden="true">{children}</div> : children}
         {controls}
+        {enter === "fade" && <div className="chapter-shade pointer-events-none absolute inset-0 z-40 bg-black md:hidden" aria-hidden="true" />}
       </div>
     </section>
   );

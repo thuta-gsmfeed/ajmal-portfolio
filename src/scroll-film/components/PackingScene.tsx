@@ -18,8 +18,12 @@ export default function PackingScene({ progress, handoff }: { progress: RefObjec
     let cancelled = false;
     let loading = false;
     let visible = false;
+    let lastProgress = -1, lastHandoff = -1;
+    const touch = window.matchMedia("(pointer: coarse), (max-width: 767px)").matches;
     const render = () => {
       if (!scene || !visible) return;
+      if (touch && progress.current === lastProgress && handoff.current === lastHandoff) return;
+      lastProgress = progress.current; lastHandoff = handoff.current;
       scene.render(progress.current);
       const bounds = scene.handoffBounds();
       const w = stage.clientWidth, h = stage.clientHeight;
@@ -38,6 +42,7 @@ export default function PackingScene({ progress, handoff }: { progress: RefObjec
       stage.style.transform = `matrix(${zoom},0,0,${zoom},${offsetX * eased},${offsetY * eased})`;
     };
     const resize = new ResizeObserver(() => {
+      lastProgress = -1;
       scene?.resize();
       render();
     });

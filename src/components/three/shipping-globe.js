@@ -25,7 +25,8 @@ export function mountShippingGlobe(root) {
     var lastWidth = 0;
     var lastHeight = 0;
     var lastPixelRatio = 0;
-    var globeIsVisible = true;
+    var globeIsVisible = false;
+    var globeIntersects = false;
     var dragging = false;
     var previousX = 0;
     var previousY = 0;
@@ -80,9 +81,9 @@ export function mountShippingGlobe(root) {
         return rings.map(function (ring) { return [ring]; });
     }
 
-    function buildLandDots(polygons, landPositions, coastPositions) {
+    function buildLandDots(polygons, landPositions, coastPositions, eventsDetail = false) {
         var points = [];
-        var count = 22000;
+        var count = eventsDetail ? 36000 : 22000;
         var landDotRadius = radius;
         var phases = [];
         var goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -122,14 +123,14 @@ export function mountShippingGlobe(root) {
         var landDots = new THREE.Points(geometry, sparkleMaterial);
         landDots.renderOrder = 2;
         globe.add(landDots);
-        buildCoastlineDots(polygons, coastPositions);
+        buildCoastlineDots(polygons, coastPositions, eventsDetail);
         if (loading) loading.hidden = true;
     }
 
-    function buildCoastlineDots(polygons, coastPositions) {
+    function buildCoastlineDots(polygons, coastPositions, eventsDetail = false) {
         var points = [];
         var phases = [];
-        var sampleStep = 1.35;
+        var sampleStep = eventsDetail ? 1.05 : 1.35;
 
         (polygons || []).forEach(function (polygon) {
             var coastline = polygon[0] || [];
@@ -185,7 +186,7 @@ export function mountShippingGlobe(root) {
     }
 
     function getLandDotScale() {
-        if (window.innerWidth <= 767) return 1.9;
+        if (window.innerWidth <= 767) return 1;
         if (window.innerWidth <= 1728) return 1.75;
         return 1;
     }
@@ -366,7 +367,8 @@ export function mountShippingGlobe(root) {
 
     async function loadLand() {
         try {
-            const response = await fetch('/data/shipping-globe-points-v1.bin', { signal: controller.signal });
+            const detail = window.innerWidth <= 767 ? 'events' : 'shipping';
+            const response = await fetch(`/data/${detail}-globe-points-v1.bin`, { signal: controller.signal });
             if (!response.ok) throw new Error('Globe points unavailable');
             const buffer = await response.arrayBuffer();
             if (disposed) return;
@@ -393,7 +395,7 @@ export function mountShippingGlobe(root) {
         var maxPixelRatioForArea = Math.sqrt(8000000 / (width * height));
         var pixelRatio = Math.max(1, Math.min(
             window.devicePixelRatio || 1,
-            2,
+            window.matchMedia('(pointer: coarse), (max-width: 767px)').matches ? 1.5 : 2,
             maxPixelRatioForArea
         ));
         if (width === lastWidth && height === lastHeight && pixelRatio === lastPixelRatio) return;
@@ -403,12 +405,12 @@ export function mountShippingGlobe(root) {
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(width, height, false);
         camera.position.y = 7;
-        camera.position.z = window.innerWidth <= 767 ? 410 : 360;
+        camera.position.z = window.innerWidth <= 767 ? 355 : 360;
         var globeSize = height * radius / (camera.position.z * Math.tan(camera.fov * Math.PI / 360));
         root.style.setProperty('--events-globe-size', globeSize + 'px');
         if (sparkleMaterial) sparkleMaterial.uniforms.dotScale.value = getLandDotScale();
         if (coastlineMaterial) coastlineMaterial.uniforms.dotScale.value = getLandDotScale();
-        if (!globeIsVisible) renderer.render(scene, camera);
+        if (globeIsVisible) renderer.render(scene, camera);
     }
 
     listen(canvas, 'pointerdown', function (event) {
@@ -439,7 +441,7 @@ export function mountShippingGlobe(root) {
     listen(canvas, 'lostpointercapture', resumeRotation);
 
     function render() {
-        if (disposed) return;
+        if (disposed || !globeIsVisible || document.hidden) { frameId = null; return; }
         frameId = null;
         var now = performance.now();
         var mobile = window.innerWidth <= 767;
@@ -490,6 +492,7 @@ export function mountShippingGlobe(root) {
         globe.updateMatrixWorld(true);
         var cameraDirection = camera.position.clone().normalize();
         var visibleLabelPositions = [];
+        var rootBounds = mobile ? root.getBoundingClientRect() : null;
         markerItems.forEach(function (item) {
             item.marker.getWorldPosition(item.world);
             var projected = item.world.clone().project(camera);
@@ -501,8 +504,19 @@ export function mountShippingGlobe(root) {
                 return Math.abs(position.x - screenX) < 72 && Math.abs(position.y - screenY) < 25;
             });
             var showLabel = isFrontFacing && isOnScreen && !overlaps;
-            item.label.style.left = ((projected.x + 1) * 50) + '%';
-            item.label.style.top = ((1 - projected.y) * 50) + '%';
+            if (mobile) {
+                var halfLabel = item.label.offsetWidth / 2;
+                var labelX = Math.max(8 + halfLabel - rootBounds.left,
+                    Math.min(window.innerWidth - 8 - halfLabel - rootBounds.left, screenX));
+                var labelY = Math.max(item.label.offsetHeight + 15, screenY);
+                item.label.style.left = '0';
+                item.label.style.top = '0';
+                item.label.style.transform = `translate3d(${labelX}px,${labelY}px,0) translate(-50%,calc(-100% - 7px))`;
+            } else {
+                item.label.style.left = ((projected.x + 1) * 50) + '%';
+                item.label.style.top = ((1 - projected.y) * 50) + '%';
+                item.label.style.removeProperty('transform');
+            }
             item.label.classList.toggle('is-visible', showLabel);
             if (showLabel) visibleLabelPositions.push({ x: screenX, y: screenY });
         });
@@ -520,24 +534,37 @@ export function mountShippingGlobe(root) {
         }
     }
 
+    function updateVisibility() {
+        var stage = root.closest('.stage');
+        var globeLayer = root.closest('.b-globe');
+        var surface = root.closest('.b-surface');
+        globeIsVisible = globeIntersects && getComputedStyle(root).visibility !== 'hidden'
+            && (!stage || getComputedStyle(stage).visibility !== 'hidden')
+            && (!globeLayer || Number(getComputedStyle(globeLayer).opacity) > 0.01)
+            && (!surface || Number(getComputedStyle(surface).opacity) > 0.01);
+        if (globeIsVisible) resumeRendering();
+        else if (frameId) { window.cancelAnimationFrame(frameId); frameId = null; }
+    }
+    // A fixed film stage can intersect the viewport while GSAP has hidden it.
+    var visibilityObserver = new MutationObserver(updateVisibility);
+    [root.closest('.stage'), root.closest('.b-globe'), root.closest('.b-surface')].filter(Boolean)
+        .forEach(element => visibilityObserver.observe(element, { attributes: true, attributeFilter: ['style'] }));
+
     var shippingInitialRotation = 2.15;
     globe.rotation.set(-0.12, shippingInitialRotation, 0);
     resize();
     loadLand();
-    render();
     if ('IntersectionObserver' in window) {
         var renderObserver = new IntersectionObserver(function (entries) {
-            globeIsVisible = entries.some(function (entry) { return entry.isIntersecting; });
-            if (globeIsVisible) {
-                resumeRendering();
-            } else if (frameId) {
-                window.cancelAnimationFrame(frameId);
-                frameId = null;
-            }
+            globeIntersects = entries.some(function (entry) { return entry.isIntersecting; });
+            updateVisibility();
         }, { threshold: 0.01 });
         renderObserver.observe(root);
     }
-    listen(document, 'visibilitychange', resumeRendering);
+    listen(document, 'visibilitychange', function () {
+        if (document.hidden && frameId) { window.cancelAnimationFrame(frameId); frameId = null; }
+        else resumeRendering();
+    });
     if ('IntersectionObserver' in window) {
         var shippingEntryObserver = new IntersectionObserver(function (entries) {
             if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
@@ -552,6 +579,7 @@ export function mountShippingGlobe(root) {
     return () => {
         disposed = true;
         controller.abort();
+        visibilityObserver.disconnect();
         if (frameId) window.cancelAnimationFrame(frameId);
         renderObserver?.disconnect();
         shippingEntryObserver?.disconnect();

@@ -50,7 +50,7 @@ export default function Climb({ reduced }: { reduced: boolean }) {
       0.35,
     )
       .fromTo(q(".c-sub .w"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22, stagger: 0.04, ease: "power2.out" }, 1.0)
-      .to(q(".c-sub"), { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.3, ease: "power1.in" }, 2.35)
+      .to(q(".c-sub"), { opacity: 0, y: -20, ...(mobile ? {} : { filter: "blur(8px)" }), duration: 0.3, ease: "power1.in" }, 2.35)
       .fromTo(q(".c-shade"), { opacity: 0 }, { opacity: 1, duration: 0.6 }, 2.3)
       .fromTo(q(".c-title-line"), { opacity: 0, yPercent: 24 }, { opacity: 1, yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power4.out" }, 2.6)
       // the trace

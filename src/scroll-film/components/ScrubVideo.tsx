@@ -3,6 +3,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
 import { videoSource } from "@/scroll-film/lib/media-loader";
+import { useReducedMotion, useTouchDevice } from "@/scroll-film/lib/hooks";
+import ScrollSequence from "./ScrollSequence";
 
 export type ScrubHandle = {
   /** Ask the film to settle on this time (seconds). */
@@ -22,7 +24,7 @@ type Props = {
  * A film scrubbed by scroll. The browser can buffer or request byte ranges
  * when seeking. Frequent keyframes keep the eased playhead responsive.
  */
-const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
+const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVideo(
   { name, className = "", style, position = "50% 50%", mobilePosition, fit = "cover" },
   ref,
 ) {
@@ -146,6 +148,17 @@ const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(
       disablePictureInPicture
     />
   );
+});
+
+const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(props, ref) {
+  const touch = useTouchDevice();
+  const reduced = useReducedMotion();
+  if (reduced) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={`/media/${props.name}-poster.jpg`} alt="" className={props.className} style={{ objectFit: props.fit ?? "cover", objectPosition: props.mobilePosition ?? props.position ?? "50% 50%", ...props.style }} />;
+  }
+  if (touch) return <ScrollSequence {...props} ref={ref} position={props.mobilePosition ?? props.position ?? "50% 50%"} fit={props.fit ?? "cover"} />;
+  return <DesktopScrubVideo {...props} ref={ref} />;
 });
 
 export default ScrubVideo;

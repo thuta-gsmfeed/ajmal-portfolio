@@ -48,19 +48,19 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
   const packingProgress = useRef(0);
   const handoff = useRef(0);
 
-  const build = ({ tl, q, stage }: BuildCtx) => {
+  const build = ({ tl, q, stage, mobile }: BuildCtx) => {
     // The preceding chapter carries its original logo here before this stage appears.
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.95);
     tl.fromTo(q(".p-scene"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.95);
     tl.fromTo(q(".p-tagline"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, 1.0)
-      .to(q(".p-intro"), { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.25, ease: "power1.in" }, at(PACK[0].a) - 0.3);
+      .to(q(".p-intro"), { opacity: 0, y: -20, ...(mobile ? {} : { filter: "blur(8px)" }), duration: 0.25, ease: "power1.in" }, at(PACK[0].a) - 0.3);
 
     q(".p-cap").forEach((el, i) => {
       const s = PACK[i];
       const a = at(s.a);
       tl.fromTo(el.querySelectorAll(".ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.4, stagger: 0.08, ease: "power4.out" }, a)
         .fromTo(el.querySelectorAll(".p-fade"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: "power2.out" }, a + 0.14);
-      if (s.b < DUR) tl.to(el, { opacity: 0, y: -22, filter: "blur(8px)", duration: 0.16, ease: "power1.in" }, at(s.b) - 0.14);
+      if (s.b < DUR) tl.to(el, { opacity: 0, y: -22, ...(mobile ? {} : { filter: "blur(8px)" }), duration: 0.16, ease: "power1.in" }, at(s.b) - 0.14);
     });
     // Finish packing, pause on the pallet, then zoom into the truck's first frame.
     tl.to(q(".p-cap"), { opacity: 0, duration: 0.3 }, 6.6)

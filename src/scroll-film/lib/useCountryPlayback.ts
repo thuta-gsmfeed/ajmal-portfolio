@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 import { EV_NAVIGATE, EV_PLAY_CHAPTER, scroller } from "@/scroll-film/lib/scroll";
+import { useTouchDevice } from "@/scroll-film/lib/hooks";
 
 let climbPlaybackActive = false;
 let climbAwaitingGesture = false;
@@ -12,8 +13,10 @@ type Stop = { t: number; end?: number };
 
 /** One wheel/swipe gesture plays a complete country, then waits for a new gesture. */
 export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (screen: number) => number, screenAt: (time: number) => number, start: number, end: number, closingScreen = end, durationFor?: (from: number, to: number) => number, finalScreen = closingScreen, sectionId = "journey", activationScreen = 0, autoplayEndTime?: number) {
+  const touch = useTouchDevice();
   useEffect(() => {
-    if (reduced) return;
+    // Touch scroll remains native: no gesture interception or animated scroll writes.
+    if (reduced || touch) return;
     let animation: gsap.core.Timeline | undefined;
     let pendingPlayback: AbortController | undefined;
     let stopAutomaticPlayback: (() => void) | undefined;
@@ -280,5 +283,5 @@ export function useCountryPlayback(reduced: boolean, stops: Stop[], timeAt: (scr
       window.removeEventListener("touchmove", touchMove, true);
       window.removeEventListener("keydown", key, true);
     };
-  }, [reduced, stops, timeAt, screenAt, start, end, closingScreen, durationFor, finalScreen, sectionId, activationScreen, autoplayEndTime]);
+  }, [reduced, touch, stops, timeAt, screenAt, start, end, closingScreen, durationFor, finalScreen, sectionId, activationScreen, autoplayEndTime]);
 }

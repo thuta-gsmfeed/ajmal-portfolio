@@ -115,14 +115,14 @@ const N=15000,bin=atob(LAND),P=[];for(let i=0;i<N;i++)if(bin.charCodeAt(i>>3)>>(
 const vec=(la,lo)=>{la*=Math.PI/180;lo*=Math.PI/180;return[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)]};
 const CV=CITIES.map(c=>vec(c[1],c[2])),AR=ARCS.map(([a,b])=>{const A=CV[a],B=CV[b],w=Math.acos(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]),o=[];for(let i=0;i<=44;i++){const t=i/44,s=Math.sin((1-t)*w)/Math.sin(w),u=Math.sin(t*w)/Math.sin(w),h=1+Math.sin(Math.PI*t)*w*.2;o.push([(A[0]*s+B[0]*u)*h,(A[1]*s+B[1]*u)*h,(A[2]*s+B[2]*u)*h])}return o});
 let W=0,H=0,yaw=30,tilt=20,goYaw=null,goTilt=20,sel=0,hovC=-1,drag=null,vy=0,back=0,raf=0,last=0,clock=0;
-function size(){const r=host.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),ext=small.matches?0:r.width*.5,rt=small.matches?0:Math.max(0,sec.getBoundingClientRect().right-r.right);cv.sw=r.width;W=r.width+ext+rt;H=r.height;
+function size(){const r=host.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse), (max-width:860px)').matches?1.5:2),ext=small.matches?0:r.width*.5,rt=small.matches?0:Math.max(0,sec.getBoundingClientRect().right-r.right);cv.sw=r.width;W=r.width+ext+rt;H=r.height;
   const width=Math.round(W*d),height=Math.round(H*d);
   if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height}
   cv.style.left=`${-ext}px`;cv.style.top='0';cv.style.width=`${W}px`;cv.style.height=`${H}px`;g.setTransform(d,0,0,d,0,0);
   const dw=small.matches?560:900,dh=small.matches?620:820,k=Math.min(r.width*(small.matches?.93:.99)/dw,(r.height-(small.matches?24:64))/dh);fit.style.transform=`scale(${k}) translate(-50%,-50%)`;cv.ext=ext;
   draw();kick()}
 function draw(t){
-  if(step>0||cv.sw<=0||H<=0)return;
+  if(!seen||document.hidden||step>0||cv.sw<=0||H<=0)return;
   g.clearRect(0,0,W,H);const e=back,R=Math.min(cv.sw*.46,H*.42)*(1+e*.5),cx=cv.ext+cv.sw*(.5+.12*e),cy=H*(.5+.1*e),dim=1-e*.74;
   const cy0=Math.cos(yaw*Math.PI/180),sy0=Math.sin(yaw*Math.PI/180),ct=Math.cos(tilt*Math.PI/180),st=Math.sin(tilt*Math.PI/180);
   const pr=v=>{const x=v[0]*cy0-v[2]*sy0,z=v[0]*sy0+v[2]*cy0;return[cx+x*R,cy-(v[1]*ct-z*st)*R,v[1]*st+z*ct]};
@@ -136,11 +136,11 @@ function draw(t){
   g.globalAlpha=1;const p=cv.pts[sel],show=e<.15&&p[2]>.05;cityBox.style.opacity=show?1:0;if(show){const x=p[0]-cv.ext,bx=Math.min(cv.sw-cityBox.offsetWidth-4,Math.max(4,x+20)),by=Math.max(8,p[1]-130);cityBox.style.transform=`translate(${bx}px,${by}px)`}}
 function city(i,turn){if(sel!==i||!cityBox.innerHTML){sel=i;const c=CITIES[i];let tm='';try{tm=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:c[3]})}catch{}cityBox.innerHTML=`<div class="r"><b>${c[0]}</b><time>${tm} there</time></div><p><span class="ty ${c[5]}">${c[5]}</span>&nbsp; ${c[7]}</p><p>${c[6]}</p>`}
   if(turn){goYaw=CITIES[i][2]+(small.matches?0:8);goTilt=CITIES[i][1]*.55+4}kick()}
-function loop(ms){raf=0;const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;clock+=calm.matches?0:dt;const tb=step>0?1:0;back+=(tb-back)*(calm.matches?1:Math.min(1,dt*2.5));if(Math.abs(tb-back)<.002)back=tb;
+function loop(ms){raf=0;if(!seen||document.hidden)return;const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;clock+=calm.matches?0:dt;const tb=step>0?1:0;back+=(tb-back)*(calm.matches?1:Math.min(1,dt*2.5));if(Math.abs(tb-back)<.002)back=tb;
   if(goYaw!=null){let d=((goYaw-yaw+540)%360)-180;yaw+=d*(calm.matches?1:Math.min(1,dt*2));tilt+=(goTilt-tilt)*(calm.matches?1:Math.min(1,dt*2));if(Math.abs(d)<.15)goYaw=null}
   else if(!drag){yaw+=vy;vy*=.94;if(step<1&&hovC<0&&!calm.matches&&!held)yaw+=dt*1.1}
   draw();if(seen&&(!(back===1&&goYaw==null)&&!(calm.matches&&goYaw==null&&!drag)))kick()}
-let held=false;const kick=()=>{if(!raf&&seen)raf=requestAnimationFrame(loop)};
+let held=false;const kick=()=>{if(!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
 const near=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=-1,m=26;(cv.pts||[]).forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(p[2]>.05&&d<m){m=d;b=i}});return b};
 cv.addEventListener('pointerdown',e=>{if(step>0)return;drag={x:e.clientX,y:e.clientY};goYaw=null;cv.setPointerCapture(e.pointerId);const i=near(e);if(i>=0)city(i)});
 cv.addEventListener('pointermove',e=>{if(step>0)return;if(drag){vy=-(e.clientX-drag.x)*.28;yaw+=vy;tilt=Math.max(-50,Math.min(65,tilt+(e.clientY-drag.y)*.2));drag={x:e.clientX,y:e.clientY};kick();return}hovC=near(e);if(hovC>=0)city(hovC);cv.style.cursor=hovC>=0?'pointer':''});
@@ -212,6 +212,7 @@ $$('#rail [data-go]').forEach(b=>b.addEventListener('click',()=>{const r=steps[+
 host.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||step<1)return;const r=fit.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,k=x>-.02&&x<1.02&&y>-.02&&y<1.02;win.classList.toggle('near',k);win.style.setProperty('--mx',x*100+'%');win.style.setProperty('--my',y*100+'%');if(!calm.matches){win.style.setProperty('--ry',(x-.5)*3+'deg');win.style.setProperty('--rx',(.5-y)*3+'deg')}});
 host.addEventListener('pointerleave',()=>win.classList.remove('near'));
 sec.classList.add('gf-live');window.addEventListener('scroll',scroll,{passive:true,signal:controller.signal});const resizeObserver=new ResizeObserver(()=>{size();scroll()});resizeObserver.observe(host);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)window.cancelAnimationFrame(raf);raf=0}else kick()},{signal:controller.signal});
 const intersectionObserver=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;if(seen){step=-1;scroll();kick()}else job++},{threshold:0.01});intersectionObserver.observe(stage);
 city(0,true);yaw=20;size();scroll();document.fonts?.ready.then(kick);
 

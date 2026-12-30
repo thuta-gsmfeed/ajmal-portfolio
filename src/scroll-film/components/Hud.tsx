@@ -24,6 +24,7 @@ export default function Hud({ reduced }: { reduced: boolean }) {
   useEffect(() => {
     let tops: number[] = [];
     let current = -1;
+    let logoIsDark: boolean | undefined;
     const measure = () => {
       tops = CHAPTERS.map((c) => chapterTop(c.id));
     };
@@ -35,7 +36,8 @@ export default function Hud({ reduced }: { reduced: boolean }) {
       // Match the visible surfaces, independently of the rail's later landing points.
       const onProjectmix = !!projectmix && projectmix.getBoundingClientRect().top <= -(reduced ? 0 : window.innerHeight * 0.6);
       const onBorders = !!borders && borders.getBoundingClientRect().top <= -(reduced ? 0 : window.innerHeight * 0.3);
-      setDarkLogo((!!contact && contact.getBoundingClientRect().top <= 60) || (onProjectmix && !onBorders));
+      const nextDark = (!!contact && contact.getBoundingClientRect().top <= 60) || (onProjectmix && !onBorders);
+      if (nextDark !== logoIsDark) { logoIsDark = nextDark; setDarkLogo(nextDark); }
       const max = document.documentElement.scrollHeight - window.innerHeight;
       let idx = 0;
       for (let i = 0; i < tops.length; i++) if (y >= tops[i] - window.innerHeight * 0.5) idx = i;

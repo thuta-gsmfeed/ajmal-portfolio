@@ -27,7 +27,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
     tl.set(stage, { backgroundColor: "transparent" }, 0);
     if (mobile) {
       // Keep the dissolve on the viewport rather than exposing a section seam.
-      tl.set(stage, { position: "fixed", top: 0, left: 0, width: "100%", height: "100dvh" }, 0);
+      tl.set(stage, { position: "fixed", top: 0, left: 0, width: "100%", height: "100svh" }, 0);
     }
     tl.fromTo(q(".b-surface"), { opacity: 0 },
       { opacity: 1, duration: 0.6, ease: "sine.inOut" }, 0);

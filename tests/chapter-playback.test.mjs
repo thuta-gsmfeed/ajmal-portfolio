@@ -8,7 +8,7 @@ const source = ts.transpileModule(await readFile(new URL("../src/scroll-film/lib
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 
-function harness(reduced = false, autoplayEndTime) {
+function harness(reduced = false, autoplayEndTime, touch = false) {
   const window = Object.assign(new EventTarget(), { innerHeight: 1000, scrollY: 0 });
   const video = Object.assign(new EventTarget(), {
     readyState: 0, currentTime: 0, ended: false, paused: true, plays: 0, dataset: {},
@@ -27,7 +27,7 @@ function harness(reduced = false, autoplayEndTime) {
   vm.runInNewContext(source, {
     exports, window, AbortController, performance, Element: class Element {},
     document: { getElementById: id => id === "founder" ? section : null },
-    require: name => name === "react" ? { useEffect: effect => { cleanup = effect(); } } : {
+    require: name => name === "react" ? { useEffect: effect => { cleanup = effect(); } } : name.endsWith("/hooks") ? { useTouchDevice: () => touch } : {
       scroller, EV_NAVIGATE: "navigate", EV_PLAY_CHAPTER: "play",
       ScrollTrigger: { update() {} },
       gsap: {
@@ -80,6 +80,18 @@ test("a new navigation cancels pending media and running playback", () => {
 test("reduced motion does not autoplay video chapters", () => {
   const app = harness(true);
   app.select("founder");
+  assert.equal(app.video.plays, 0);
+  assert.equal(app.stopped(), false);
+  app.cleanup();
+});
+
+test("touch devices keep native scroll and never start chapter playback", () => {
+  const app = harness(false, undefined, true);
+  app.select("founder");
+  const swipe = new Event("touchmove", { cancelable: true });
+  Object.defineProperty(swipe, "touches", { value: [{ clientY: -100 }] });
+  app.window.dispatchEvent(swipe);
+  assert.equal(swipe.defaultPrevented, false);
   assert.equal(app.video.plays, 0);
   assert.equal(app.stopped(), false);
   app.cleanup();

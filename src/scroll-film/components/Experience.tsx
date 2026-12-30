@@ -17,7 +17,7 @@ import Network from "@/scroll-film/components/chapters/Network";
 import Vision from "@/scroll-film/components/chapters/Vision";
 import Yachts from "@/scroll-film/components/chapters/Yachts";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
-import { useReducedMotion } from "@/scroll-film/lib/hooks";
+import { useReducedMotion, useTouchDevice } from "@/scroll-film/lib/hooks";
 import { cancelNavigation, scroller } from "@/scroll-film/lib/scroll";
 import { retireLegacyMediaCache } from "@/scroll-film/lib/media-loader";
 
@@ -25,11 +25,12 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 
 export default function Experience() {
   const reduced = useReducedMotion();
+  const touch = useTouchDevice();
   useEffect(() => { void retireLegacyMediaCache(); }, []);
   useEffect(() => () => cancelNavigation(), []);
 
   useIsoLayoutEffect(() => {
-    if (reduced) return;
+    if (reduced || touch) return;
     const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, anchors: false });
     scroller.lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
@@ -45,7 +46,7 @@ export default function Experience() {
       lenis.destroy();
       scroller.lenis = null;
     };
-  }, [reduced]);
+  }, [reduced, touch]);
 
   return (
     <>

@@ -29,11 +29,13 @@ The film uses GSAP, Lenis and Three.js. Case studies use native scrolling, Next.
 
 ## Loading and caching
 
-The opening appears immediately, without a preloader. Videos receive a source shortly before their chapter enters view. Selecting Founder, Logistics or gsmfeed plays its video natively and keeps the chapter copy in sync; scrolling or selecting another chapter cancels playback. Other rail buttons land on a fully revealed scene, and Projectmix starts with its animated logo. The browser handles buffering, HTTP caching and byte-range requests. There is no bulk video download queue or persistent media cache.
+The opening has a short font-ready logo preloader. On desktop, videos receive a source shortly before their chapter enters view. Selecting Founder or Logistics plays its video natively and keeps the chapter copy in sync; scrolling or selecting another chapter cancels playback. Other rail buttons land on a fully revealed scene, and Projectmix starts with its animated logo. The browser handles video buffering, HTTP caching and byte-range requests.
+
+Phones and touch-first tablets use native scrolling and WebP sequences for Journey, Founder, Logistics and Yachts. Each sequence loads near its section as a manifest and a compressed frame pack, then decodes a small frame window into its sticky scene's canvas. Posters remain visible until ready. Distant scenes release their decoded frames and stop their animation loop. Reduced motion uses static images and readable text. See [mobile scroll notes](docs/mobile-scroll-performance.md) for the inventory, asset specifications and checks.
 
 `public/media-cache-sw.js` is a small retirement worker for previous visitors. Keep its URL available: it clears only the old `gholzad-film-` caches, unregisters itself and does not intercept network requests. New visitors do not register a service worker. Stable asset URLs revalidate with the server so replacements do not remain stale.
 
-The Founder chapter uses the supplied Ajmal clip. Original sources remain selected for the truck, yacht and gsmfeed films; journey retains its existing smaller encode for mobile or limited connections. Edit `src/scroll-film/lib/media-loader.ts` if filenames change.
+Desktop Founder uses the supplied Ajmal clip. Desktop truck and yacht source mappings remain in `src/scroll-film/lib/media-loader.ts`. Mobile sequences live under `public/media/sequences/`; regenerate with `FFMPEG=/path/to/ffmpeg node scripts/generate-mobile-sequences.mjs` using empty output directories. FFmpeg is an offline asset tool, not an application dependency.
 
 ## Contact
 
