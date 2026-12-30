@@ -1,7 +1,6 @@
 "use client";
 
-import Lenis from "lenis";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
 import Hud from "@/scroll-film/components/Hud";
 import Preloader from "@/scroll-film/components/Preloader";
 import Footer from "@/scroll-film/components/Footer";
@@ -16,37 +15,15 @@ import Logistics from "@/scroll-film/components/chapters/Logistics";
 import Network from "@/scroll-film/components/chapters/Network";
 import Vision from "@/scroll-film/components/chapters/Vision";
 import Yachts from "@/scroll-film/components/chapters/Yachts";
-import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
-import { useReducedMotion, useTouchDevice } from "@/scroll-film/lib/hooks";
-import { cancelNavigation, scroller } from "@/scroll-film/lib/scroll";
+import { useReducedMotion } from "@/scroll-film/lib/hooks";
+import { cancelNavigation } from "@/scroll-film/lib/scroll";
 import { retireLegacyMediaCache } from "@/scroll-film/lib/media-loader";
-
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export default function Experience() {
   const reduced = useReducedMotion();
-  const touch = useTouchDevice();
   useEffect(() => { void retireLegacyMediaCache(); }, []);
   useEffect(() => () => cancelNavigation(), []);
 
-  useIsoLayoutEffect(() => {
-    if (reduced || touch) return;
-    const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, anchors: false });
-    scroller.lenis = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const raf = (t: number) => lenis.raf(t * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener("load", refresh);
-    document.fonts?.ready.then(refresh);
-    return () => {
-      window.removeEventListener("load", refresh);
-      gsap.ticker.remove(raf);
-      lenis.destroy();
-      scroller.lenis = null;
-    };
-  }, [reduced, touch]);
 
   return (
     <>

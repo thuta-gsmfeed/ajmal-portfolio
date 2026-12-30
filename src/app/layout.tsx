@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "lenis/dist/lenis.css";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import { Geist, Geist_Mono, Instrument_Serif, Poppins } from "next/font/google";
 
 const poppins = Poppins({
@@ -133,7 +135,7 @@ export default function RootLayout({
         />
       </head>
       {/* Browser extensions may add body attributes before React hydrates. */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning><SmoothScroll />{children}</body>
     </html>
   );
 }

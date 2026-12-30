@@ -6,15 +6,17 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Check, Share2 } from "lucide-react";
 import { Product, products } from "@/data/content";
+import { useTouchDevice } from "@/scroll-film/lib/hooks";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export function CaseStudyPage({ product }: { product: Product }) {
   const [shared, setShared] = useState(false);
   const heroVideo = useRef<HTMLVideoElement>(null);
   const reducedMotion = useReducedMotion();
+  const touch = useTouchDevice();
   const { scrollYProgress } = useScroll();
-  const mediaScale = useTransform(scrollYProgress, [0, 0.35], [1, reducedMotion ? 1 : 1.08]);
-  const mediaY = useTransform(scrollYProgress, [0, 0.35], [0, reducedMotion ? 0 : 90]);
+  const mediaScale = useTransform(scrollYProgress, [0, 0.35], [1, reducedMotion || touch ? 1 : 1.04]);
+  const mediaY = useTransform(scrollYProgress, [0, 0.35], [0, reducedMotion || touch ? 0 : 32]);
   const next = products[(products.findIndex((item) => item.slug === product.slug) + 1) % products.length];
 
   useEffect(() => {
@@ -67,8 +69,8 @@ export function CaseStudyPage({ product }: { product: Product }) {
 
         <div className="container relative z-10 flex min-h-[110svh] items-end pb-20 pt-32 md:pb-24">
           <div className="case-study__hero-copy">
-            <motion.p initial={reducedMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="eyebrow">{product.category}</motion.p>
-            <motion.h1 initial={reducedMotion ? false : { opacity: 0, y: 46 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28, duration: 0.85, ease: [0.22, 1, 0.36, 1] }} className="case-study__hero-title mt-7">{product.name}</motion.h1>
+            <motion.p initial={reducedMotion ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="eyebrow">{product.category}</motion.p>
+            <motion.h1 initial={reducedMotion ? false : { opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28, duration: 0.85, ease: [0.22, 1, 0.36, 1] }} className="case-study__hero-title mt-7">{product.name}</motion.h1>
             <motion.p initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42, duration: 0.75 }} className="case-study__hero-tagline mt-8 text-white/80">{product.tagline}</motion.p>
           </div>
         </div>
@@ -85,7 +87,7 @@ export function CaseStudyPage({ product }: { product: Product }) {
         </div>
       </section>
 
-      <section className="case-study__body py-20 md:py-40">
+      <motion.section initial={reducedMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.65 }} className="case-study__body py-20 md:py-40">
         <div className="container grid gap-14 lg:grid-cols-[.72fr_1.28fr] lg:gap-24">
           <div className="lg:sticky lg:top-28 lg:h-fit">
             <p className="eyebrow">The platform</p>
@@ -100,9 +102,9 @@ export function CaseStudyPage({ product }: { product: Product }) {
 
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="case-study__next border-t border-white/10 bg-[#dfe9eb] py-20 text-[#071013] md:py-28">
+      <motion.section initial={reducedMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.65 }} className="case-study__next border-t border-white/10 bg-[#dfe9eb] py-20 text-[#071013] md:py-28">
         <div className="container">
           <p className="font-mono text-sm uppercase tracking-[.13em] text-black/45">Next case study</p>
           <Link href={`/work/${next.slug}`} className="group mt-5 flex items-end justify-between gap-7 border-b border-black/20 pb-8">
@@ -110,7 +112,7 @@ export function CaseStudyPage({ product }: { product: Product }) {
             <span className="grid size-14 shrink-0 place-items-center rounded-full border border-black/25 transition-transform duration-500 group-hover:rotate-45 group-hover:bg-black group-hover:text-white md:size-20"><ArrowUpRight /></span>
           </Link>
         </div>
-      </section>
+      </motion.section>
     </main>
   );
 }
