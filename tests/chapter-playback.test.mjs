@@ -47,7 +47,7 @@ test("selecting a video chapter waits for media, plays the full sequence and res
   app.select("logistics");
   assert.equal(app.stopped(), false, "another chapter ignores the request");
   app.select("founder");
-  assert.equal(app.stopped(), true);
+  assert.equal(app.stopped(), false, "media readiness must never lock scrolling");
   assert.equal(app.video.plays, 0, "do not skip the opening while the video loads");
   app.video.dispatchEvent(new Event("loadeddata"));
   assert.equal(app.video.paused, false);
@@ -74,6 +74,20 @@ test("a new navigation cancels pending media and running playback", () => {
   assert.equal(app.video.paused, true);
   assert.equal(app.video.dataset.chapterPlayback, undefined);
   assert.equal(app.stopped(), false);
+  app.cleanup();
+});
+
+test("ordinary scrolling is never swallowed and cancels explicit rail playback", () => {
+  const app = harness(); app.select("founder");
+  const wheel = new Event("wheel", { cancelable: true }); app.window.dispatchEvent(wheel);
+  assert.equal(wheel.defaultPrevented, false);
+  app.video.dispatchEvent(new Event("loadeddata"));
+  assert.equal(app.video.plays, 0, "wheel cancels pending playback");
+  app.video.readyState = 2; app.select("founder");
+  const down = new Event("keydown", { cancelable: true });
+  Object.defineProperty(down, "key", { value: "ArrowDown" }); app.window.dispatchEvent(down);
+  assert.equal(down.defaultPrevented, false);
+  assert.equal(app.video.paused, true); assert.equal(app.stopped(), false);
   app.cleanup();
 });
 

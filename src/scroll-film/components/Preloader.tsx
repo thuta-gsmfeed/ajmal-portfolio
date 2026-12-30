@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
 import { scroller } from "@/scroll-film/lib/scroll";
+import { openingStatus, OPENING_MAX_MS } from "@/scroll-film/lib/opening-loader";
 
-/** Leader before the first reel: fills the mark while the opening type loads. */
+/** Branded opening: wait for fonts, the logo and the first decoded film frame. */
 export default function Preloader({ reduced }: { reduced: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
@@ -13,30 +14,44 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    if (done) return;
     const start = () => {
       window.dispatchEvent(new Event("film:start"));
     };
     if (reduced) {
+      setDone(true);
       start();
       return;
     }
 
     scroller.lenis?.stop();
+    const previousOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
 
-    let ready = document.fonts?.status !== "loading";
-    void document.fonts?.ready.then(() => { ready = true; });
-    const bail = window.setTimeout(() => { ready = true; }, 300);
+    const began = performance.now();
+    let cancelled = false;
+    let fontsReady = document.fonts?.status !== "loading";
+    let logoReady = false;
+    let timedOut = false;
+    void document.fonts?.ready.then(() => { if (!cancelled) fontsReady = true; });
+    const images = Array.from(mark.current?.querySelectorAll("img") ?? []);
+    void Promise.all(images.map(image => image.decode())).then(() => {
+      if (!cancelled) logoReady = true;
+    }).catch(() => { /* Timeout still releases the page if an asset fails. */ });
+    const bail = window.setTimeout(() => { timedOut = true; }, OPENING_MAX_MS);
 
     let shown = 0;
     let leaving = false;
     let exit: gsap.core.Timeline | undefined;
     const tick = () => {
-      const goal = ready ? 1 : 0.75;
+      const film = document.querySelector<HTMLVideoElement>("#journey video");
+      const status = openingStatus(fontsReady, logoReady, !!film && film.readyState >= 2 && !film.seeking,
+        timedOut ? OPENING_MAX_MS : performance.now() - began);
+      const goal = status.progress;
       shown += (goal - shown) * 0.3;
       if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
       if (fill.current) fill.current.style.clipPath = `inset(${(1 - shown) * 100}% 0 0 0)`;
-      if (shown >= 0.999 && !leaving) {
+      if (status.canExit && shown >= 0.999 && !leaving) {
         leaving = true;
         const target = document.querySelector<HTMLImageElement>("#journey .j-lockup img");
         const from = mark.current?.getBoundingClientRect();
@@ -51,7 +66,7 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
             onComplete: () => {
               gsap.ticker.remove(tick);
               setDone(true);
-              document.documentElement.style.overflow = "";
+              document.documentElement.style.overflow = previousOverflow;
               scroller.lenis?.start();
             },
           })
@@ -65,12 +80,14 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
     gsap.ticker.add(tick);
 
     return () => {
+      cancelled = true;
       gsap.ticker.remove(tick);
       exit?.kill();
       window.clearTimeout(bail);
-      document.documentElement.style.overflow = "";
+      document.documentElement.style.overflow = previousOverflow;
+      scroller.lenis?.start();
     };
-  }, [reduced]);
+  }, [reduced, done]);
 
   if (done || reduced) return null;
 

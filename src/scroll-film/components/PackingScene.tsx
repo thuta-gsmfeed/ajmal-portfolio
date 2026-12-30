@@ -19,10 +19,9 @@ export default function PackingScene({ progress, handoff }: { progress: RefObjec
     let loading = false;
     let visible = false;
     let lastProgress = -1, lastHandoff = -1;
-    const touch = window.matchMedia("(pointer: coarse), (max-width: 767px)").matches;
     const render = () => {
       if (!scene || !visible) return;
-      if (touch && progress.current === lastProgress && handoff.current === lastHandoff) return;
+      if (progress.current === lastProgress && handoff.current === lastHandoff) return;
       lastProgress = progress.current; lastHandoff = handoff.current;
       scene.render(progress.current);
       const bounds = scene.handoffBounds();

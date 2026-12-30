@@ -29,13 +29,13 @@ The film uses GSAP, Lenis and Three.js. Case studies use native scrolling, Next.
 
 ## Loading and caching
 
-The opening has a short font-ready logo preloader. On desktop, videos receive a source shortly before their chapter enters view. Selecting Founder or Logistics plays its video natively and keeps the chapter copy in sync; scrolling or selecting another chapter cancels playback. Other rail buttons land on a fully revealed scene, and Projectmix starts with its animated logo. The browser handles video buffering, HTTP caching and byte-range requests.
+The opening logo loader waits for fonts, the logo artwork and the first decoded Journey frame before its handoff. It displays for at least 700 ms and releases on an eight-second timeout if media fails; reduced motion skips the animated loader. All screen sizes use one scroll-driven video playhead. Ordinary scrolling never starts timed chapter jumps or stops the scroller. Optional rail-button playback yields immediately to wheel, touch, pointer or keyboard input.
 
-Phones and touch-first tablets use native scrolling and WebP sequences for Journey, Founder, Logistics and Yachts. Each sequence loads near its section as a manifest and a compressed frame pack, then decodes a small frame window into its sticky scene's canvas. Posters remain visible until ready. Distant scenes release their decoded frames and stop their animation loop. Reduced motion uses static images and readable text. See [mobile scroll notes](docs/mobile-scroll-performance.md) for the inventory, asset specifications and checks.
+Videos prepare within two viewport heights. A fast local preparation uses a Blob URL for seeking without further range requests; after 1.5 seconds, slow preparation falls back to normal progressive video loading. Distant video buffers and Blob URLs are released beyond four viewports. Reduced motion remains static and readable. See [scroll performance notes](docs/mobile-scroll-performance.md).
 
 `public/media-cache-sw.js` is a small retirement worker for previous visitors. Keep its URL available: it clears only the old `gholzad-film-` caches, unregisters itself and does not intercept network requests. New visitors do not register a service worker. Stable asset URLs revalidate with the server so replacements do not remain stale.
 
-Desktop Founder uses the supplied Ajmal clip. Desktop truck and yacht source mappings remain in `src/scroll-film/lib/media-loader.ts`. Mobile sequences live under `public/media/sequences/`; regenerate with `FFMPEG=/path/to/ffmpeg node scripts/generate-mobile-sequences.mjs` using empty output directories. FFmpeg is an offline asset tool, not an application dependency.
+Source mappings are in `src/scroll-film/lib/media-loader.ts`. Original masters remain untouched. New delivery copies under `public/media/scrub/` preserve source dimensions and frame rates with a keyframe every six frames. Desktop Journey already has an eight-frame GOP and keeps its original file. Generate absent delivery files with `FFMPEG=/path/to/ffmpeg node scripts/generate-scrub-videos.mjs`. The older WebP sequences are inactive. No new runtime library is required.
 
 ## Contact
 
@@ -53,6 +53,6 @@ npm run build:worker
 npm run preview:worker
 ```
 
-Each public file must be at most 25 MiB. `check:assets` identifies oversized files and runs automatically before the Worker build. The existing `public/media/truck-v4-m.mp4` still needs the replacement video before Cloudflare deployment. Preserve the filename, or update the source mapping.
+Each public file must be at most 25 MiB. `check:assets` identifies oversized files and runs automatically before the Worker build. Some existing source files exceed this limit; they need an authorized media host or another deployment arrangement before Cloudflare deployment.
 
 Regenerate globe dots with `node scripts/generate-globe-points.mjs` after changing the sampling algorithm or local map.

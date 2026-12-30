@@ -3,8 +3,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
 import { videoSource } from "@/scroll-film/lib/media-loader";
-import { useReducedMotion, useTouchDevice } from "@/scroll-film/lib/hooks";
-import ScrollSequence from "./ScrollSequence";
+import { useReducedMotion } from "@/scroll-film/lib/hooks";
+import { prepareVideo, type PreparedVideo } from "@/scroll-film/lib/prepare-video";
 
 export type ScrubHandle = {
   /** Ask the film to settle on this time (seconds). */
@@ -24,7 +24,7 @@ type Props = {
  * A film scrubbed by scroll. The browser can buffer or request byte ranges
  * when seeking. Frequent keyframes keep the eased playhead responsive.
  */
-const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVideo(
+const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   { name, className = "", style, position = "50% 50%", mobilePosition, fit = "cover" },
   ref,
 ) {
@@ -33,7 +33,6 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
   const near = useRef(false);
   const [showPoster, setShowPoster] = useState(name === "journey");
   const [src, setSrc] = useState<string | null>(null);
-  const [buffer, setBuffer] = useState(false);
   const [pos, setPos] = useState(position);
 
   useImperativeHandle(
@@ -51,9 +50,21 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
     if (!video) return;
     const mobile = window.matchMedia("(max-width: 767px)");
     let sourceLoaded = false;
+    let prepared: PreparedVideo | undefined;
+    let request: AbortController | undefined;
+    let disposed = false;
+    const load = async () => {
+      request?.abort();
+      const pending = new AbortController(); request = pending;
+      try {
+        const next = await prepareVideo(videoSource(name), pending.signal);
+        if (disposed || pending.signal.aborted) { next.release(); return; }
+        prepared?.release(); prepared = next; setSrc(next.src);
+      } catch { /* Unmounted or source changed. */ }
+    };
     const updateViewport = () => {
       setPos(mobile.matches && mobilePosition ? mobilePosition : position);
-      if (sourceLoaded && name === "journey") setSrc(videoSource(name));
+      if (sourceLoaded && name === "journey") void load();
     };
     updateViewport();
     mobile.addEventListener("change", updateViewport);
@@ -61,17 +72,16 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
     const soon = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          soon.disconnect();
+          if (sourceLoaded) return;
           setShowPoster(true);
           sourceLoaded = true;
-          setSrc(videoSource(name));
+          void load();
         }
       },
-      { rootMargin: "100% 0px" },
+      { rootMargin: "200% 0px" },
     );
     const visible = new IntersectionObserver(([e]) => {
       near.current = e.isIntersecting;
-      setBuffer(e.isIntersecting);
       if (e.isIntersecting) {
         // Retry a failed network request when the visitor returns to this scene.
         if (video.error && video.hasAttribute("src")) video.load();
@@ -81,6 +91,13 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
     });
     soon.observe(video);
     visible.observe(video);
+    const distant = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting || !sourceLoaded) return;
+      sourceLoaded = false;
+      request?.abort(); prepared?.release(); prepared = undefined;
+      video.pause(); video.removeAttribute("src"); video.load(); setSrc(null);
+    }, { rootMargin: "400% 0px" });
+    distant.observe(video);
 
     // iOS only paints seeked frames after the element has been played once.
     const unlock = () => {
@@ -91,8 +108,10 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
     window.addEventListener("touchstart", unlock, { passive: true });
 
     return () => {
+      disposed = true; request?.abort(); prepared?.release();
       soon.disconnect();
       visible.disconnect();
+      distant.disconnect();
       window.removeEventListener("touchstart", unlock);
       mobile.removeEventListener("change", updateViewport);
     };
@@ -100,7 +119,6 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
 
   useEffect(() => {
     const element = videoRef.current;
-    let playPending = false;
     const tick = () => {
       const v = videoRef.current;
       if (!v) return;
@@ -110,21 +128,6 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
       const end = Math.max(0, (v.duration || 0) - 0.05);
       const goal = Math.min(target.current, end);
       const diff = goal - v.currentTime;
-      if (name === "truck-v4") {
-        // Decode forward motion normally instead of repeatedly decoding the
-        // original 4K file's GOP from its keyframe for every scroll update.
-        if (diff > 0.06 && diff < 1.5) {
-          v.playbackRate = Math.max(0.5, Math.min(2, diff * 4));
-          if (v.paused && !playPending) {
-            playPending = true;
-            void v.play().catch(() => {}).finally(() => { playPending = false; });
-          }
-          return;
-        }
-        if (!v.paused) v.pause();
-        if (Math.abs(diff) > 0.08) v.currentTime = goal;
-        return;
-      }
       if (Math.abs(diff) < 1 / 90) return;
       v.currentTime = Math.abs(diff) < 0.09 ? goal : v.currentTime + diff * 0.42;
     };
@@ -139,10 +142,14 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
       style={{ objectFit: fit, objectPosition: pos, ...style }}
       src={src ?? undefined}
       poster={showPoster ? `/media/${name}-poster.jpg` : undefined}
+      onLoadedMetadata={() => {
+        const video = videoRef.current;
+        if (video && target.current > 0 && !video.seeking) video.currentTime = Math.min(target.current, Math.max(0, video.duration - 0.05));
+      }}
       muted
       crossOrigin="anonymous"
       playsInline
-      preload={src ? buffer ? "auto" : "metadata" : "none"}
+      preload={src ? "auto" : "none"}
       aria-hidden="true"
       tabIndex={-1}
       disablePictureInPicture
@@ -151,14 +158,12 @@ const DesktopScrubVideo = forwardRef<ScrubHandle, Props>(function DesktopScrubVi
 });
 
 const ScrubVideo = forwardRef<ScrubHandle, Props>(function ScrubVideo(props, ref) {
-  const touch = useTouchDevice();
   const reduced = useReducedMotion();
   if (reduced) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={`/media/${props.name}-poster.jpg`} alt="" className={props.className} style={{ objectFit: props.fit ?? "cover", objectPosition: props.mobilePosition ?? props.position ?? "50% 50%", ...props.style }} />;
   }
-  if (touch) return <ScrollSequence {...props} ref={ref} position={props.mobilePosition ?? props.position ?? "50% 50%"} fit={props.fit ?? "cover"} />;
-  return <DesktopScrubVideo {...props} ref={ref} />;
+  return <VideoRenderer {...props} ref={ref} />;
 });
 
 export default ScrubVideo;

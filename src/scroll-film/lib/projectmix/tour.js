@@ -1,5 +1,7 @@
 /* Interactive demo adapted from the HTML supplied by the user. */
 /* eslint-disable */
+import { demoTime, followPlayhead, captionPose } from './scroll-progress.mjs';
+
 export function mountProjectmix(container) {
 const controller = new AbortController();
 const frames = new Set();
@@ -274,18 +276,13 @@ const captionWords=steps.map(s=>[...s.querySelectorAll('.pm-word')]);
 const place=()=>small.matches?box.prepend(side):box.append(side);place();small.addEventListener('change',place,{signal:controller.signal});
 const seek=makeDemo(root);
 const resizeObserver=new ResizeObserver(()=>{stage.style.transform=`scale(${view.clientWidth/1080})`});resizeObserver.observe(view);
-let now=0,step=0,last=0,seen=false,raf=0,drawn=-1;
+let now=0,step=0,last=0,seen=false,raf=0,drawn=-1,scrollTarget=0,manualTarget=null;
 function pick(){
   // Keep mobile captions inside the reading area below the sticky demo.
   // Fade an outgoing caption before its parent pushes it under the demo.
   if(small.matches&&!calm.matches){
     const edge=side.getBoundingClientRect().bottom+12;
     copyArea.style.clipPath=`inset(${Math.max(0,edge-copyArea.getBoundingClientRect().top)}px 0 0)`;
-    copies.forEach(copy=>{
-      const top=parseFloat(getComputedStyle(copy).top)||0;
-      const pushed=Math.max(0,top-copy.getBoundingClientRect().top);
-      copy.style.opacity=String(Math.max(0,1-pushed/24));
-    });
   }else{
     copyArea.style.removeProperty('clip-path');
     copies.forEach(copy=>copy.style.removeProperty('opacity'));
@@ -299,19 +296,27 @@ function pick(){
     captionWords[i].forEach((word,j)=>word.classList.toggle('lit',j<count));
   });
   let best=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)best=i});
-  copies.forEach(copy=>{if(copy.classList.contains('pm-brand-copy'))return;const parent=copy.closest('.pm-step');const r=parent.getBoundingClientRect();const fade=Math.max(0,Math.min(1,(r.bottom-innerHeight*.35)/(innerHeight*.8)));copy.style.opacity=String(fade);copy.style.transform=`translateY(${-40*(1-fade)}px)`;});
+  copies.forEach(copy=>{
+    if(copy.classList.contains('pm-brand-copy'))return;
+    if(calm.matches){copy.style.removeProperty('opacity');copy.style.removeProperty('transform');return}
+    const r=copy.closest('.pm-step').getBoundingClientRect();
+    const stickyTop=parseFloat(getComputedStyle(copy).top)||0;
+    const pose=captionPose(r.top,r.bottom,stickyTop,innerHeight);
+    copy.style.opacity=String(pose.opacity);
+    copy.style.transform=`translateY(${pose.y}px)`;
+  });
   step=best;steps.forEach((s,i)=>s.classList.toggle('pm-on',i===best));
+  const active=steps[best].getBoundingClientRect();
+  scrollTarget=demoTime(PARTS[best],active.top,active.height,line);
 }
 function frame(ms){
-  raf=0;const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const[a,b]=PARTS[step];
-  if(calm.matches)now=b;
-  else if(now<a)now=Math.min(a,now+dt*Math.max(4,(a-now)*3));      // scrolled ahead: catch up quickly
-  else if(now>b+.001)now=Math.max(a,now-dt*Math.max(7,(now-a)*3)),back=now>a;  // scrolled back: rewind
-  else if(back){now=Math.max(a,now-dt*Math.max(7,(now-a)*3));back=now>a}
-  else now=Math.min(b,now+dt*(key?5:1));                                     // play this part, then hold
-  if(now!==drawn){seek(now);chartTip();drawn=now;bars.forEach((e,i)=>{const[x,y]=PARTS[i];e.style.transform=`scaleX(${Math.max(0,Math.min(1,(now-x)/(y-x)))})`})}
+  raf=0;const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const b=PARTS[step][1];
+  const target=calm.matches?b:key?b:manualTarget??scrollTarget;
+  back=target<now;
+  now=calm.matches?target:followPlayhead(now,target,dt);
+  if(now!==drawn){seek(now);chartTip();drawn=now;view.dataset.playhead=String(now);bars.forEach((e,i)=>{const[x,y]=PARTS[i];e.style.transform=`scaleX(${Math.max(0,Math.min(1,(now-x)/(y-x)))})`})}
   spot();
-  if(seen&&(now!==b||back))raf=requestAnimationFrame(frame);
+  if(seen&&now!==target)raf=requestAnimationFrame(frame);
 }
 let back=false;
 /* ---------- 3. mouse over ---------- */
@@ -319,7 +324,7 @@ const D=seek.data,$$=s=>root.querySelector(s),hov=$$('#hov'),spotEl=$$('#spot');
 // Words on the left light up their part of the demo.
 function spot(){const on=key&&now===PARTS[step][1]&&!back;if(on){const[x,y,w,h]=key.dataset.spot.split(',');Object.assign(spotEl.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})}spotEl.classList.toggle('on',!!on)}
 box.querySelectorAll('.pm-key').forEach(k=>{const i=steps.indexOf(k.closest('.pm-step'));
-  const on=()=>{if(i!==step)return;key?.classList.remove('pm-lit');key=k;k.classList.add('pm-lit');spot();wake()},off=()=>{if(key===k)key=null;k.classList.remove('pm-lit');spot()};
+  const on=()=>{if(i!==step)return;key?.classList.remove('pm-lit');key=k;k.classList.add('pm-lit');spot();wake()},off=()=>{if(key===k)key=null;k.classList.remove('pm-lit');spot();wake()};
   k.addEventListener('pointerenter',on);k.addEventListener('pointerleave',off);k.addEventListener('focus',on);k.addEventListener('blur',off)});
 // The revenue chart follows the mouse.
 function chartTip(){if(chartX==null)return;const f=Math.max(0,Math.min(29,(chartX-D.CX(0))/(D.CX(1)-D.CX(0)))),i=Math.round(f),x=D.CX(i),y=D.CY(D.DV[i]);
@@ -355,11 +360,16 @@ window.addEventListener('scroll',()=>{
   const delta=window.scrollY-lastScrollY;lastScrollY=window.scrollY;
   const direction=Math.abs(delta)>.5?Math.sign(delta):scrollDirection;
   const rect=view.getBoundingClientRect();seen=rect.bottom>0&&rect.top<innerHeight;
+  const area=box.getBoundingClientRect();
+  if(area.bottom<0||area.top>innerHeight*2){seen=false;return}
+  if(Math.abs(delta)>.5){
+    manualTarget=null;
+    key?.classList.remove('pm-lit');key=null;
+    hov.classList.remove('on');
+  }
   const previous=step;pick();
   if(seen&&!calm.matches&&(previous!==step||direction!==scrollDirection)){
-    back=direction<0;
-    // Replay the selected segment in the scroll direction, including revisits.
-    now=PARTS[step][back?1:0];drawn=-1;
+    // Keep the playhead continuous on direction changes and chapter skips.
     key?.classList.remove('pm-lit');key=null;hov.classList.remove('on');
     if(view.animate)view.animate([{opacity:.8,transform:`translateY(${direction<0?-12:12}px)`},{opacity:1,transform:'translateY(0)'}],{duration:650,easing:'ease-out'});
     spot();
@@ -370,8 +380,8 @@ window.addEventListener('resize',()=>{pick();wake()},{signal:controller.signal})
 const intersectionObserver=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;pick();wake()},{threshold:0.01});intersectionObserver.observe(view);
 btns.forEach((b,i)=>b.addEventListener('click',()=>{const r=steps[i].getBoundingClientRect();
   const y=small.matches?r.top-side.getBoundingClientRect().bottom+1:r.top;
-  if(i===step){back=now>PARTS[i][0];wake()}else scrollBy({top:y,behavior:calm.matches?'auto':'smooth'})}));
-box.classList.add('pm-ready');pick();seek(0);
+  if(i===step){manualTarget=now>PARTS[i][0]+.005?PARTS[i][0]:PARTS[i][1];wake()}else scrollBy({top:y,behavior:calm.matches?'auto':'smooth'})}));
+box.classList.add('pm-ready');pick();now=calm.matches?PARTS[step][1]:scrollTarget;seek(now);
 
 return () => {
  disposed = true; seen = false;

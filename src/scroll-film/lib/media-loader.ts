@@ -6,11 +6,23 @@ const ORIGINAL_SOURCES: Record<string, { mp4: string; webm?: string }> = {
   "yacht-company": { mp4: "/media/yacht-company-m.mp4?quality=faststart-v2", webm: "/media/yacht-company.webm?quality=original-v1" },
   "gsmfeed-intro": { mp4: "/media/gsmfeed-intro.mp4?quality=faststart-v2", webm: "/media/gsmfeed%20intro.webm?quality=original-v1" },
 };
+const SCRUB_SOURCES: Record<string, string> = {
+  founder: "/media/scrub/founder.mp4",
+  "truck-v4": "/media/scrub/truck.mp4",
+  "yacht-company": "/media/scrub/yachts.mp4",
+};
+
+/** Compatibility alias: all devices now share the same quality-preserving path. */
+export function mobileScrubSource(name: string) {
+  return videoSource(name);
+}
 /** The video element owns buffering and byte-range requests. */
 export function videoSource(name: string) {
-  if (name === "journey" && window.matchMedia("(max-width: 767px)").matches) {
-    return "/media/journey-vertical-original.mp4?version=20261228";
+  if (name === "journey") {
+    return window.matchMedia("(max-width: 767px)").matches
+      ? "/media/scrub/journey-portrait.mp4" : "/media/journey.mp4";
   }
+  if (SCRUB_SOURCES[name]) return SCRUB_SOURCES[name];
   const small = preferSmallVideo(getConnection());
   const probe = document.createElement("video");
   const h264 = probe.canPlayType('video/mp4; codecs="avc1.640028"') !== "";

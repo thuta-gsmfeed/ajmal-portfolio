@@ -20,28 +20,28 @@
 
 Previously all four scrubbed videos used `currentTime` updates on the GSAP ticker. The truck alternated native forward playback with seeks. Long-GOP reverse seeking repeatedly decodes interdependent frames; gesture-driven scroll writes, blur/brightness paints and concurrent canvas work compound the cost. Desktop retains its media path, including the existing `video.seeking` guard.
 
-## Mobile implementation
+## All-device implementation
 
-`ScrubVideo` chooses `ScrollSequence` on small screens or coarse-pointer devices. The existing chapter time mappings, sticky geometry, copy and section order remain intact. Each manifest indexes concatenated independent WebPs in `frames.bin`, avoiding hundreds of HTTP requests. No extra application library is used.
+The branded opening loader now waits for fonts, decoded logo artwork, and the first decoded Journey video frame before handing the logo into the opening. Readiness-stage progress is not presented as a download percentage. It holds for at least 700 ms, times out after eight seconds plus the short exit animation, restores scrolling on exit/unmount, and skips animation for reduced motion. Browser checks cover successful, delayed and failed media plus reduced motion.
 
-Loading begins within one viewport. The poster stays beneath the canvas until the first decoded frame. A 12-entry LRU bounds decoded bitmap memory; compressed frame blobs remain available while approaching or within the scene. Fast flings paint the closest available frame while decoding catches up, rather than waiting for an exact moving target. Forward and reverse scrolling use the same time-to-frame mapping.
+Desktop, tablets and phones now use a single scroll-derived seek loop, following the reference's eased playhead with a `video.seeking` guard. Hybrid native playback/seek switches were removed. Ordinary wheel, touch and keyboard gestures never start a timed chapter animation or stop Lenis. The legacy chapter hook handles only explicit rail-button playback, which immediately yields to new input and never locks scrolling, even while media loads.
 
-The rAF loop runs only within 25% of the viewport, pauses when the document is hidden, and draws only when the displayed index changes or the canvas resizes. Cover cropping matches each scene's object position; the canvas pixel ratio is capped at 1.5. Leaving the approach region aborts loading and releases compressed and decoded resources. Unmount disconnects observers, aborts fetches and cancels rAF.
+Within two viewport heights, videos attempt complete local preparation. If it finishes within 1.5 seconds, a Blob URL makes every downloaded frame seekable without further range requests. Slow preparation aborts and returns the progressive video URL instead of holding the page. Beyond four viewports, buffers and object URLs are released; revisiting prepares from HTTP cache. This avoids the reference's unconditional queue of all videos and bounds retained media memory.
 
-Lenis, gesture interception and Projectmix's automatic scroll writes are disabled on touch devices. ScrollTrigger's existing `ignoreMobileResize: true` is retained. Mobile blur exits use opacity/transforms, and brightness fades use a black opacity overlay. Pinned mobile Borders geometry uses `svh`; the unpinned footer uses `100dvh` so Safari's expanded viewport is completely covered at the end of the page. Packing redraws skip unchanged progress. HUD React state updates occur only at chapter or logo-color transitions. Reduced motion renders static chapter images and readable copy.
+New delivery files use original dimensions/frame rates, H.264 CRF 18, a six-frame GOP and faststart. Originals are untouched. Desktop Journey already uses an eight-frame GOP and remains unchanged; re-encoding it would increase size without a useful benefit. Portrait Journey remains portrait. Founder converts 10-bit HEVC to 8-bit H.264 for broader hardware decoding. These are high-quality delivery transcodes, not lossless copies.
 
-## Sequence assets
+| Delivery | Resolution | FPS | Size (decimal MB) | Full-clip SSIM against source |
+| --- | --- | ---: | ---: | ---: |
+| Truck | 1920×1080 | 24 | 23.43 | 0.994802 |
+| Founder | 1920×1080 | 24 | 11.77 | 0.996343 |
+| Portrait Journey | 832×1080 | 24 | 14.55 | 0.993751 |
+| Yachts | 1920×1080 | 30 | 18.80 | 0.996660 |
 
-All frames are 720 pixels wide, WebP quality 45, with original aspect ratios. Pack sizes exclude small JSON manifests.
+SSIM is structural similarity, not a guarantee of indistinguishable perception. Validate on physical displays, especially gradients in Founder's bit-depth conversion. `scripts/generate-scrub-videos.mjs` regenerates absent delivery outputs without scaling or FPS conversion. The prior 720px WebP and 55 MiB all-keyframe approaches are inactive.
 
-| Source | Frames | FPS | Pack size |
-| --- | ---: | ---: | ---: |
-| Truck original | 314 | 15 | 4.10 MiB |
-| Founder | 286 | 15 | 1.72 MiB |
-| Yacht company | 197 | 15 | 1.94 MiB |
-| Vertical Journey original | 301 | 10 | 4.45 MiB |
+Lenis remains desktop-only and touch scrolling remains native. ScrollTrigger retains `ignoreMobileResize: true`. Mobile exits use opacity/transforms where possible. Pinned Borders uses `svh`; the unpinned footer uses `100dvh`. Packing skips unchanged progress and the HUD avoids per-scroll React state updates. Reduced motion remains static.
 
-Journey's initial 15 fps export exceeded 5 MiB, so its frame count was reduced. `scripts/generate-mobile-sequences.mjs` enforces a 5 MiB budget and uses 10 fps for future Journey exports. It requires FFmpeg and empty output directories, and changes no original video. Generated packs are silent image data.
+Projectmix maps caption position to its animation segments, with a short follow, centered caption entrances, and keyword overrides cleared by scrolling. Its intro and product tour do not take control of page scrolling.
 
 ## Coolmix events globe reference
 
@@ -55,19 +55,6 @@ Mobile globe shadows and labels can overflow the globe square, eliminating the h
 
 ## Verification
 
-Build, lint and Node tests pass. Automated Chromium checks use a 390×844 mobile viewport, DPR 3 and 4× CPU throttling, with forward and reverse scroll sweeps. These are synthetic local measurements, not real-phone FPS guarantees.
+Build/lint and automated tests cover source selection, prepared-media success, timeout/progressive fallback, URL cleanup, aborts, and non-blocking input during rail playback. Browser checks cover desktop 1440×900, touch tablet 1024×768 and phone 390×844 at 4× CPU throttling, including forward/reverse video seeking and original source dimensions. Real iPhone/Safari, Android/Chrome and physical desktop hardware remain necessary for sustained GPU/thermal, codec, cellular and perception checks.
 
-The final comparison ran sequentially without a concurrent build, against the unchanged source snapshot and the updated source. Each scene used a 2.5-second forward sweep and a 2.5-second reverse sweep across up to six viewport heights, after loading near the scene.
-
-| Scene | Seeking events before → after | Page rAF p95 before → after |
-| --- | ---: | ---: |
-| Truck | 75 → 0 | 16.8 → 16.7 ms |
-| Founder | 118 → 0 | 16.8 → 16.8 ms |
-| Yachts | 103 → 0 | 16.7 → 16.7 ms |
-| Journey | 144 → 0 | 16.8 → 16.7 ms |
-
-Seeking counts include nearby page media during the sweep. Page rAF timings measure scheduling, not video-decoder presentation; the fast local machine stayed near 60 Hz in both versions. The verified change is elimination of mobile video seeking, with 227–297 changed canvas-frame draws per sweep and no runtime errors. This does not establish a real-device FPS improvement. Journey retained one rAF gap above 50 ms in each version.
-
-Functional checks cover native touch swipes, canvas resize to 430px, static reduced-motion output, desktop retaining four original video elements, globe DPR, vertical swipes over the globe and zero globe draws while its fixed stage is hidden. Browser runs reported no runtime errors.
-
-Real iPhone Safari and Android Chrome still need checks for cold-cache cellular loading, fast flings/reversals, orientation changes, browser toolbar expansion, memory pressure during repeated chapter visits, globe sharpness/dragging and sustained thermal performance. Cloudflare deployment remains blocked by the pre-existing oversized original Journey and truck assets; the new packs are each below 5 MiB.
+Earlier zero-seeking counts described the superseded WebP implementation and do not apply to video scrubbing. Current behavior intentionally seeks short-GOP files. The original masters still include files above Cloudflare's 25 MiB per-asset limit; the new delivery copies are below it, but deployment of the full public directory still needs a separate asset arrangement for those masters.

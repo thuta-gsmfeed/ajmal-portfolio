@@ -1,22 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { projectmixMarkup } from "@/scroll-film/lib/projectmix/markup";
 import { mountNearViewport } from "@/scroll-film/lib/mountNearViewport";
-import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
-import { EV_NAVIGATE, EV_PLAY_CHAPTER, scroller } from "@/scroll-film/lib/scroll";
+import { EV_PLAY_CHAPTER } from "@/scroll-film/lib/scroll";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
-
-const INITIAL_STOPS = [{ t: 2, end: 2.745 }];
-const identity = (value: number) => value;
-const captionDuration = () => 2.8;
 
 export default function Projectmix() {
   const reduced = useReducedMotion();
-  const [stops, setStops] = useState(INITIAL_STOPS);
-  const finalStop = stops[stops.length - 1].end - 0.045;
-  useCountryPlayback(reduced, stops, identity, identity, stops[0].t, finalStop, finalStop, captionDuration, finalStop, "projectmix", 1.4);
   const host = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
   const transitionRef = useRef<HTMLDivElement>(null);
@@ -64,28 +56,6 @@ export default function Projectmix() {
         return cleanup;
       };
     });
-    const measureStops = () => {
-      const top = container.getBoundingClientRect().top;
-      const copy = demo.querySelector<HTMLElement>(".pm-step .pm-copy");
-      const inset = window.matchMedia("(max-width: 820px)").matches && copy
-        ? parseFloat(getComputedStyle(copy).top) || 0 : 0;
-      const captions = Array.from(demo.querySelectorAll<HTMLElement>(".pm-step"));
-      const measured = captions.map(caption => {
-        const r = caption.getBoundingClientRect();
-        const position = (r.top - top - inset) / innerHeight + 0.08;
-        return { t: position, end: position + 0.045 };
-      });
-      if (measured.length) setStops(measured);
-    };
-    measureStops();
-    window.addEventListener("resize", measureStops);
-    let introPlayback: gsap.core.Timeline | undefined;
-    const cancelIntro = () => {
-      if (!introPlayback?.isActive()) return;
-      introPlayback.kill();
-      scroller.lenis?.start();
-    };
-    window.addEventListener(EV_NAVIGATE, cancelIntro);
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const context = gsap.context(() => {
@@ -105,25 +75,7 @@ export default function Projectmix() {
           },
         });
         const playIntro = () => {
-          if (window.matchMedia("(pointer: coarse), (max-width: 767px)").matches) return;
-          if (introPlayback?.isActive() || scroller.navigating) return;
-          const trigger = timeline.scrollTrigger;
-          if (!trigger?.isActive) return;
           const image = mark.querySelector("img");
-          const driver = { progress: Math.max(0, trigger.progress) };
-          const write = () => {
-            const y = trigger.start + driver.progress * (trigger.end - trigger.start);
-            if (scroller.lenis) scroller.lenis.scrollTo(y, { immediate: true, force: true });
-            else window.scrollTo(0, y);
-            ScrollTrigger.update();
-            // Automatic playback already supplies easing; scrub lag would hide
-            // the landing behind the following scroll position.
-            const scrubTween = trigger.getTween();
-      if (scrubTween && typeof scrubTween.pause === "function") scrubTween.pause();
-            timeline.progress(driver.progress);
-          };
-          scroller.lenis?.stop();
-          introPlayback = gsap.timeline({ onComplete: () => scroller.lenis?.start() });
           if (image) image.src = `/brand/projectmix-transition-once.gif?play=${Date.now()}`;
           void animationBlob?.then(blob => {
             if (!image || !blob || disposed) return;
@@ -131,9 +83,6 @@ export default function Projectmix() {
             animationURL = URL.createObjectURL(blob);
             image.src = animationURL;
           });
-          introPlayback.to(driver, { progress: Math.max(0.4, driver.progress), duration: 0.8, ease: "sine.inOut", onUpdate: write })
-            .to({}, { duration: 0.8 })
-            .to(driver, { progress: 1, duration: 2.2, ease: "sine.inOut", onUpdate: write });
         };
         ScrollTrigger.create({ trigger: container, start: "top top", end: () => `+=${window.innerHeight * 0.9}`, onEnter: () => playIntro() });
         const copyExitDuration = 0.18;
@@ -166,7 +115,6 @@ export default function Projectmix() {
           .set(transition, { autoAlpha: 0 }, 1.4);
         const requestIntro = (event: Event) => {
           if ((event as CustomEvent<{ id: string }>).detail?.id !== "projectmix") return;
-          introPlayback?.kill();
           playIntro();
         };
         window.addEventListener(EV_PLAY_CHAPTER, requestIntro);
@@ -178,10 +126,6 @@ export default function Projectmix() {
     return () => {
       disposed = true;
       if (animationURL) URL.revokeObjectURL(animationURL);
-      window.removeEventListener("resize", measureStops);
-      window.removeEventListener(EV_NAVIGATE, cancelIntro);
-      introPlayback?.kill();
-      scroller.lenis?.start();
       media.revert();
       disposeDemo();
       demo.replaceChildren();
