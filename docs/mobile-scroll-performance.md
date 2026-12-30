@@ -41,7 +41,7 @@ SSIM is structural similarity, not a guarantee of indistinguishable perception. 
 
 Lenis remains desktop-only and touch scrolling remains native. ScrollTrigger retains `ignoreMobileResize: true`. Mobile exits use opacity/transforms where possible. Pinned Borders uses `svh`; the unpinned footer uses `100dvh`. Packing skips unchanged progress and the HUD avoids per-scroll React state updates. Reduced motion remains static.
 
-Projectmix maps caption position to its animation segments, with a short follow, centered caption entrances, and keyword overrides cleared by scrolling. Its intro and product tour do not take control of page scrolling.
+Projectmix maps caption position to its animation segments, with a short follow, centered caption entrances, and keyword overrides cleared by scrolling. Its opening logo-to-dashboard handoff auto-plays over the initial 1.4 viewport heights, using the prior timing, and stops at the complete Projectmix lockup. Re-entering that same range from below auto-plays it backward to the start. The initiating wheel/trackpad gesture’s continuing momentum is consumed during this short handoff so one gesture completes it. Same-direction wheel events let the short handoff finish; direction reversal, new touch/pointer, keyboard input or chapter navigation cancels it. Lenis is never stopped. Reduced motion skips this autoplay. The subsequent product tour remains scroll-driven.
 
 ## Coolmix events globe reference
 

@@ -29,7 +29,7 @@ The film uses GSAP, Lenis and Three.js. Case studies use native scrolling, Next.
 
 ## Loading and caching
 
-The opening logo loader waits for fonts, the logo artwork and the first decoded Journey frame before its handoff. It displays for at least 700 ms and releases on an eight-second timeout if media fails; reduced motion skips the animated loader. All screen sizes use one scroll-driven video playhead. Ordinary scrolling never starts timed chapter jumps or stops the scroller. Optional rail-button playback yields immediately to wheel, touch, pointer or keyboard input.
+The opening logo loader waits for fonts, the logo artwork and the first decoded Journey frame before its handoff. It displays for at least 700 ms and releases on an eight-second timeout if media fails; reduced motion skips the animated loader. All screen sizes use one scroll-driven video playhead. Chapter content follows actual scrolling. Projectmix’s opening logo-to-dashboard handoff auto-plays on entry and immediately yields to new input; it never stops the scroller. Optional rail-button playback yields immediately to wheel, touch, pointer or keyboard input.
 
 Videos prepare within two viewport heights. A fast local preparation uses a Blob URL for seeking without further range requests; after 1.5 seconds, slow preparation falls back to normal progressive video loading. Distant video buffers and Blob URLs are released beyond four viewports. Reduced motion remains static and readable. See [scroll performance notes](docs/mobile-scroll-performance.md).
 
