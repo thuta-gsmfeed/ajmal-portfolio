@@ -69,13 +69,6 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     updateViewport();
     mobile.addEventListener("change", updateViewport);
 
-    // Warm the actual playback elements so the opening waits on usable buffers.
-    if (document.querySelector("[data-film-preloader]")) {
-      sourceLoaded = true;
-      setShowPoster(true);
-      void load();
-    }
-
     const soon = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -100,7 +93,6 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     visible.observe(video);
     const distant = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting || !sourceLoaded) return;
-      if (document.querySelector("[data-film-preloader]")) return;
       sourceLoaded = false;
       request?.abort(); prepared?.release(); prepared = undefined;
       video.pause(); video.removeAttribute("src"); video.load(); setSrc(null);
@@ -146,7 +138,6 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   return (
     <video
       ref={videoRef}
-      data-scroll-film-video
       className={className}
       style={{ objectFit: fit, objectPosition: pos, ...style }}
       src={src ?? undefined}

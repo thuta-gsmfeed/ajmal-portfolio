@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
 import { scroller } from "@/scroll-film/lib/scroll";
-import { openingStatus, OPENING_MAX_MS, videoBufferProgress } from "@/scroll-film/lib/opening-loader";
+import { openingStatus, OPENING_MAX_MS } from "@/scroll-film/lib/opening-loader";
 
-/** Branded opening: prepare most of the film before releasing scrolling. */
+/** Branded opening: wait for fonts, the logo and the first decoded film frame. */
 export default function Preloader({ reduced }: { reduced: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
@@ -45,13 +45,8 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
     let exit: gsap.core.Timeline | undefined;
     const tick = () => {
       const film = document.querySelector<HTMLVideoElement>("#journey video");
-      const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("[data-scroll-film-video]"));
-      const buffers = videos.map(videoBufferProgress);
-      const mostlyLoaded = videos.length >= 4 && buffers.filter(value => value >= 0.8).length >= Math.ceil(videos.length * 0.75);
-      const firstFrame = !!film && film.readyState >= 2 && !film.seeking;
-      const buffered = buffers.reduce((sum, value) => sum + value, 0) / Math.max(4, videos.length);
-      const status = openingStatus(fontsReady, logoReady, firstFrame && mostlyLoaded,
-        timedOut ? OPENING_MAX_MS : performance.now() - began, buffered);
+      const status = openingStatus(fontsReady, logoReady, !!film && film.readyState >= 2 && !film.seeking,
+        timedOut ? OPENING_MAX_MS : performance.now() - began);
       const goal = status.progress;
       shown += (goal - shown) * 0.3;
       if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
@@ -99,7 +94,6 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
   return (
     <div
       ref={root}
-      data-film-preloader
       role="status"
       aria-label="Loading the film"
       className="fixed inset-0 z-[90] flex items-center justify-center text-bone"

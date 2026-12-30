@@ -27,11 +27,7 @@ test("failed or offline media cannot leave the opening stuck", () => {
   assert.equal(fallback.timedOut, true);
 });
 
-test("opening progress follows buffered footage without releasing an unready film", () => {
-  const { openingStatus: status, videoBufferProgress } = exports;
-  const video = { duration: 10, buffered: { length: 2, start: i => i ? 5 : 0, end: i => i ? 10 : 3 } };
-  assert.equal(videoBufferProgress(video), 0.8);
-  assert.equal(videoBufferProgress({ duration: NaN, buffered: video.buffered }), 0);
-  assert.equal(status(true, true, false, 5000, 0.8).canExit, false);
-  assert.ok(status(true, true, false, 5000, 0.8).progress < 1);
+test("opening never waits for distant videos or a thirty-second bulk download", () => {
+  assert.equal(exports.OPENING_MAX_MS, 8000);
+  assert.equal(exports.openingStatus(true, true, true, 700).canExit, true);
 });
