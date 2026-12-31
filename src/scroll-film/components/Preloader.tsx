@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
 import { scroller } from "@/scroll-film/lib/scroll";
-import { openingStatus, OPENING_MAX_MS } from "@/scroll-film/lib/opening-loader";
+import { openingStatus, OPENING_MAX_MS, OPENING_POSTER_MS } from "@/scroll-film/lib/opening-loader";
 
 /** Branded opening: wait for fonts, the logo and the first decoded film frame. */
 export default function Preloader({ reduced }: { reduced: boolean }) {
@@ -40,12 +40,22 @@ export default function Preloader({ reduced }: { reduced: boolean }) {
     }).catch(() => { /* Timeout still releases the page if an asset fails. */ });
     const bail = window.setTimeout(() => { timedOut = true; }, OPENING_MAX_MS);
 
+    // The title card covers the film at first, so a slow connection can open on
+    // the poster while the film finishes downloading behind it.
+    let still: HTMLImageElement | undefined;
+    const posterReady = (film: HTMLVideoElement | null) => {
+      if (performance.now() - began < OPENING_POSTER_MS || !film?.poster) return false;
+      if (!still) { still = new Image(); still.src = film.poster; }
+      return still.complete && still.naturalWidth > 0;
+    };
+
     let shown = 0;
     let leaving = false;
     let exit: gsap.core.Timeline | undefined;
     const tick = () => {
       const film = document.querySelector<HTMLVideoElement>("#journey video");
-      const status = openingStatus(fontsReady, logoReady, !!film && film.readyState >= 2 && !film.seeking,
+      const filmReady = (!!film && film.readyState >= 2 && !film.seeking) || posterReady(film);
+      const status = openingStatus(fontsReady, logoReady, filmReady,
         timedOut ? OPENING_MAX_MS : performance.now() - began);
       const goal = status.progress;
       shown += (goal - shown) * 0.3;

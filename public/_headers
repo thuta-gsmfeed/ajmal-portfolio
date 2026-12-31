@@ -9,3 +9,9 @@
 /media-cache-sw.js
   Cache-Control: no-cache, no-store, must-revalidate
   Service-Worker-Allowed: /
+/media/scrub/lite-v1/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/media/scrub/phone-v2/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

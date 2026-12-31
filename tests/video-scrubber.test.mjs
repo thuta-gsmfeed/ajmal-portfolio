@@ -40,7 +40,7 @@ test("high refresh rate input is bounded and subframe changes do not seek", () =
 });
 test("unready media and explicit chapter playback keep ownership of the decoder", () => {
   const app = harness();
-  app.video.readyState = 1; app.scrub(2, 0);
+  app.video.readyState = 0; app.scrub(2, 0);
   app.video.readyState = 4; app.video.dataset.chapterPlayback = "auto"; app.scrub(2, 50);
   delete app.video.dataset.chapterPlayback;
   app.video.duration = NaN; app.scrub(2, 100);
@@ -55,4 +55,11 @@ test("targets stay on source frames and never seek beyond the last decodable fra
   app.decoded(); app.scrub(50, 100);
   assert.equal(app.video.currentTime, 20 - 1 / 24);
   app.decoded(); app.scrub(-1, 200); assert.equal(app.video.currentTime, 0);
+});
+test("a seek that never completes does not block later scrolling", () => {
+  const app = harness();
+  app.scrub(2, 0); app.scrub(5, 1000);
+  assert.deepEqual(app.seeks, [2]);
+  app.scrub(5, 1600);
+  assert.deepEqual(app.seeks, [2, 5]);
 });

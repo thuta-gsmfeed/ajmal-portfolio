@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
     }, {
       source: "/:directory(media|images|brand|data)/:file*",
       headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+    }, {
+      // Versioned directories: publish replacements under a new version.
+      source: "/media/scrub/:directory(lite-v1|phone-v2)/:file*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
     }];
   },
   images: {

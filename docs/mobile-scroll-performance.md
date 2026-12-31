@@ -1,5 +1,34 @@
 # Mobile scroll rendering
 
+## Two-tier films (31 December 2026)
+
+This section supersedes the statements below about progressive range loading on touch clients and limited connections, and about the `phone-v1` copies, which `phone-v2` replaces.
+
+**Cause.** Scroll-driven films seek constantly. Phones streamed 34 MB of film through range requests, so every seek outside the buffer waited for the network while the picture stood still. The opening film was the largest at 14.5 MB. The last chapter's globe also downloaded during the opening.
+
+**Change.** Small films are downloaded whole into memory ahead of their chapter; sharper ones replace them when measured speed allows. See `film-tiers.ts` and `ScrubVideo.tsx`.
+
+**Follow-up.** Founder, Truck and Yachts could still stand still for two reasons. iOS may load no frames until a video has been played once, while the scrubber waited for a frame before its first seek; `prime` now plays and stops each film as soon as it has a source, and seeks need metadata only. Films were also fetched only within eight viewports, too late for flings and jumps; all four now queue when the page opens, and a chapter the visitor jumps to goes first. The sharper film gets a decoder only while its chapter is on screen. The iOS case was reproduced by simulating that loading rule in Chrome, not on an iPhone.
+
+Emulated phone (390×844, DPR 3, 2× CPU slowdown, desktop Chrome engine), continuous scroll at 1.3 screens per second. Frozen means time spent in gaps over 250 ms between painted video frames.
+
+| Connection | Film | Frames/s before | after | Time frozen before | after |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1.6 Mbps, 150 ms | journey | 1.7 | 18.7 | 92% | 28% |
+| 1.6 Mbps, 150 ms | founder | 1.6 | 26.8 | 97% | 0% |
+| 1.6 Mbps, 150 ms | logistics | 2.5 | 24 | 85% | 0% |
+| 1.6 Mbps, 150 ms | yachts | 0.7 | 29.4 | 99% | 0% |
+| 9 Mbps, 80 ms | journey | 9.1 | 24.6 | 49% | 0% |
+| 9 Mbps, 80 ms | founder | 23.5 | 24.3 | 0% | 0% |
+| 9 Mbps, 80 ms | logistics | 14.8 | 25.8 | 35% | 0% |
+| 9 Mbps, 80 ms | yachts | 10.4 | 25.3 | 42% | 0% |
+| 40 Mbps, 20 ms | journey | 17.4 | 24.9 | 0% | 0% |
+| 40 Mbps, 20 ms | founder | 23.7 | 24.9 | 0% | 0% |
+| 40 Mbps, 20 ms | logistics | 23.3 | 24 | 0% | 0% |
+| 40 Mbps, 20 ms | yachts | 22.7 | 25.3 | 0% | 0% |
+
+Not covered: a physical iPhone or Android phone.
+
 ## Inventory inspected before edits
 
 | Scene | Scroll-driven rendering |

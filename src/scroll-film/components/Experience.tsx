@@ -17,11 +17,12 @@ import Vision from "@/scroll-film/components/chapters/Vision";
 import Yachts from "@/scroll-film/components/chapters/Yachts";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
 import { cancelNavigation } from "@/scroll-film/lib/scroll";
-import { retireLegacyMediaCache } from "@/scroll-film/lib/media-loader";
+import { prefetchFilms, retireLegacyMediaCache } from "@/scroll-film/lib/media-loader";
 
 export default function Experience() {
   const reduced = useReducedMotion();
   useEffect(() => { void retireLegacyMediaCache(); }, []);
+  useEffect(() => { if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) prefetchFilms(); }, []);
   useEffect(() => () => cancelNavigation(), []);
 
 

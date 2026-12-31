@@ -115,7 +115,7 @@ export default function Projectmix() {
         <div className="pm-transition-center">
           <div className="pm-transition-mark">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/projectmix-transition-hold.png" alt="" width={1000} height={1000} loading="eager" decoding="async" />
+            <img src="/brand/projectmix-transition-hold.png" alt="" width={1000} height={1000} loading="eager" fetchPriority="low" decoding="async" />
           </div>
         </div>
       </div>

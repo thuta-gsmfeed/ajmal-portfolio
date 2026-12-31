@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { mountNearViewport } from "@/scroll-film/lib/mountNearViewport";
 
 export function CoolmixShippingGlobe() {
   const root = useRef<HTMLDivElement>(null);
@@ -8,12 +9,17 @@ export function CoolmixShippingGlobe() {
   useEffect(() => {
     const element = root.current;
     if (!element) return;
-    let disposed = false;
-    let cleanup: (() => void) | undefined;
-    void import("./shipping-globe").then(({ mountShippingGlobe }) => {
-      if (!disposed) cleanup = mountShippingGlobe(element);
-    }).catch(() => { if (!disposed) setFailed(true); });
-    return () => { disposed = true; cleanup?.(); };
+    // Closing chapter: do not compete with the opening film for the connection.
+    // Observe the section, because the stage itself is fixed on phones.
+    return mountNearViewport(element.closest("section") ?? element, async () => {
+      try {
+        const { mountShippingGlobe } = await import("./shipping-globe");
+        return () => mountShippingGlobe(element);
+      } catch (error) {
+        setFailed(true);
+        throw error;
+      }
+    }, "500% 0px");
   }, []);
 
   return (
