@@ -2,13 +2,15 @@
 
 ## Two-tier films (31 December 2026)
 
-This section supersedes the statements below about progressive range loading on touch clients and limited connections, and about the `phone-v1` copies, which `phone-v2` replaces.
+This section supersedes the statements below about progressive range loading on touch clients and limited connections.
+
+**Quality.** Phones get the `phone-v1` films, with the original 1080px height and frame rate: Founder, Truck and Yachts are the same files as before, and Journey is re-encoded without B-frames at SSIM 0.9940 against its master (the earlier `journey-portrait.mp4` scored 0.9938). The `lite-v1` copies (576px high, SSIM about 0.966) are only a stand-in while those download; they remain only when the browser asks to save data. The short-lived `phone-v2` encodes were lower quality and are unused. Masters are unchanged.
 
 **Cause.** Scroll-driven films seek constantly. Phones streamed 34 MB of film through range requests, so every seek outside the buffer waited for the network while the picture stood still. The opening film was the largest at 14.5 MB. The last chapter's globe also downloaded during the opening.
 
-**Change.** Small films are downloaded whole into memory ahead of their chapter; sharper ones replace them when measured speed allows. See `film-tiers.ts` and `ScrubVideo.tsx`.
+**Change.** Small films are downloaded whole into memory ahead of their chapter; full-quality ones replace them as soon as they have downloaded. See `film-tiers.ts` and `ScrubVideo.tsx`.
 
-**Follow-up.** Founder, Truck and Yachts could still stand still for two reasons. iOS may load no frames until a video has been played once, while the scrubber waited for a frame before its first seek; `prime` now plays and stops each film as soon as it has a source, and seeks need metadata only. Films were also fetched only within eight viewports, too late for flings and jumps; all four now queue when the page opens, and a chapter the visitor jumps to goes first. All small films are attached from page opening and stay attached, so scrolling back behaves like scrolling forward. The sharper film covers the small one only while the scroll rests and only once its frame is painted (`requestVideoFrameCallback`); it hides again on movement. `ensurePainted` repeats the play/stop until the current frame is really on screen, because iOS can leave `play()` waiting while a chapter is hidden. The truck chapter is three screens longer, which brings it from 5.3 to 3.0 seconds of film per screen; Journey averages 2.7. The iOS case was reproduced by simulating that loading rule in Chrome, not on an iPhone.
+**Follow-up.** Founder, Truck and Yachts could still stand still for two reasons. iOS may load no frames until a video has been played once, while the scrubber waited for a frame before its first seek; `prime` now plays and stops each film as soon as it has a source, and seeks need metadata only. Films were also fetched only within eight viewports, too late for flings and jumps; all four small films now queue when the page opens, and a chapter the visitor jumps to goes first. All small films are attached from page opening and stay attached, so scrolling back behaves like scrolling forward. The full-quality film replaces the small one as soon as it has downloaded and painted its frame, moving or resting. `ensurePainted` repeats the play/stop until the current frame is really on screen, because iOS can leave `play()` waiting while a chapter is hidden. The truck chapter is three screens longer, which brings it from 5.3 to 3.0 seconds of film per screen; Journey averages 2.7. The iOS case was reproduced by simulating that loading rule in Chrome, not on an iPhone.
 
 Emulated phone (390×844, DPR 3, 2× CPU slowdown, desktop Chrome engine), continuous scroll at 1.3 screens per second. Frozen means time spent in gaps over 250 ms between painted video frames.
 
@@ -26,6 +28,8 @@ Emulated phone (390×844, DPR 3, 2× CPU slowdown, desktop Chrome engine), conti
 | 40 Mbps, 20 ms | founder | 23.7 | 24.9 | 0% | 0% |
 | 40 Mbps, 20 ms | logistics | 23.3 | 24 | 0% | 0% |
 | 40 Mbps, 20 ms | yachts | 22.7 | 25.3 | 0% | 0% |
+
+The table predates the return to full-quality films. Repeated with them: no freeze over 250 ms at 9 or 40 Mbps, 21 to 25 frames per second. Share of frames in full quality at 9 Mbps and 1.3 screens per second: Journey 0%, Founder 0%, Truck 100%, Yachts 74%; at 0.8 screens per second Founder reaches 86%, Truck and Yachts 100%. At 40 Mbps Journey reaches 79% and the others 100%. At 1.6 Mbps the quick scroll finished before any full film arrived.
 
 Not covered: a physical iPhone or Android phone.
 

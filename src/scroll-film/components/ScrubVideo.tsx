@@ -6,7 +6,7 @@ import { PHONE_SCRUB_QUERY, filmTiers, prefersTiers, videoSource } from "@/scrol
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
 import { prepareVideo, type PreparedVideo } from "@/scroll-film/lib/prepare-video";
 import { getConnection } from "@/scroll-film/lib/connection";
-import { canUpgrade, liteIdle, loadLite } from "@/scroll-film/lib/film-tiers";
+import { ARRIVAL, FULL, FULL_WANTED, LITE, loadFilm } from "@/scroll-film/lib/film-tiers";
 import { createVideoScrubber } from "@/scroll-film/lib/video-scrubber";
 
 export type ScrubHandle = {
@@ -51,8 +51,8 @@ function watchPaint(video: HTMLVideoElement) {
 /**
  * A film scrubbed by scroll. On phones and slow connections every chapter works
  * the same way: a small copy, attached from page opening and held in memory,
- * follows the scroll in both directions. When the scroll rests, a sharper copy
- * covers it if the connection was quick enough. Desktop keeps a single file.
+ * follows the scroll only until the full-quality film has downloaded. That film
+ * then takes over, moving or resting. Desktop keeps a single file.
  */
 const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   { name, className = "", style, position = "50% 50%", mobilePosition, fit = "cover" },
@@ -113,7 +113,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     const loadLiteFilm = async (signal: AbortSignal, urgent: boolean) => {
       const { lite } = filmTiers(name);
       try {
-        const blob = await loadLite(lite, urgent);
+        const blob = await loadFilm(lite, urgent ? ARRIVAL : LITE);
         if (signal.aborted) return;
         prepared = local(blob);
       } catch {
@@ -123,16 +123,13 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       }
       setSrc(prepared.src);
     };
-    const loadFullFilm = async () => {
+    const loadFullFilm = async (rank: number) => {
+      // Respect an explicit request to save data; everyone else gets full quality.
+      if (getConnection()?.saveData) return;
       upgrade?.abort();
       const pending = new AbortController(); upgrade = pending;
-      const tiers = filmTiers(name);
-      await liteIdle();
-      if (pending.signal.aborted || !canUpgrade(!tiers.poster, getConnection())) return;
       try {
-        const response = await fetch(tiers.full, { signal: pending.signal, priority: "low" });
-        if (!response.ok) return;
-        const blob = await response.blob();
+        const blob = await loadFilm(filmTiers(name).full, rank);
         if (pending.signal.aborted) return;
         upgraded = local(blob);
         showFull(near.current);
@@ -143,7 +140,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       const pending = new AbortController(); request = pending;
       if (tiered) {
         void loadLiteFilm(pending.signal, attached);
-        if (attached) void loadFullFilm();
+        if (attached) void loadFullFilm(FULL_WANTED);
         return;
       }
       try {
@@ -170,8 +167,8 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
         attached = true;
         showPoster();
         if (!early) return void load();
-        void loadLite(filmTiers(name).lite, true).catch(() => {});
-        void loadFullFilm();
+        void loadFilm(filmTiers(name).lite, ARRIVAL).catch(() => {});
+        void loadFullFilm(FULL_WANTED);
       },
       { rootMargin: "200% 0px" },
     );
@@ -197,6 +194,13 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       video.pause(); video.removeAttribute("src"); video.load(); setSrc(null);
     }, { rootMargin: "400% 0px" });
     distant.observe(video);
+    // Start on full quality while the visitor is still in the chapter before.
+    const ahead = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      ahead.disconnect();
+      if (!getConnection()?.saveData) void loadFilm(filmTiers(name).full, FULL).catch(() => {});
+    }, { rootMargin: "800% 0px" });
+    if (early) ahead.observe(video);
 
     // Low Power Mode refuses playback until a touch, so ask again on each one.
     const unlock = () => { prime(videoRef.current); prime(fullRef.current); };
@@ -208,6 +212,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       soon.disconnect();
       visible.disconnect();
       distant.disconnect();
+      ahead.disconnect();
       for (const type of gestures) window.removeEventListener(type, unlock);
       mobile.removeEventListener("change", updateViewport);
       phone.removeEventListener("change", updateViewport);
@@ -225,7 +230,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     let full: HTMLVideoElement | null = null;
     let fullPaint: ReturnType<typeof watchPaint> | undefined;
     let scrubFull: ReturnType<typeof createVideoScrubber> | undefined;
-    let previous = -1, movedAt = 0, nextFullPrime = 0;
+    let previous = -1, movedAt = 0, movedFrom = 0, nextFullPrime = 0;
     const showing = (video: HTMLVideoElement, painted: number) =>
       video.readyState >= 2 && !video.seeking && Math.abs(painted - video.currentTime) < 1.5 / fps;
 
@@ -237,34 +242,46 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       prime(element);
       nextPrime = now + retry; retry = Math.min(2000, retry * 2);
     };
-    /** The sharp copy only covers a resting picture, once its frame is painted. */
-    const sharpen = (now: number) => {
+    /**
+     * Uncover the full film once its frame is painted, then let it follow the
+     * scroll alone. If it stops painting while the scroll moves, the small film
+     * takes over again until the full one has recovered.
+     */
+    const runFull = (now: number) => {
       if (fullRef.current !== full) {
         fullPaint?.stop();
         full = fullRef.current;
         fullPaint = full ? watchPaint(full) : undefined;
         scrubFull = full ? createVideoScrubber(full, fps) : undefined;
       }
-      if (!full || !fullPaint || !scrubFull) return;
-      if (now - movedAt < 200 || full.error) { full.style.opacity = "0"; return; }
+      if (!full || !fullPaint || !scrubFull) return false;
+      if (full.error) { full.style.opacity = "0"; return false; }
       scrubFull(target.current, now);
-      const sharp = showing(full, fullPaint.supported ? fullPaint.time : full.currentTime) &&
-        Math.abs(full.currentTime - element.currentTime) < 1.5 / fps;
-      if (sharp) full.style.opacity = "1";
-      else if (now > nextFullPrime) { nextFullPrime = now + 1000; prime(full); }
+      const painted = showing(full, fullPaint.supported ? fullPaint.time : full.currentTime);
+      if (full.style.opacity === "1") {
+        const quiet = performance.now() - Math.max(fullPaint.at, movedFrom);
+        if (painted || !fullPaint.supported || quiet < 600) return true;
+        full.style.opacity = "0";
+      }
+      if (painted && Math.abs(full.currentTime - element.currentTime) < 1.5 / fps) full.style.opacity = "1";
+      else if (now > nextFullPrime && performance.now() - fullPaint.at > 400) { nextFullPrime = now + 500; prime(full); }
+      return full.style.opacity === "1";
     };
     const tick = (seconds: number) => {
       const now = seconds * 1000;
-      if (Math.abs(target.current - previous) > 0.5 / fps) { previous = target.current; movedAt = now; }
+      if (Math.abs(target.current - previous) > 0.5 / fps) {
+        // Remember when this movement began: silence before it proves nothing.
+        if (now - movedAt > 200) movedFrom = performance.now();
+        previous = target.current; movedAt = now;
+      }
       if (element.dataset.chapterPlayback === "auto") {
         if (fullRef.current) fullRef.current.style.opacity = "0";
         return;
       }
       if (!near.current || document.hidden) { if (!element.paused) element.pause(); return; }
+      if (tiered && runFull(now)) return;
       scrub(target.current, now);
-      if (!tiered) return;
-      ensurePainted(now);
-      sharpen(now);
+      if (tiered) ensurePainted(now);
     };
     gsap.ticker.add(tick);
     return () => { gsap.ticker.remove(tick); paint.stop(); fullPaint?.stop(); element?.pause(); };

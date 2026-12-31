@@ -24,7 +24,7 @@ export function filmTiers(name: string): Tiers {
   const file = FILM_FILES[name];
   const portrait = window.matchMedia(name === "journey" ? "(max-width: 767px)" : PHONE_SCRUB_QUERY).matches;
   return portrait
-    ? { lite: `/media/scrub/lite-v1/${file}-portrait.mp4`, full: `/media/scrub/phone-v2/${file}.mp4`, poster: `/media/scrub/lite-v1/${file}-portrait.webp` }
+    ? { lite: `/media/scrub/lite-v1/${file}-portrait.mp4`, full: `/media/scrub/phone-v1/${file}.mp4`, poster: `/media/scrub/lite-v1/${file}-portrait.webp` }
     : { lite: `/media/scrub/lite-v1/${file}-wide.mp4`, full: SCRUB_SOURCES[name] ?? "/media/journey.mp4" };
 }
 
@@ -41,10 +41,10 @@ export function mobileScrubSource(name: string) {
 export function videoSource(name: string) {
   if (name === "journey") {
     return window.matchMedia("(max-width: 767px)").matches
-      ? "/media/scrub/phone-v2/journey.mp4" : "/media/journey.mp4";
+      ? "/media/scrub/phone-v1/journey.mp4" : "/media/journey.mp4";
   }
   if (SCRUB_SOURCES[name]) {
-    return window.matchMedia(PHONE_SCRUB_QUERY).matches ? `/media/scrub/phone-v2/${FILM_FILES[name]}.mp4` : SCRUB_SOURCES[name];
+    return window.matchMedia(PHONE_SCRUB_QUERY).matches ? `/media/scrub/phone-v1/${FILM_FILES[name]}.mp4` : SCRUB_SOURCES[name];
   }
   const small = preferSmallVideo(getConnection());
   const probe = document.createElement("video");

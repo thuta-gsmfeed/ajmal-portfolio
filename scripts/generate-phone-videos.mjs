@@ -3,9 +3,9 @@ import { access, mkdir, stat } from "node:fs/promises";
 
 /**
  * Two delivery tiers for scroll-scrubbed films on phones and slow connections.
- *  - scrub/lite-v1: about 1 MB each, downloaded whole so every seek is local.
- *  - scrub/phone-v2: 1080px-high portrait films that replace the lite tier when
- *    the connection is measured to be fast enough.
+ *  - scrub/lite-v1: about 1 MB each. A stand-in until the full film arrives.
+ *  - scrub/phone-v1: full-quality portrait films at the original 1080px height
+ *    and frame rate, which replace the stand-in as soon as they have downloaded.
  * No B-frames and few reference frames keep each seek cheap to decode.
  * Directories are served as immutable: use a new version when replacing files.
  *
@@ -21,11 +21,11 @@ const films = {
   yachts: { portrait: ["yacht-company-m.mp4", "crop=810:1080:(iw-ow)/2:0"], wide: "yacht-company-m.mp4" },
 };
 const lite = { crf: 30, gop: 12, refs: 2 };
-const full = { crf: 25, gop: 6, refs: 1 };
+const full = { crf: 22, gop: 6, refs: 1 };
 const jobs = Object.entries(films).flatMap(([name, { portrait: [source, crop], wide }]) => [
   { source, filters: [crop, "scale=-2:576"], output: `scrub/lite-v1/${name}-portrait.mp4`, ...lite, poster: true },
   { source: wide, filters: ["scale=-2:540"], output: `scrub/lite-v1/${name}-wide.mp4`, ...lite },
-  { source, filters: [crop], output: `scrub/phone-v2/${name}.mp4`, ...full, },
+  { source, filters: [crop], output: `scrub/phone-v1/${name}.mp4`, ...full, ...(name === "journey" && { crf: 18 }) },
 ]).filter(job => !process.argv[2] || job.output.includes(process.argv[2]));
 
 const ffmpeg = args => new Promise((resolve, reject) => {
@@ -51,6 +51,6 @@ async function run(job) {
   console.log(`${job.output}: ${((await stat(output)).size / 1e6).toFixed(2)} MB`);
 }
 
-for (const directory of ["lite-v1", "phone-v2"]) await mkdir(`${media}/scrub/${directory}`, { recursive: true });
+for (const directory of ["lite-v1", "phone-v1"]) await mkdir(`${media}/scrub/${directory}`, { recursive: true });
 const queue = [...jobs];
 await Promise.all(Array.from({ length: 3 }, async () => { for (let job; (job = queue.shift());) await run(job); }));

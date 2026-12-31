@@ -9,67 +9,54 @@ const source = ts.transpileModule(await readFile(new URL("../src/scroll-film/lib
 }).outputText;
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function harness() {
-  const exports = {}, state = { now: 0, requests: [] };
+  const exports = {}, requests = [];
   vm.runInNewContext(source, {
-    exports, AbortController, performance: { now: () => state.now },
+    exports, AbortController,
     fetch: (url, { signal }) => new Promise((resolve, reject) => {
       signal.addEventListener("abort", () => reject(new Error("Aborted")));
-      state.requests.push({ url, signal, fail: () => reject(new Error("Offline")),
-        finish: (ms = 1000, size = 1e6) => resolve({ ok: true, blob: async () => { state.now += ms; return { url, size }; } }) });
+      requests.push({ url, signal, fail: () => reject(new Error("Offline")), finish: () => resolve({ ok: true, blob: async () => ({ url }) }) });
     }),
   });
-  const urls = () => state.requests.map(request => request.url);
-  return { ...exports, state, urls };
+  const { loadFilm, ARRIVAL, LITE, FULL_WANTED, FULL } = exports;
+  return { loadFilm, ARRIVAL, LITE, FULL_WANTED, FULL, requests, urls: () => requests.map(request => request.url),
+    finish: async index => { requests[index].finish(); await settle(); } };
 }
 
-test("lite films download once each, one at a time, in page order", async () => {
+test("films download once each, one at a time, in page order", async () => {
   const app = harness();
-  const [first, again] = [app.loadLite("/a.mp4"), app.loadLite("/a.mp4")];
-  app.loadLite("/b.mp4");
-  assert.deepEqual(app.urls(), ["/a.mp4"]);
-  app.state.requests[0].finish();
+  const [first, again] = [app.loadFilm("/a", app.LITE), app.loadFilm("/a", app.LITE)];
+  app.loadFilm("/b", app.LITE);
+  assert.deepEqual(app.urls(), ["/a"]);
+  await app.finish(0);
   assert.equal(await first, await again);
-  await settle();
-  assert.deepEqual(app.urls(), ["/a.mp4", "/b.mp4"]);
+  assert.deepEqual(app.urls(), ["/a", "/b"]);
+});
+test("every stand-in arrives before full quality, and the current chapter's full film comes first", async () => {
+  const app = harness();
+  app.loadFilm("/a", app.LITE); app.loadFilm("/A", app.FULL); app.loadFilm("/B", app.FULL);
+  app.loadFilm("/b", app.LITE); app.loadFilm("/B", app.FULL_WANTED);
+  for (let i = 0; i < 4; i++) await app.finish(i);
+  assert.deepEqual(app.urls(), ["/a", "/b", "/B", "/A"]);
 });
 test("a chapter the visitor jumps to interrupts the queue, which then resumes", async () => {
   const app = harness();
-  const [a, b, c] = ["/a.mp4", "/b.mp4", "/c.mp4"].map(url => app.loadLite(url));
-  assert.equal(app.loadLite("/c.mp4", true), c);
-  assert.equal(app.state.requests[0].signal.aborted, true);
-  assert.deepEqual(app.urls(), ["/a.mp4", "/c.mp4"]);
-  app.state.requests[1].finish(); assert.equal((await c).url, "/c.mp4"); await settle();
-  app.state.requests[2].finish(); assert.equal((await a).url, "/a.mp4"); await settle();
-  app.state.requests[3].finish(); assert.equal((await b).url, "/b.mp4");
-  assert.deepEqual(app.urls(), ["/a.mp4", "/c.mp4", "/a.mp4", "/b.mp4"]);
+  const a = app.loadFilm("/a", app.LITE), c = app.loadFilm("/c", app.LITE);
+  assert.equal(app.loadFilm("/c", app.ARRIVAL), c);
+  assert.equal(app.requests[0].signal.aborted, true);
+  await app.finish(1); assert.equal((await c).url, "/c");
+  await app.finish(2); assert.equal((await a).url, "/a");
+  assert.deepEqual(app.urls(), ["/a", "/c", "/a"]);
 });
-test("asking urgently for the film already downloading does not restart it", async () => {
+test("arriving at the film already downloading does not restart it", () => {
   const app = harness();
-  app.loadLite("/a.mp4"); app.loadLite("/a.mp4", true);
-  assert.equal(app.state.requests[0].signal.aborted, false);
-  assert.deepEqual(app.urls(), ["/a.mp4"]);
+  app.loadFilm("/a", app.LITE); app.loadFilm("/a", app.ARRIVAL);
+  assert.equal(app.requests[0].signal.aborted, false);
+  assert.deepEqual(app.urls(), ["/a"]);
 });
 test("a failed film does not hold up the others and can be retried", async () => {
-  const app = harness(), a = app.loadLite("/a.mp4"), b = app.loadLite("/b.mp4");
-  app.state.requests[0].fail(); await assert.rejects(a); await settle();
-  app.state.requests[1].finish(); await b;
-  app.loadLite("/a.mp4"); await settle();
-  assert.deepEqual(app.urls(), ["/a.mp4", "/b.mp4", "/a.mp4"]);
-});
-test("upgrades wait for every requested lite film", async () => {
-  const app = harness(); let idle = false;
-  app.loadLite("/a.mp4"); app.loadLite("/b.mp4");
-  void app.liteIdle().then(() => { idle = true; });
-  app.state.requests[0].finish(); await settle(); assert.equal(idle, false);
-  app.state.requests[1].finish(); await settle(); assert.equal(idle, true);
-  await app.liteIdle();
-});
-test("measured speed decides on the sharper film without the Network Information API", async () => {
-  const at = async ms => { const app = harness(), film = app.loadLite("/a.mp4"); app.state.requests[0].finish(ms); await film; return app.canUpgrade; };
-  const slow = await at(5000), fast = await at(1000); // 1.6 and 8 Mbps
-  assert.equal(slow(false), false);
-  assert.equal(fast(false), true);
-  assert.equal(fast(true), false, "large landscape films need more");
-  assert.equal(fast(false, { saveData: true }), false);
-  assert.equal(fast(false, { effectiveType: "3g" }), false);
+  const app = harness(), a = app.loadFilm("/a", app.LITE), b = app.loadFilm("/b", app.LITE);
+  app.requests[0].fail(); await assert.rejects(a); await settle();
+  await app.finish(1); await b;
+  app.loadFilm("/a", app.LITE); await settle();
+  assert.deepEqual(app.urls(), ["/a", "/b", "/a"]);
 });

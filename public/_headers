@@ -12,6 +12,6 @@
 /media/scrub/lite-v1/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-/media/scrub/phone-v2/*
+/media/scrub/phone-v1/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

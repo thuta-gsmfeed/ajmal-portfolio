@@ -717,14 +717,21 @@ button:focus-visible {
   #projectmix .pm-step .pm-copy { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 }
 
+/* Use the largest viewport for the final screen so retracting browser bars
+   cannot leave an uncovered strip. Content can still grow on short screens. */
+#contact {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100lvh;
+  min-height: max(100dvh, 100lvh);
+  flex-shrink: 0;
+}
+
 /* Cover Safari's expanding viewport throughout the final scene and footer. */
 @media (max-width: 767px) {
   #borders .stage { height: 100svh; background: #060606; }
   #projectmix::after { display: none; }
   #contact {
-    min-height: 100svh;
-    /* The footer is not pinned: fill Safari's current expanded viewport. */
-    min-height: 100dvh;
     padding-top: max(80px, env(safe-area-inset-top));
     padding-bottom: max(24px, env(safe-area-inset-bottom));
     gap: 32px;

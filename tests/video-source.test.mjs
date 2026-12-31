@@ -19,10 +19,10 @@ test("narrow phones use cropped short-GOP footage with the existing focal positi
   vm.runInNewContext(source, { exports, require: () => ({ getConnection: () => ({}), preferSmallVideo: () => false }), document: { createElement: () => ({ canPlayType: () => "probably" }) }, window: { matchMedia: () => ({ matches: true }) } });
   for (const [name, file] of Object.entries({ founder: "founder", "truck-v4": "truck", "yacht-company": "yachts" })) {
     const selected = exports.mobileScrubSource(name);
-    assert.equal(selected, `/media/scrub/phone-v2/${file}.mp4`);
+    assert.equal(selected, `/media/scrub/phone-v1/${file}.mp4`);
     await access(new URL(`../public${selected}`, import.meta.url));
   }
-  assert.equal(exports.mobileScrubSource("journey"), "/media/scrub/phone-v2/journey.mp4");
+  assert.equal(exports.mobileScrubSource("journey"), "/media/scrub/phone-v1/journey.mp4");
 });
 
 for (const small of [false, true]) for (const h264 of [false, true]) {
@@ -53,7 +53,7 @@ for (const mobile of [false, true]) {
       document: { createElement: () => ({ canPlayType: () => "probably" }) },
     });
     const selected = exports.videoSource("journey");
-    assert.equal(selected, mobile ? "/media/scrub/phone-v2/journey.mp4" : "/media/journey.mp4");
+    assert.equal(selected, mobile ? "/media/scrub/phone-v1/journey.mp4" : "/media/journey.mp4");
     await access(new URL(`../public${new URL(selected, "https://portfolio.test").pathname}`, import.meta.url));
   });
 }
