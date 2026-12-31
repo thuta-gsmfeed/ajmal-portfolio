@@ -573,6 +573,18 @@ button:focus-visible {
   #coolmix .p-cap:nth-child(1) h3 { font-size: clamp(23px, 7.2vw, 36px); }
   #coolmix .p-cap:nth-child(1) h3 .ln-mask,
   #coolmix .p-cap:nth-child(4) h3 .ln-mask { flex: 0 0 auto; }
+  #network .gf-step h2.mobile-price-heading {
+    white-space: nowrap;
+    font-size: clamp(16px, 5.2vw, 28px);
+  }
+  #projectmix .pm-step h2.mobile-invoice-heading {
+    white-space: nowrap;
+    font-size: clamp(19px, 6vw, 30px);
+  }
+  #yachts .y-next-lead {
+    white-space: nowrap;
+    font-size: clamp(13px, 4.2vw, 22px);
+  }
 }
 .gsmfeed-background {
   background-image: url('/media/gsmfeed-stars.svg'),
