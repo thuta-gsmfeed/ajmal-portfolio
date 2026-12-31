@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, access, stat } from "node:fs/promises";
+import { readFile, access } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
@@ -19,10 +19,10 @@ test("narrow phones use cropped short-GOP footage with the existing focal positi
   vm.runInNewContext(source, { exports, require: () => ({ getConnection: () => ({}), preferSmallVideo: () => false }), document: { createElement: () => ({ canPlayType: () => "probably" }) }, window: { matchMedia: () => ({ matches: true }) } });
   for (const [name, file] of Object.entries({ founder: "founder", "truck-v4": "truck", "yacht-company": "yachts" })) {
     const selected = exports.mobileScrubSource(name);
-    assert.equal(selected, `/media/scrub/phone-v1/${file}.mp4`);
+    assert.equal(selected, `/media/scrub/phone-v3/${file}.mp4`);
     await access(new URL(`../public${selected}`, import.meta.url));
   }
-  assert.equal(exports.mobileScrubSource("journey"), "/media/scrub/phone-v1/journey.mp4");
+  assert.equal(exports.mobileScrubSource("journey"), "/media/scrub/phone-v3/journey.mp4");
 });
 
 for (const small of [false, true]) for (const h264 of [false, true]) {
@@ -53,21 +53,17 @@ for (const mobile of [false, true]) {
       document: { createElement: () => ({ canPlayType: () => "probably" }) },
     });
     const selected = exports.videoSource("journey");
-    assert.equal(selected, mobile ? "/media/scrub/phone-v1/journey.mp4" : "/media/journey.mp4");
+    assert.equal(selected, mobile ? "/media/scrub/phone-v3/journey.mp4" : "/media/journey.mp4");
     await access(new URL(`../public${new URL(selected, "https://portfolio.test").pathname}`, import.meta.url));
   });
 }
 
-for (const portrait of [true, false]) {
-  test(`every film has a lite and a full tier for portrait=${portrait}`, async () => {
+test("the picture shown before a film starts is that film's own first frame", async () => {
+  for (const portrait of [true, false]) {
     const exports = {};
     vm.runInNewContext(source, { exports, require: () => ({}), window: { matchMedia: () => ({ matches: portrait }) } });
     for (const name of ["journey", "founder", "truck-v4", "yacht-company"]) {
-      const tiers = exports.filmTiers(name);
-      assert.equal(!!tiers.poster, portrait);
-      const { size } = await stat(new URL(`../public${tiers.lite}`, import.meta.url));
-      assert.ok(size < (portrait ? 1.5e6 : 3e6), `${tiers.lite} must stay small enough to download whole`);
-      for (const file of [tiers.full, tiers.poster].filter(Boolean)) await access(new URL(`../public${file}`, import.meta.url));
+      await access(new URL(`../public${exports.filmPoster(name)}`, import.meta.url));
     }
-  });
-}
+  }
+});

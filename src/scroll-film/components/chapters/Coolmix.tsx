@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Lines } from "@/scroll-film/components/Kinetic";
 import PackingScene from "@/scroll-film/components/PackingScene";
-import { PHONE_SCRUB_QUERY } from "@/scroll-film/lib/media-loader";
+import { PORTRAIT_SCRUB_QUERY } from "@/scroll-film/lib/media-loader";
 import { PACK, PACK_INTRO } from "@/scroll-film/lib/data";
 import { norm } from "@/scroll-film/lib/gsap";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
@@ -95,7 +95,7 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
         <PackingScene progress={packingProgress} handoff={handoff} />
       </div>
       <picture>
-        <source media={PHONE_SCRUB_QUERY} srcSet="/media/scrub/lite-v1/truck-portrait.webp" />
+        <source media={PORTRAIT_SCRUB_QUERY} srcSet="/media/scrub/poster-v1/truck.webp" />
         <img src="/media/truck-v4-poster.jpg" alt="" loading="lazy" decoding="async" aria-hidden="true" className="p-handoff pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0" />
       </picture>
 

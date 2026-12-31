@@ -90,7 +90,7 @@ export default function Hud({ reduced }: { reduced: boolean }) {
             e.preventDefault();
             scrollToY(document.documentElement.scrollHeight);
           }}
-          className="pointer-events-auto block rounded-full border border-white/20 bg-black/[0.45] px-[clamp(16px,1.4vw,26px)] py-[clamp(8px,0.6vw,11px)] text-[clamp(13px,0.86vw,15px)] text-white backdrop-blur-md transition duration-200 hover:scale-[1.035] active:scale-[0.98] hover:bg-white/10"
+          className={`pointer-events-auto block rounded-full border px-[clamp(16px,1.4vw,26px)] py-[clamp(8px,0.6vw,11px)] text-[clamp(13px,0.86vw,15px)] backdrop-blur-md transition-[background-color,color,border-color,transform] duration-200 hover:scale-[1.035] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${darkLogo ? "border-black/25 bg-black/5 text-black hover:border-black hover:bg-black hover:text-white focus-visible:outline-black" : "border-white/30 bg-black/45 text-white hover:border-white hover:bg-white hover:text-black focus-visible:outline-white"}`}
         >
           Let’s talk
         </a>

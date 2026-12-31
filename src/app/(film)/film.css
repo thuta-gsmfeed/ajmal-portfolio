@@ -123,16 +123,24 @@ button:focus-visible {
   left: var(--pad);
   top: 12px;
   z-index: 200;
-  transform: translateY(-200%);
+  /* Clip in place: offscreen transforms can leak through Safari's glass bars. */
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   background: #ece7dd;
   color: #060606;
-  padding: 10px 16px;
+  padding: 0;
   font-size: 13px;
   border-radius: 6px;
-  transition: transform 0.25s var(--ease-film);
 }
-.skip-link:focus {
-  transform: translateY(0);
+.skip-link:focus-visible {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  padding: 10px 16px;
 }
 
 /* Links that live in the screen-reader script of a pinned scene surface as a

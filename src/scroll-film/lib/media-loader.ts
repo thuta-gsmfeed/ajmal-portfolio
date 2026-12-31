@@ -1,4 +1,3 @@
-import type { Tiers } from "@/scroll-film/lib/film-tiers";
 import { getConnection, preferSmallVideo } from "@/scroll-film/lib/connection";
 
 const ORIGINAL_SOURCES: Record<string, { mp4: string; webm?: string }> = {
@@ -15,21 +14,27 @@ const SCRUB_SOURCES: Record<string, string> = {
 // These crops preserve the existing focal points and 1080px image height.
 // Wider layouts retain the full landscape frame (including phone landscape).
 export const PHONE_SCRUB_QUERY = "(max-width: 767px) and (max-aspect-ratio: 2/3)";
+// Truck and Yachts fill the screen, centered. A portrait screen up to 3:4 shows
+// exactly the pixels in their 810x1080 crops, so portrait tablets use them too.
+export const PORTRAIT_SCRUB_QUERY = "(max-aspect-ratio: 3/4)";
 const FILM_FILES: Record<string, string> = {
   journey: "journey", founder: "founder", "truck-v4": "truck", "yacht-company": "yachts",
 };
 
-/** Files for clients that scrub a small local copy before any sharper one. */
-export function filmTiers(name: string): Tiers {
-  const file = FILM_FILES[name];
-  const portrait = window.matchMedia(name === "journey" ? "(max-width: 767px)" : PHONE_SCRUB_QUERY).matches;
-  return portrait
-    ? { lite: `/media/scrub/lite-v1/${file}-portrait.mp4`, full: `/media/scrub/phone-v1/${file}.mp4`, poster: `/media/scrub/lite-v1/${file}-portrait.webp` }
-    : { lite: `/media/scrub/lite-v1/${file}-wide.mp4`, full: SCRUB_SOURCES[name] ?? "/media/journey.mp4" };
+/** When this matches, the film is delivered cropped to the part on screen. */
+export function croppedQuery(name: string) {
+  if (name === "journey") return "(max-width: 767px)";
+  return name === "founder" ? PHONE_SCRUB_QUERY : PORTRAIT_SCRUB_QUERY;
+}
+const isPortrait = (name: string) => window.matchMedia(croppedQuery(name)).matches;
+
+/** The first frame of the film that will be shown, so nothing jumps when it starts. */
+export function filmPoster(name: string) {
+  return isPortrait(name) ? `/media/scrub/poster-v1/${FILM_FILES[name]}.webp` : `/media/${name}-poster.jpg`;
 }
 
-/** Phones, touch tablets and slow connections. */
-export function prefersTiers() {
+/** Phones, touch tablets and slow connections show a film while it downloads. */
+export function prefersProgressive() {
   return window.matchMedia("(pointer: coarse)").matches || preferSmallVideo(getConnection());
 }
 
@@ -40,11 +45,11 @@ export function mobileScrubSource(name: string) {
 /** The video element owns buffering and byte-range requests. */
 export function videoSource(name: string) {
   if (name === "journey") {
-    return window.matchMedia("(max-width: 767px)").matches
-      ? "/media/scrub/phone-v1/journey.mp4" : "/media/journey.mp4";
+    return isPortrait(name)
+      ? "/media/scrub/phone-v3/journey.mp4" : "/media/journey.mp4";
   }
   if (SCRUB_SOURCES[name]) {
-    return window.matchMedia(PHONE_SCRUB_QUERY).matches ? `/media/scrub/phone-v1/${FILM_FILES[name]}.mp4` : SCRUB_SOURCES[name];
+    return isPortrait(name) ? `/media/scrub/phone-v3/${FILM_FILES[name]}.mp4` : SCRUB_SOURCES[name];
   }
   const small = preferSmallVideo(getConnection());
   const probe = document.createElement("video");

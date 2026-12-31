@@ -8,55 +8,57 @@ const source = ts.transpileModule(await readFile(new URL("../src/scroll-film/lib
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 const settle = () => new Promise(resolve => setImmediate(resolve));
+/** Files are 1000 bytes; send() delivers bytes after some fake milliseconds. */
 function harness() {
-  const exports = {}, requests = [];
+  const exports = {}, requests = [], clock = { now: 0 };
   vm.runInNewContext(source, {
-    exports, AbortController,
-    fetch: (url, { signal }) => new Promise((resolve, reject) => {
-      signal.addEventListener("abort", () => reject(new Error("Aborted")));
-      requests.push({ url, signal, fail: () => reject(new Error("Offline")), finish: () => resolve({ ok: true, blob: async () => ({ url }) }) });
-    }),
+    exports, AbortController, Blob, performance: { now: () => clock.now },
+    fetch: async (url, { signal }) => {
+      let controller;
+      const body = new ReadableStream({ start: c => { controller = c; } });
+      signal.addEventListener("abort", () => controller.error(new Error("Aborted")));
+      requests.push({ url, signal, fail: () => controller.error(new Error("Offline")),
+        send: async (bytes, ms, end = false) => { clock.now += ms; controller.enqueue(new Uint8Array(bytes)); if (end) controller.close(); await settle(); } });
+      return { ok: true, body, headers: { get: () => "1000" } };
+    },
   });
-  const { loadFilm, ARRIVAL, LITE, FULL_WANTED, FULL } = exports;
-  return { loadFilm, ARRIVAL, LITE, FULL_WANTED, FULL, requests, urls: () => requests.map(request => request.url),
-    finish: async index => { requests[index].finish(); await settle(); } };
+  return { ...exports, requests, urls: () => requests.map(request => request.url) };
 }
 
-test("films download once each, one at a time, in page order", async () => {
+test("films download once each, one at a time and in order", async () => {
   const app = harness();
-  const [first, again] = [app.loadFilm("/a", app.LITE), app.loadFilm("/a", app.LITE)];
-  app.loadFilm("/b", app.LITE);
+  app.prefetchFilm("/a"); app.prefetchFilm("/b"); app.prefetchFilm("/a"); await settle();
   assert.deepEqual(app.urls(), ["/a"]);
-  await app.finish(0);
-  assert.equal(await first, await again);
+  await app.requests[0].send(1000, 100, true); await settle();
   assert.deepEqual(app.urls(), ["/a", "/b"]);
+  assert.equal((await app.takeFilm("/a")).size, 1000);
 });
-test("every stand-in arrives before full quality, and the current chapter's full film comes first", async () => {
-  const app = harness();
-  app.loadFilm("/a", app.LITE); app.loadFilm("/A", app.FULL); app.loadFilm("/B", app.FULL);
-  app.loadFilm("/b", app.LITE); app.loadFilm("/B", app.FULL_WANTED);
-  for (let i = 0; i < 4; i++) await app.finish(i);
-  assert.deepEqual(app.urls(), ["/a", "/b", "/B", "/A"]);
+test("a film that is nearly here is worth waiting for; otherwise it is streamed", async () => {
+  const near = harness(); near.prefetchFilm("/a"); await settle();
+  await near.requests[0].send(900, 900); // 100 ms left
+  const film = near.takeFilm("/a");
+  await near.requests[0].send(100, 100, true);
+  assert.equal((await film).size, 1000);
+
+  const far = harness(); far.prefetchFilm("/a"); far.prefetchFilm("/b"); await settle();
+  await far.requests[0].send(100, 1000); // 9 s left
+  assert.equal(await far.takeFilm("/a"), undefined);
+  assert.equal(far.requests[0].signal.aborted, true, "do not download the same film twice");
+  await settle(); await settle();
+  assert.deepEqual(far.urls(), ["/a", "/b"], "the next chapter carries on");
+  assert.equal(await far.takeFilm("/never"), undefined);
 });
-test("a chapter the visitor jumps to interrupts the queue, which then resumes", async () => {
-  const app = harness();
-  const a = app.loadFilm("/a", app.LITE), c = app.loadFilm("/c", app.LITE);
-  assert.equal(app.loadFilm("/c", app.ARRIVAL), c);
-  assert.equal(app.requests[0].signal.aborted, true);
-  await app.finish(1); assert.equal((await c).url, "/c");
-  await app.finish(2); assert.equal((await a).url, "/a");
-  assert.deepEqual(app.urls(), ["/a", "/c", "/a"]);
-});
-test("arriving at the film already downloading does not restart it", () => {
-  const app = harness();
-  app.loadFilm("/a", app.LITE); app.loadFilm("/a", app.ARRIVAL);
-  assert.equal(app.requests[0].signal.aborted, false);
+test("a film streaming on screen holds back the next download", async () => {
+  const app = harness(), video = {};
+  app.reserveConnection(video, true); app.prefetchFilm("/a"); await settle();
+  assert.deepEqual(app.urls(), []);
+  app.reserveConnection(video, false); await settle();
   assert.deepEqual(app.urls(), ["/a"]);
 });
-test("a failed film does not hold up the others and can be retried", async () => {
-  const app = harness(), a = app.loadFilm("/a", app.LITE), b = app.loadFilm("/b", app.LITE);
-  app.requests[0].fail(); await assert.rejects(a); await settle();
-  await app.finish(1); await b;
-  app.loadFilm("/a", app.LITE); await settle();
+test("a failed download does not hold up the others and can be retried", async () => {
+  const app = harness(); app.prefetchFilm("/a"); app.prefetchFilm("/b"); await settle();
+  app.requests[0].fail(); await settle(); await settle();
+  await app.requests[1].send(1000, 10, true); await settle();
+  app.prefetchFilm("/a"); await settle();
   assert.deepEqual(app.urls(), ["/a", "/b", "/a"]);
 });

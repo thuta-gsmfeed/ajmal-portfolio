@@ -63,3 +63,18 @@ test("a seek that never completes does not block later scrolling", () => {
   app.scrub(5, 1600);
   assert.deepEqual(app.seeks, [2, 5]);
 });
+
+test("a moving scroll stays inside the downloaded part; a resting one goes to its frame", () => {
+  const exports = {}, ranges = [[0, 6]];
+  vm.runInNewContext(source, { exports });
+  const video = { currentTime: 3, buffered: { get length() { return ranges.length; }, start: i => ranges[i][0], end: i => ranges[i][1] } };
+  const limit = exports.withinBuffer(video, 24);
+  assert.equal(limit(5, 0), 5);
+  assert.equal(limit(9, 100), 6 - 2 / 24, "show the newest downloaded frame instead of freezing");
+  ranges[0][1] = 8;
+  assert.equal(limit(10, 200), 8 - 2 / 24, "follow the download");
+  assert.equal(limit(10, 600), 10, "fetch the exact frame once the scroll rests");
+  assert.equal(limit(2, 700), 2, "reverse inside the downloaded part");
+  ranges.length = 0;
+  assert.equal(limit(12, 800), 3, "nothing downloaded yet: stay put while moving");
+});

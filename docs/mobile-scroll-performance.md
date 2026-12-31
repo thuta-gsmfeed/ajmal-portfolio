@@ -1,35 +1,42 @@
 # Mobile scroll rendering
 
-## Two-tier films (31 December 2026)
+## Full-quality films on phones (31 December 2026)
 
 This section supersedes the statements below about progressive range loading on touch clients and limited connections.
 
-**Quality.** Phones get the `phone-v1` films, with the original 1080px height and frame rate: Founder, Truck and Yachts are the same files as before, and Journey is re-encoded without B-frames at SSIM 0.9940 against its master (the earlier `journey-portrait.mp4` scored 0.9938). The `lite-v1` copies (576px high, SSIM about 0.966) are only a stand-in while those download; they remain only when the browser asks to save data. The short-lived `phone-v2` encodes were lower quality and are unused. Masters are unchanged.
+**Quality.** The reference masters are `journey.mp4`, `journey-vertical-original.mp4`, `founder.mp4`, `truck-original.mp4` and `yacht-company-m.mp4`. Landscape Journey plays its master directly. The others cannot be used directly for scrolling: `founder.mp4` is HEVC Main 10, which some browsers cannot show (the Chrome used here reported a 0x0 picture), and the truck, yacht and vertical Journey masters have keyframes up to 250 frames apart, so a seek took 90 to 550 ms in Chrome against about 20 to 60 ms for the delivery files. They play as H.264 copies at the same frame rate and pixel size, without scaling. Phones use `scrub/phone-v3`, cropped to the visible part. Portrait screens up to 3:4, such as tablets, show exactly the same part of Truck and Yachts, so they use those two crops as well (`croppedQuery`). Luma PSNR against the matching master crop (higher is closer), previous phone files then current ones:
 
-**Cause.** Scroll-driven films seek constantly. Phones streamed 34 MB of film through range requests, so every seek outside the buffer waited for the network while the picture stood still. The opening film was the largest at 14.5 MB. The last chapter's globe also downloaded during the opening.
+| Film | Previous | phone-v3 | Size, previous | phone-v3 |
+| --- | ---: | ---: | ---: | ---: |
+| Journey | 47.90 dB | 47.98 dB | 14.55 MB | 11.99 MB |
+| Founder | 48.51 dB | 48.82 dB | 4.79 MB | 3.86 MB |
+| Truck | 46.12 dB | 47.37 dB | 6.63 MB | 7.03 MB |
+| Yachts | 42.15 dB | 44.20 dB | 8.26 MB | 10.41 MB |
 
-**Change.** Small films are downloaded whole into memory ahead of their chapter; full-quality ones replace them as soon as they have downloaded. See `film-tiers.ts` and `ScrubVideo.tsx`.
+Larger encodes (yachts at 16.1 MB, 46.5 dB) froze at 9 Mbps. No reduced-quality copy is shown at any time. Masters are unchanged. `lite-v1`, `phone-v1`, `phone-v2` and `journey-portrait.mp4` are no longer used by the site.
 
-**Follow-up.** Founder, Truck and Yachts could still stand still for two reasons. iOS may load no frames until a video has been played once, while the scrubber waited for a frame before its first seek; `prime` now plays and stops each film as soon as it has a source, and seeks need metadata only. Films were also fetched only within eight viewports, too late for flings and jumps; all four small films now queue when the page opens, and a chapter the visitor jumps to goes first. All small films are attached from page opening and stay attached, so scrolling back behaves like scrolling forward. The full-quality film replaces the small one as soon as it has downloaded and painted its frame, moving or resting. `ensurePainted` repeats the play/stop until the current frame is really on screen, because iOS can leave `play()` waiting while a chapter is hidden. The truck chapter is three screens longer, which brings it from 5.3 to 3.0 seconds of film per screen; Journey averages 2.7. The iOS case was reproduced by simulating that loading rule in Chrome, not on an iPhone.
+**Loading.** Journey streams from page opening. The other films download whole, one at a time and in page order, once the visitor starts scrolling (`film-tiers.ts`). If a visitor arrives before a film is ready, it streams: `withinBuffer` keeps a moving scroll inside the downloaded part, so the picture follows the download instead of freezing, and goes to the exact frame when the scroll rests. A film streaming on screen holds back other downloads. The truck chapter is three screens longer, which brings it from 5.3 to 3.0 seconds of film per screen; Journey averages 2.7.
 
-Emulated phone (390×844, DPR 3, 2× CPU slowdown, desktop Chrome engine), continuous scroll at 1.3 screens per second. Frozen means time spent in gaps over 250 ms between painted video frames.
+**iOS.** It may load and paint no frames until a video has been played once, and can leave `play()` waiting while a chapter is hidden. `ensurePainted` asks for a short play/stop until the first frame is really on screen. Once playback has started for a source it is not repeated, and it pauses on the `playing` event, so a video never visibly plays by itself. Reloading the video resets this. This was reproduced by simulating those rules in Chrome, not on an iPhone.
+
+Emulated phone (390×844, DPR 3, 2× CPU slowdown, Chrome), continuous scroll at 1.3 screens per second. Frozen means gaps over 250 ms between painted frames. The table was measured with the previous phone files; with `phone-v3`, two runs at 9 Mbps gave 0% frozen for Journey, Truck and Yachts and 0 to 6% for Founder.
 
 | Connection | Film | Frames/s before | after | Time frozen before | after |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 1.6 Mbps, 150 ms | journey | 1.7 | 18.7 | 92% | 28% |
-| 1.6 Mbps, 150 ms | founder | 1.6 | 26.8 | 97% | 0% |
-| 1.6 Mbps, 150 ms | logistics | 2.5 | 24 | 85% | 0% |
-| 1.6 Mbps, 150 ms | yachts | 0.7 | 29.4 | 99% | 0% |
-| 9 Mbps, 80 ms | journey | 9.1 | 24.6 | 49% | 0% |
-| 9 Mbps, 80 ms | founder | 23.5 | 24.3 | 0% | 0% |
-| 9 Mbps, 80 ms | logistics | 14.8 | 25.8 | 35% | 0% |
-| 9 Mbps, 80 ms | yachts | 10.4 | 25.3 | 42% | 0% |
-| 40 Mbps, 20 ms | journey | 17.4 | 24.9 | 0% | 0% |
-| 40 Mbps, 20 ms | founder | 23.7 | 24.9 | 0% | 0% |
-| 40 Mbps, 20 ms | logistics | 23.3 | 24 | 0% | 0% |
-| 40 Mbps, 20 ms | yachts | 22.7 | 25.3 | 0% | 0% |
+| 1.6 Mbps | journey | 1.7 | 2.1 | 92% | 88% |
+| 1.6 Mbps | founder | 1.6 | 3.2 | 97% | 87% |
+| 1.6 Mbps | logistics | 2.5 | 2.1 | 85% | 94% |
+| 1.6 Mbps | yachts | 0.7 | 1.7 | 99% | 94% |
+| 9 Mbps | journey | 9.1 | 11 | 49% | 3% |
+| 9 Mbps | founder | 23.5 | 21.9 | 0% | 0% |
+| 9 Mbps | logistics | 14.8 | 20.9 | 35% | 0% |
+| 9 Mbps | yachts | 10.4 | 22.9 | 42% | 0% |
+| 40 Mbps | journey | 17.4 | 15.3 | 0% | 0% |
+| 40 Mbps | founder | 23.7 | 22.7 | 0% | 0% |
+| 40 Mbps | logistics | 23.3 | 22.2 | 0% | 0% |
+| 40 Mbps | yachts | 22.7 | 23.4 | 0% | 0% |
 
-The table predates the return to full-quality films. Repeated with them: no freeze over 250 ms at 9 or 40 Mbps, 21 to 25 frames per second. Share of frames in full quality at 9 Mbps and 1.3 screens per second: Journey 0%, Founder 0%, Truck 100%, Yachts 74%; at 0.8 screens per second Founder reaches 86%, Truck and Yachts 100%. At 40 Mbps Journey reaches 79% and the others 100%. At 1.6 Mbps the quick scroll finished before any full film arrived.
+Jumping straight to a chapter as the page opens, the wait for its first correct frame is 1.1 to 2.4 s at 9 Mbps and 2.6 to 5.3 s at 1.6 Mbps; the film's own first frame is shown meanwhile.
 
 Not covered: a physical iPhone or Android phone.
 
@@ -72,13 +79,14 @@ Full landscape delivery files use original dimensions/frame rates, H.264 CRF 18,
 
 SSIM is structural similarity, not a guarantee of indistinguishable perception. Validate on physical displays, especially gradients in Founder's bit-depth conversion. `scripts/generate-scrub-videos.mjs` regenerates absent delivery outputs without scaling or FPS conversion. The prior 720px WebP and 55 MiB all-keyframe approaches are inactive.
 
-Tall phones (`max-width: 767px` and aspect ratio at most 2/3) now use cropped copies under `phone-v1/`. Their crops preserve the existing object-cover framing at 80% horizontal position for Founder and 50% for Truck/Yachts. They retain the original 1080px height and FPS, use H.264 CRF 22, six-frame GOP, no B-frames, one reference frame and faststart. Viewports wider than 2/3 retain full landscape footage; source selection updates on orientation/layout changes. Generate missing copies with `scripts/generate-phone-videos.mjs`.
+Tall phones (`max-width: 767px` and aspect ratio at most 2/3) now use cropped copies under `phone-v3/`. Their crops preserve the existing object-cover framing at 80% horizontal position for Founder and 50% for Truck/Yachts. They retain the original 1080px height and FPS, use H.264 with a per-film CRF (18 to 21), twelve-frame GOP, two B-frames, three reference frames and faststart. Viewports wider than 2/3 retain full landscape footage; source selection updates on orientation/layout changes. Generate missing copies with `scripts/generate-phone-videos.mjs`.
 
 | Phone delivery | Resolution | FPS | Size (decimal MB) | Full-clip SSIM against matching source crop |
 | --- | --- | ---: | ---: | ---: |
-| Founder | 1296×1080 | 24 | 4.79 | 0.993783 |
-| Truck | 810×1080 | 24 | 6.63 | 0.992105 |
-| Yachts | 810×1080 | 30 | 8.26 | 0.990389 |
+| Journey | 832×1080 | 24 | 11.99 | 0.993698 |
+| Founder | 1296×1080 | 24 | 3.86 | 0.994271 |
+| Truck | 810×1080 | 24 | 7.03 | 0.993657 |
+| Yachts | 810×1080 | 30 | 10.41 | 0.993345 |
 
 The three phone files total 19.68 MB instead of 54.00 MB (63.6% less transfer), with 32.5% fewer decoded pixels per Founder frame and 57.8% fewer for Truck/Yachts. This does not eliminate bandwidth limits during rapid cold-cache seeking.
 
