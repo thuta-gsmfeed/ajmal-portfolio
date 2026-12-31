@@ -118,8 +118,8 @@ export const BORDERS = {
 
 export const FOOTER = {
   head: ["Let’s Build the", "Future Together"],
-  body: "Whether you’re looking to grow your business, embrace automation, or explore new opportunities,",
-  closing: "Gholzad.com is here to help.",
+  body: "Every great opportunity starts with a conversation.",
+  closing: "Connect with us to explore ideas, create partnerships and turn possibilities into meaningful progress.",
   social: [
     { label: "Email", href: "mailto:ajmal@gholzad.com" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/ajmal-gholzad/" },
