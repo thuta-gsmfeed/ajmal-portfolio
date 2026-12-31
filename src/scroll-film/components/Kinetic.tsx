@@ -2,7 +2,8 @@ import { Fragment, type ReactNode } from "react";
 
 /** Split copy into word spans (`.w`) for scrubbed reveals. Server-renderable. */
 export function Words({ text, className = "" }: { text: string; className?: string }) {
-  const words = text.split(" ");
+  // Keep the closing pair together so animated copy cannot end on one word.
+  const words = text.replace(/ (\S+)\s*$/, "\u00a0$1").split(" ");
   return (
     <>
       {words.map((w, i) => (

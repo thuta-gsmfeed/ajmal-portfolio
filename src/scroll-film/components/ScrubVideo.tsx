@@ -2,12 +2,11 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
-import { croppedQuery, filmPoster, prefersProgressive, videoSource } from "@/scroll-film/lib/media-loader";
+import { croppedQuery, filmPoster, videoSource } from "@/scroll-film/lib/media-loader";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
-import { prepareVideo, type PreparedVideo } from "@/scroll-film/lib/prepare-video";
 import { getConnection } from "@/scroll-film/lib/connection";
-import { prefetchFilm, reserveConnection, takeFilm } from "@/scroll-film/lib/film-tiers";
-import { createVideoScrubber, withinBuffer } from "@/scroll-film/lib/video-scrubber";
+import { forgetFilm, prefetchFilm, reserveConnection, resumeDownloads, takeFilm } from "@/scroll-film/lib/film-tiers";
+import { createStallWatch, createVideoScrubber, withinBuffer } from "@/scroll-film/lib/video-scrubber";
 
 export type ScrubHandle = {
   /** Ask the film to settle on this time (seconds). */
@@ -58,9 +57,9 @@ function watchPaint(video: HTMLVideoElement) {
 }
 
 /**
- * A film scrubbed by scroll, always from its full-quality file. Phones and slow
- * connections download it ahead of its chapter; if the visitor arrives first, it
- * streams and follows the scroll as far as it has downloaded.
+ * A film scrubbed by scroll, always from its full-quality file. It downloads
+ * ahead of its chapter; if the visitor arrives first, it streams and follows the
+ * scroll as far as it has downloaded. A download that dies is started again.
  */
 const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   { name, className = "", style, position = "50% 50%", mobilePosition, fit = "cover" },
@@ -69,6 +68,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   const videoRef = useRef<HTMLVideoElement>(null);
   const target = useRef(0);
   const near = useRef(false);
+  const reload = useRef(() => {});
   const [poster, setPoster] = useState<string | undefined>();
   const [src, setSrc] = useState<string | null>(null);
   const [pos, setPos] = useState(position);
@@ -88,15 +88,13 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     if (!video) return;
     const mobile = window.matchMedia("(max-width: 767px)");
     const cropped = window.matchMedia(croppedQuery(name));
-    const progressive = prefersProgressive();
     let attached = false, disposed = false;
-    let prepared: PreparedVideo | undefined;
+    let prepared: { src: string; release: () => void } | undefined;
     let request: AbortController | undefined;
 
     const release = () => { request?.abort(); prepared?.release(); prepared = undefined; };
-    const prepare = async (signal: AbortSignal): Promise<PreparedVideo> => {
+    const prepare = async () => {
       const source = videoSource(name);
-      if (!progressive) return prepareVideo(source, signal);
       const blob = await takeFilm(source);
       if (!blob) return { src: source, release: () => {} };
       const url = URL.createObjectURL(blob);
@@ -106,10 +104,20 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       release();
       const pending = new AbortController(); request = pending;
       try {
-        const next = await prepare(pending.signal);
+        const next = await prepare();
         if (disposed || pending.signal.aborted) { next.release(); return; }
         prepared = next; setSrc(next.src);
+        // React skips an unchanged address, but a reload has just cleared it.
+        if (video.getAttribute("src") !== next.src) video.src = next.src;
       } catch { /* Unmounted or source changed. */ }
+    };
+    reload.current = () => {
+      if (!attached) return;
+      // A film in memory that cannot be played any more is fetched afresh.
+      if (video.error && prepared?.src.startsWith("blob:")) forgetFilm(videoSource(name));
+      primedSources.delete(video);
+      video.removeAttribute("src"); video.load(); setSrc(null);
+      void load();
     };
     const showPoster = () => setPoster(filmPoster(name));
     const updateViewport = () => {
@@ -134,20 +142,16 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
         showPoster();
         void load();
       },
-      { rootMargin: progressive ? "50% 0px" : "200% 0px" },
+      { rootMargin: "50% 0px" },
     );
     const visible = new IntersectionObserver(([e]) => {
       near.current = e.isIntersecting;
-      if (e.isIntersecting) {
-        // Retry a failed network request when the visitor returns to this scene.
-        if (video.error && video.hasAttribute("src")) { primedSources.delete(video); video.load(); }
-      }
     }, {
       rootMargin: "25% 0px",
     });
     soon.observe(video);
     visible.observe(video);
-    if (progressive && name !== "journey" && !getConnection()?.saveData) ahead.observe(video);
+    if (name !== "journey" && !getConnection()?.saveData) ahead.observe(video);
     const distant = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting || !attached) return;
       attached = false;
@@ -159,7 +163,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
 
     // Low Power Mode refuses playback until a touch, so ask again on each one.
     const unlock = () => { if (near.current) prime(video); };
-    const gestures = progressive ? ["touchstart", "touchend", "click"] : [];
+    const gestures = ["touchstart", "touchend", "click"];
     for (const type of gestures) window.addEventListener(type, unlock, { passive: true });
 
     return () => {
@@ -178,11 +182,25 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     const element = videoRef.current;
     if (!element) return;
     const fps = name === "yacht-company" ? 30 : 24;
-    const progressive = prefersProgressive();
-    const scrub = createVideoScrubber(element, fps, progressive ? withinBuffer(element, fps) : undefined);
+    const scrub = createVideoScrubber(element, fps, withinBuffer(element, fps));
+    const watch = createStallWatch(element);
     const paint = watchPaint(element);
     let retry = 250, nextPrime = 0;
     let downloaded = 0, grewAt = 0;
+
+    // Browsers may drop a hidden video's picture or its connection. On return,
+    // allow it to be started once more and check that its download is alive.
+    const resume = () => {
+      if (document.hidden) return;
+      primedSources.delete(element);
+      paint.time = -1; paint.at = -Infinity; retry = 250; nextPrime = 0;
+      watch.hurry();
+      resumeDownloads();
+    };
+    document.addEventListener("visibilitychange", resume);
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) resume(); };
+    window.addEventListener("pageshow", restored);
+    window.addEventListener("online", resume);
 
     /** Ask again, less and less often, until the current frame is on screen. */
     const ensurePainted = (now: number) => {
@@ -210,14 +228,24 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       if (!near.current || document.hidden) {
         if (!element.paused) element.pause();
         reserveConnection(element, false);
+        watch.rest();
         return;
       }
       const now = seconds * 1000;
       scrub(target.current, now);
-      if (progressive) { ensurePainted(now); shareConnection(now); }
+      ensurePainted(now); shareConnection(now);
+      const wanted = Math.min(target.current, element.duration - 1 / fps);
+      const shown = element.readyState >= 2 && !element.seeking && Math.abs(element.currentTime - wanted) < 1.5 / fps;
+      if (element.hasAttribute("src") && watch.stalled(shown, now)) reload.current();
     };
     gsap.ticker.add(tick);
-    return () => { gsap.ticker.remove(tick); paint.stop(); reserveConnection(element, false); element.pause(); };
+    return () => {
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", restored);
+      window.removeEventListener("online", resume);
+      watch.stop();
+      gsap.ticker.remove(tick); paint.stop(); reserveConnection(element, false); element.pause();
+    };
   }, [name]);
 
   return (
@@ -229,9 +257,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       poster={poster}
       onLoadedMetadata={() => {
         const video = videoRef.current;
-        if (!video) return;
-        if (prefersProgressive()) prime(video);
-        else if (target.current > 0 && !video.seeking) video.currentTime = Math.min(target.current, Math.max(0, video.duration - 0.05));
+        if (video) prime(video);
       }}
       muted
       crossOrigin="anonymous"

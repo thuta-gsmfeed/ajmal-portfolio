@@ -56,15 +56,15 @@
   gap: clamp(12px, 4svh, 40px) var(--film-gap);
 }
 @media (max-width: 767px) {
-  .v-brand-layout { width: min(calc(100% - 48px), 420px); }
+  .v-brand-layout { width: min(calc(100% - 72px), 320px); }
   .v-brand-grid { grid-template-columns: 1fr; gap: 12px; }
   .v-brand {
-    height: clamp(88px, 13svh, 112px);
+    height: clamp(68px, 9svh, 80px);
     flex-direction: column;
     justify-content: center;
-    padding: 18px 20px;
+    padding: 12px 18px;
     border: 1px solid rgba(255,255,255,.045);
-    border-radius: 18px;
+    border-radius: 14px;
     background: #191919;
   }
   .v-brand-hover { justify-content: center; height: 38px; }
@@ -543,6 +543,17 @@ button:focus-visible {
     font-size: clamp(40px, 12vw, 56px);
   }
   #borders .b-title .ln-mask { flex: 0 0 auto; }
+  #borders .b-close {
+    display: flex;
+    gap: .25em;
+    white-space: nowrap;
+    font-size: clamp(20px, 6.1vw, 36px);
+  }
+  #borders .b-close .ln-mask { flex: 0 0 auto; }
+  main p, footer p { text-wrap: pretty; }
+  main h1, main h2, main h3, footer h2 { text-wrap: balance; }
+  #coolmix .p-cap:nth-child(3) h3 .ln-mask { display: inline-block; }
+  #coolmix .p-cap:nth-child(3) h3 .ln-mask + .ln-mask { margin-left: .22em; }
 }
 .gsmfeed-background {
   background-image: url('/media/gsmfeed-stars.svg'),

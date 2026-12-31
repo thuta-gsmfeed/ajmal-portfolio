@@ -1,10 +1,15 @@
-type Job = { url: string; controller: AbortController; done: Promise<void>; blob?: Blob; began: number; received: number; total: number };
+type Job = { url: string; controller: AbortController; done: Promise<void>; blob?: Blob; began: number; received: number; total: number; taken?: boolean; timer?: ReturnType<typeof setTimeout> };
 
 /** Longest wait, in milliseconds, for a download that is about to finish. */
 const WORTH_WAITING = 3000;
+/** A download that receives nothing for this long is dead: start it again. */
+const SILENT = 6000;
+const MAX_TRIES = 3;
 
 const jobs = new Map<string, Job>();
 const queue: string[] = [];
+const tries = new Map<string, number>();
+const lost: string[] = [];
 const streaming = new Set<object>();
 let active: Job | undefined;
 
@@ -16,6 +21,22 @@ export function prefetchFilm(url: string) {
   if (jobs.has(url) || queue.includes(url)) return;
   queue.push(url);
   next();
+}
+
+/**
+ * Back from the background, or online again: allow failed films another round,
+ * and restart the current download if it did not survive.
+ */
+export function resumeDownloads() {
+  tries.clear();
+  if (active) watch(active, 2000);
+  for (const url of lost.splice(0)) prefetchFilm(url);
+  next();
+}
+
+/** Drop a film whose data turned out to be unusable, so it is streamed instead. */
+export function forgetFilm(url: string) {
+  if (jobs.get(url)?.blob) jobs.delete(url);
 }
 
 /** While a film on screen is still streaming, it gets the whole connection. */
@@ -36,6 +57,7 @@ export async function takeFilm(url: string): Promise<Blob | undefined> {
   if (!job.blob) {
     const speed = job.received / Math.max(1, performance.now() - job.began);
     if (!job.total || !speed || (job.total - job.received) / speed > WORTH_WAITING) {
+      job.taken = true;
       job.controller.abort();
       return undefined;
     }
@@ -54,10 +76,21 @@ function next() {
   job.done = download(job).catch(() => {
     // Forget failures and cancellations, so the film can be asked for again.
     jobs.delete(url);
-  }).finally(() => { active = undefined; next(); });
+    if (job.taken) return;
+    const count = (tries.get(url) ?? 0) + 1;
+    tries.set(url, count);
+    // Films after this one go first; a connection that is down waits for resume.
+    if (count < MAX_TRIES) queue.push(url); else lost.push(url);
+  }).finally(() => { clearTimeout(job.timer); active = undefined; next(); });
+}
+
+function watch(job: Job, patience = SILENT) {
+  clearTimeout(job.timer);
+  job.timer = setTimeout(() => job.controller.abort(), patience);
 }
 
 async function download(job: Job) {
+  watch(job);
   const response = await fetch(job.url, { signal: job.controller.signal, priority: "low" });
   if (!response.ok || !response.body) throw new Error("Video unavailable");
   job.total = Number(response.headers.get("content-length"));
@@ -67,8 +100,10 @@ async function download(job: Job) {
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
+    watch(job);
     parts.push(value);
     job.received += value.byteLength;
   }
+  if (job.total && job.received < job.total) throw new Error("Video incomplete");
   job.blob = new Blob(parts, { type: "video/mp4" });
 }

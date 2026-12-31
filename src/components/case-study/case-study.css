@@ -122,3 +122,6 @@ html[data-theme="light"] .case-study__next { border-color:rgba(255,255,255,.12);
 html[data-theme="light"] .case-study__next p { color:rgba(255,255,255,.55); }
 html[data-theme="light"] .case-study__next a { border-color:rgba(255,255,255,.24); }
 html[data-theme="light"] .case-study__next a > span:last-child { border-color:rgba(255,255,255,.3); }
+@media (max-width: 767px) {
+  .case-study-page p { text-wrap: pretty; }
+}

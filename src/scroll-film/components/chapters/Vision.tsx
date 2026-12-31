@@ -79,16 +79,16 @@ export default function Vision({ reduced }: { reduced: boolean }) {
       .fromTo(q(".v-node"), { scale: 0 }, { scale: 1, duration: 0.25, stagger: 0.14, ease: "back.out(3)" }, 3.05)
       // the first of them steps forward
       .to(q(".v-brand:not(.is-lead), .v-line, .v-node, .v-eyebrow"), { opacity: 0, duration: 0.4 }, 4.05)
-      // Blend into Coolmix's black backdrop while the shared logo lands.
-      .to(q(".v-glow"), { opacity: 0, duration: 0.95, ease: "power2.inOut" }, 4.0)
-      .to(stage, { backgroundColor: "#000000", duration: 0.95, ease: "power2.inOut" }, 4.0)
+      // Clear the mobile cards and glow before the shared logo leaves its card.
+      .to(q(".v-glow"), { opacity: 0, duration: mobile ? 0.4 : 0.95, ease: "power2.inOut" }, 4.0)
+      .to(stage, { backgroundColor: "#000000", duration: mobile ? 0.4 : 0.95, ease: "power2.inOut" }, 4.0)
       .to(logo, {
         x: () => landing().x,
         y: () => landing().y,
         scale: () => landing().scale,
-        duration: 0.95,
+        duration: mobile ? 0.45 : 0.95,
         ease: "power2.inOut",
-      }, 4.0);
+      }, mobile ? 4.5 : 4.0);
   };
 
   return (

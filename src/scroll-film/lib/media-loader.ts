@@ -33,11 +33,6 @@ export function filmPoster(name: string) {
   return isPortrait(name) ? `/media/scrub/poster-v1/${FILM_FILES[name]}.webp` : `/media/${name}-poster.jpg`;
 }
 
-/** Phones, touch tablets and slow connections show a film while it downloads. */
-export function prefersProgressive() {
-  return window.matchMedia("(pointer: coarse)").matches || preferSmallVideo(getConnection());
-}
-
 /** Compatibility alias for callers that select a scrub source. */
 export function mobileScrubSource(name: string) {
   return videoSource(name);

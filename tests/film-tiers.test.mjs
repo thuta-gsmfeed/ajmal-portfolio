@@ -10,9 +10,9 @@ const source = ts.transpileModule(await readFile(new URL("../src/scroll-film/lib
 const settle = () => new Promise(resolve => setImmediate(resolve));
 /** Files are 1000 bytes; send() delivers bytes after some fake milliseconds. */
 function harness() {
-  const exports = {}, requests = [], clock = { now: 0 };
+  const exports = {}, requests = [], clock = { now: 0 }, timers = new Set();
   vm.runInNewContext(source, {
-    exports, AbortController, Blob, performance: { now: () => clock.now },
+    exports, setTimeout: (run, ms) => { const timer = { run, at: clock.now + ms }; timers.add(timer); return timer; }, clearTimeout: timer => timers.delete(timer), AbortController, Blob, performance: { now: () => clock.now },
     fetch: async (url, { signal }) => {
       let controller;
       const body = new ReadableStream({ start: c => { controller = c; } });
@@ -22,7 +22,8 @@ function harness() {
       return { ok: true, body, headers: { get: () => "1000" } };
     },
   });
-  return { ...exports, requests, urls: () => requests.map(request => request.url) };
+  const wait = async ms => { clock.now += ms; for (const timer of [...timers]) if (timer.at <= clock.now) { timers.delete(timer); timer.run(); } for (let i = 0; i < 4; i++) await settle(); };
+  return { ...exports, requests, wait, urls: () => requests.map(request => request.url) };
 }
 
 test("films download once each, one at a time and in order", async () => {
@@ -55,10 +56,33 @@ test("a film streaming on screen holds back the next download", async () => {
   app.reserveConnection(video, false); await settle();
   assert.deepEqual(app.urls(), ["/a"]);
 });
-test("a failed download does not hold up the others and can be retried", async () => {
+test("a failed download does not hold up the others and is tried again", async () => {
   const app = harness(); app.prefetchFilm("/a"); app.prefetchFilm("/b"); await settle();
   app.requests[0].fail(); await settle(); await settle();
-  await app.requests[1].send(1000, 10, true); await settle();
-  app.prefetchFilm("/a"); await settle();
+  await app.requests[1].send(1000, 10, true); await settle(); await settle();
   assert.deepEqual(app.urls(), ["/a", "/b", "/a"]);
+  await app.requests[2].send(1000, 10, true);
+  assert.equal((await app.takeFilm("/a")).size, 1000);
+});
+test("a silent connection is given up and the film is downloaded again", async () => {
+  const app = harness(); app.prefetchFilm("/a"); await settle();
+  await app.requests[0].send(500, 100);
+  await app.wait(5000); assert.equal(app.requests.length, 1, "slow is not dead");
+  await app.wait(1500); assert.equal(app.requests[0].signal.aborted, true);
+  assert.deepEqual(app.urls(), ["/a", "/a"]);
+});
+test("after the browser returns, a dead download restarts quickly and lost films come back", async () => {
+  const app = harness(); app.prefetchFilm("/a"); await settle();
+  app.resumeDownloads(); await app.wait(2100);
+  assert.deepEqual(app.urls(), ["/a", "/a"]);
+  await app.wait(6100); await app.wait(6100);
+  const given = app.urls().length;
+  await app.wait(60000); assert.equal(app.urls().length, given, "no endless retries while offline");
+  app.resumeDownloads(); await settle();
+  assert.equal(app.urls().length, given + 1);
+});
+test("a cut-off download is never handed over as a whole film", async () => {
+  const app = harness(); app.prefetchFilm("/a"); await settle();
+  await app.requests[0].send(400, 100, true); await settle();
+  assert.equal(await app.takeFilm("/a"), undefined);
 });

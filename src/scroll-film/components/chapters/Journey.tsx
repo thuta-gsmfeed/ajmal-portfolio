@@ -240,8 +240,8 @@ export default function Journey({ reduced }: { reduced: boolean }) {
         <p className="font-display text-[clamp(46px,8.4vw,170px)] leading-[0.94] max-md:hidden">
           <Lines lines={["Thousands of Kilometers,", <em key="p" className="text-ember">One Promise</em>]} />
         </p>
-        <p className="font-display text-[clamp(52px,15.5vw,84px)] leading-[0.94] md:hidden">
-          <Lines lines={["Thousands of", "Kilometers,", <em key="p" className="text-ember">One Promise</em>]} />
+        <p className="font-display text-[clamp(30px,9vw,42px)] leading-[0.94] md:hidden">
+          <Lines lines={["Thousands of Kilometers,", <em key="p" className="text-ember">One Promise</em>]} />
         </p>
         <p className="j-eyebrow eyebrow mt-[clamp(20px,4vh,46px)] text-bone/60">
           A true story <span className="mx-2 text-ember max-md:hidden">·</span>

@@ -78,3 +78,32 @@ test("a moving scroll stays inside the downloaded part; a resting one goes to it
   ranges.length = 0;
   assert.equal(limit(12, 800), 3, "nothing downloaded yet: stay put while moving");
 });
+
+function stallHarness() {
+  const exports = {}, listeners = {}, state = { end: 0 };
+  vm.runInNewContext(source, { exports });
+  const video = { duration: 13, networkState: 2, error: null, buffered: { length: 1, start: () => 0, end: () => state.end },
+    addEventListener: (type, run) => { listeners[type] = run; }, removeEventListener: () => {} };
+  return { video, state, listeners, watch: exports.createStallWatch(video) };
+}
+test("a film is loaded again only when its frame is missing and nothing arrives", () => {
+  const { state, listeners, watch } = stallHarness();
+  for (let t = 0; t < 20000; t += 1000) { state.end += 0.1; assert.equal(watch.stalled(false, t), false, "slow is not stalled"); }
+  assert.equal(watch.stalled(false, 21500), false);
+  assert.equal(watch.stalled(false, 22100), true);
+  assert.equal(watch.stalled(false, 26000), false, "wait longer before each further attempt");
+  assert.equal(watch.stalled(false, 28200), true);
+  listeners.seeked(); assert.equal(watch.stalled(false, 60000), false, "a finished seek is progress");
+  for (let t = 60000; t < 90000; t += 1000) assert.equal(watch.stalled(true, t), false, "the wanted frame is showing");
+});
+test("back from the background, an unfinished silent download is noticed within two seconds", () => {
+  const { video, state, listeners, watch } = stallHarness();
+  state.end = 6; watch.stalled(true, 0); watch.hurry();
+  assert.equal(watch.stalled(true, 90000), false);
+  state.end = 7; assert.equal(watch.stalled(true, 91500), false, "leftover data may still drain in");
+  listeners.seeked(); assert.equal(watch.stalled(true, 93600), true, "even though frames already here still show");
+  const whole = stallHarness(); whole.state.end = 13; whole.watch.stalled(true, 0); whole.watch.hurry();
+  for (let t = 90000; t < 99000; t += 500) assert.equal(whole.watch.stalled(true, t), false, "a complete film is left alone");
+  video.error = {}; watch.rest(); assert.equal(watch.stalled(false, 100000), false);
+  assert.equal(watch.stalled(false, 102000), true, "a broken film is replaced soon");
+});

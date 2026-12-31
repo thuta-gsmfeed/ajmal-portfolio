@@ -9,6 +9,8 @@ import { Product, products } from "@/data/content";
 import { useTouchDevice } from "@/scroll-film/lib/hooks";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
+const keepClosingWords = (text: string) => text.replace(/ (\S+)\s*$/, "\u00a0$1");
+
 export function CaseStudyPage({ product }: { product: Product }) {
   const [shared, setShared] = useState(false);
   const heroVideo = useRef<HTMLVideoElement>(null);
@@ -71,7 +73,7 @@ export function CaseStudyPage({ product }: { product: Product }) {
           <div className="case-study__hero-copy">
             <motion.p initial={reducedMotion ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="eyebrow">{product.category}</motion.p>
             <motion.h1 initial={reducedMotion ? false : { opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28, duration: 0.85, ease: [0.22, 1, 0.36, 1] }} className="case-study__hero-title mt-7">{product.name}</motion.h1>
-            <motion.p initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42, duration: 0.75 }} className="case-study__hero-tagline mt-8 text-white/80">{product.tagline}</motion.p>
+            <motion.p initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42, duration: 0.75 }} className="case-study__hero-tagline mt-8 text-white/80">{keepClosingWords(product.tagline)}</motion.p>
           </div>
         </div>
       </section>
@@ -79,9 +81,9 @@ export function CaseStudyPage({ product }: { product: Product }) {
       <section className="case-study__metrics section-light border-y border-black/10 py-16 md:py-24">
         <div className="case-study__metric-grid container grid gap-8">
           {product.metrics.map((metric, index) => (
-            <motion.div key={metric.label} initial={reducedMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.45 }} transition={{ delay: index * 0.08, duration: 0.65 }} className="border-l border-cyan-700/35 pl-5">
+            <motion.div key={keepClosingWords(metric.label)} initial={reducedMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.45 }} transition={{ delay: index * 0.08, duration: 0.65 }} className="border-l border-cyan-700/35 pl-5">
               <strong className="case-study__metric block font-medium text-cyan-800">{metric.value}</strong>
-              <span className="mt-3 block font-mono text-sm uppercase tracking-[.12em] text-black/45">{metric.label}</span>
+              <span className="mt-3 block font-mono text-sm uppercase tracking-[.12em] text-black/45">{keepClosingWords(metric.label)}</span>
             </motion.div>
           ))}
         </div>
@@ -95,9 +97,9 @@ export function CaseStudyPage({ product }: { product: Product }) {
             <a href={product.url} target="_blank" rel="noreferrer" className="pill mt-9">Visit {product.name}<ArrowUpRight size={16} /></a>
           </div>
           <div>
-            <p className="case-study__lead font-normal text-white/86">{product.description}</p>
+            <p className="case-study__lead font-normal text-white/86">{keepClosingWords(product.description)}</p>
             <div className="case-study__details mt-10 space-y-7 border-t border-white/10 pt-9 text-white/58">
-              {product.details.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {product.details.map((paragraph) => <p key={keepClosingWords(paragraph)}>{keepClosingWords(paragraph)}</p>)}
             </div>
 
           </div>
