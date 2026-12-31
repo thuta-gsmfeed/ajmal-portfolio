@@ -539,9 +539,7 @@ button:focus-visible {
 @media (max-width: 767px) {
   .f-name .f-name-line { display: block; }
   #journey .j-film,
-  #founder .f-media,
-  #coolmix .p-handoff,
-  #logistics .l-media {
+  #founder .f-media {
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
   }

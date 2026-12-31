@@ -9,8 +9,7 @@ const whole = "iw:ih:0:0", centered = "810:1080:(iw-ow)/2:0";
 const clips = {
   journey: { source: "journey-vertical-original.mp4", crop: whole, crf: "18", video: "phone-v3/journey", still: "poster-v1/journey" },
   founder: { source: "mobile-originals/founder.mp4", crop: whole, crf: "20", video: "phone-v4/founder", still: "poster-v2/founder" },
-  truck: { source: "mobile-originals/truck.mp4", crop: whole, crf: "20", video: "phone-v4/truck", still: "poster-v2/truck" },
-  "truck-tablet": { source: "truck-original.mp4", crop: centered, crf: "19", video: "phone-v3/truck", still: "poster-v1/truck" },
+  truck: { source: "truck-original.mp4", crop: centered, crf: "19", video: "phone-v3/truck", still: "poster-v1/truck" },
   yachts: { source: "yacht-company-m.mp4", crop: centered, crf: "18", video: "phone-v3/yachts", still: "poster-v1/yachts" },
 };
 for (const directory of ["phone-v3", "phone-v4", "poster-v1", "poster-v2"]) mkdirSync(`public/media/scrub/${directory}`, { recursive: true });

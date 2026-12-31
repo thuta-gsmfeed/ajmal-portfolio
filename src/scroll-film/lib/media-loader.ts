@@ -17,11 +17,11 @@ export const PHONE_QUERY = "(max-width: 767px)";
 // exactly the pixels in their 810x1080 crops, so portrait tablets use those.
 export const PORTRAIT_SCRUB_QUERY = "(max-aspect-ratio: 3/4)";
 type Film = { src: string; poster: string };
-// Founder and Truck are delivery copies of public/media/mobile-originals.
+// Founder uses the supplied vertical edit; Truck retains its previous mobile edition.
 const PHONE_FILMS: Record<string, Film> = {
   journey: { src: "/media/scrub/phone-v3/journey.mp4", poster: "/media/scrub/poster-v1/journey.webp" },
   founder: { src: "/media/scrub/phone-v4/founder.mp4", poster: "/media/scrub/poster-v2/founder.webp" },
-  "truck-v4": { src: "/media/scrub/phone-v4/truck.mp4", poster: "/media/scrub/poster-v2/truck.webp" },
+  "truck-v4": { src: "/media/scrub/phone-v3/truck.mp4", poster: "/media/scrub/poster-v1/truck.webp" },
 };
 const PORTRAIT_FILMS: Record<string, Film> = {
   "truck-v4": { src: "/media/scrub/phone-v3/truck.mp4", poster: "/media/scrub/poster-v1/truck.webp" },

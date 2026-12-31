@@ -56,12 +56,12 @@ export default function Logistics({ reduced }: { reduced: boolean }) {
       onProgress={(s) => film.current?.seek(timeAt(s))}
       stageClassName="!bg-black"
     >
-      <div className="l-media absolute inset-0 max-md:bottom-auto max-md:h-[65svh]">
+      <div className="l-media absolute inset-0">
         <ScrubVideo ref={film} name="truck-v4" className="absolute inset-0 h-full w-full" mobilePosition="50% 50%" />
       </div>
-      <div className="l-scrim absolute inset-0 bg-[linear-gradient(0deg,rgba(6,6,6,.86)_0%,rgba(6,6,6,.4)_30%,rgba(6,6,6,0)_56%)] max-md:hidden" />
+      <div className="l-scrim absolute inset-0 bg-[linear-gradient(0deg,rgba(6,6,6,.86)_0%,rgba(6,6,6,.4)_30%,rgba(6,6,6,0)_56%)]" />
 
-      <div className="absolute bottom-[11vh] left-[calc(var(--pad)+1.6vw)] flex gap-[clamp(16px,1.6vw,30px)] max-md:inset-x-5 max-md:bottom-auto max-md:top-[67svh]">
+      <div className="absolute bottom-[11vh] left-[calc(var(--pad)+1.6vw)] flex gap-[clamp(16px,1.6vw,30px)] max-md:inset-x-5 max-md:bottom-[9svh]">
         <span className="l-rule block w-px shrink-0 origin-top bg-coolmix" />
         <div>
           <p className="l-eyebrow eyebrow mb-[1.4em] text-bone/70">{LOGISTICS.eyebrow}</p>
