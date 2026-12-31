@@ -36,8 +36,8 @@ canvas{position:absolute;touch-action:pan-y;-webkit-mask-image:linear-gradient(9
 #city{position:absolute;left:0;top:0;width:236px;padding:14px 16px;border-radius:14px;background:#0d0f15;border:1px solid #2b3040;pointer-events:none;transition:opacity .3s}
 #city .r{display:flex;justify-content:space-between;align-items:center}#city b{font-weight:600;font-size:16px}#city time{color:#9aa2b3;font-size:13px}#city p{font-size:14px;margin-top:8px}
 #fit{position:absolute;left:50%;top:50%;width:900px;height:820px;transform-origin:0 0;pointer-events:none}
-#win{position:absolute;inset:0;border-radius:24px;padding:1.5px;background:radial-gradient(420px circle at var(--mx,72%) var(--my,0%),#5f82ff,#a26bff 38%,#252a36 78%);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;opacity:0;transform:translateY(120px) translateZ(-420px) rotateX(16deg);pointer-events:none;will-change:transform}
-#win.show{opacity:1;pointer-events:auto;transform:rotateY(-9deg) rotateX(3deg)}
+#win{position:absolute;inset:0;border-radius:24px;padding:1.5px;background:radial-gradient(420px circle at var(--mx,72%) var(--my,0%),#5f82ff,#a26bff 38%,#252a36 78%);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,visibility 0s .5s;opacity:0;visibility:hidden;transform:translateY(120px) translateZ(-420px) rotateX(16deg);pointer-events:none;will-change:transform}
+#win.show{opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto;transform:rotateY(-9deg) rotateX(3deg)}
 #win.show.near{transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition-duration:.35s}
 #app{position:relative;height:100%;border-radius:22.5px;background:#08090c;overflow:hidden}
 #app:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(320px circle at var(--mx,72%) var(--my,0%),rgba(104,134,255,.11),transparent)}
@@ -119,7 +119,7 @@ function size(){const r=host.getBoundingClientRect(),d=Math.min(devicePixelRatio
   const width=Math.round(W*d),height=Math.round(H*d);
   if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height}
   cv.style.left=`${-ext}px`;cv.style.top='0';cv.style.width=`${W}px`;cv.style.height=`${H}px`;g.setTransform(d,0,0,d,0,0);
-  const dw=small.matches?560:900,dh=small.matches?620:820,k=Math.min(r.width*(small.matches?.93:.99)/dw,(r.height-(small.matches?24:64))/dh);fit.style.transform=`scale(${k}) translate(-50%,-50%)`;cv.ext=ext;
+  const dw=small.matches?560:900,dh=small.matches?620:820,bw=small.matches?r.width:Math.min(r.width*1.08,innerWidth*.48,innerHeight*.86,765),bh=small.matches?r.height:Math.min(innerHeight*.79,700),k=Math.min(bw*(small.matches?.93:.99)/dw,(bh-(small.matches?24:64))/dh);fit.style.transform=`scale(${k}) translate(-50%,-50%)`;cv.ext=ext;
   draw();kick()}
 function draw(t){
   if(!seen||document.hidden||step>0||cv.sw<=0||H<=0)return;
@@ -195,7 +195,7 @@ const PLAY={0:()=>{},
  3:ok=>(async()=>{F.forEach(e=>e.value='');prev();await sleep(450);for(const[e,s]of[[F[0],'iPhone 15 Pro'],[F[1],'256GB'],[F[2],'Graphite'],[F[3],'400'],[F[4],'412']]){await typeIn(e,s,ok,prev);if(!ok())return;await sleep(110)}await sleep(500);if(ok())posted(true)})(),
  4:ok=>(async()=>{tool='';for(const k of['imei','vat','alert','calc']){if(!ok())return;open(k);await sleep(k==='calc'?0:3400)}})()};
 search();prev();open('imei');
-function show(i){const unchanged=i===step;step=i;host.classList.toggle('gf-globe',i===0);win.classList.toggle('show',i>0);win.style.opacity=i>0?'1':'0';win.style.visibility=i>0?'visible':'hidden';cv.hidden=i>0;cv.style.transition='opacity 900ms ease, transform 1200ms ease';cv.style.opacity=i>0?'0':'1';cv.style.transform=i>0?'translateX(-12%) scale(.92)':'';cityBox.style.visibility=i>0?'hidden':'';cv.classList.toggle('grab',!i);cv.style.pointerEvents=i?'none':'';for(let k=1;k<5;k++){const v=$('#v'+k);v.classList.toggle('on',k===i);v.classList.toggle('past',k<i)}
+function show(i){const unchanged=i===step;step=i;win.classList.toggle('show',i>0);cv.style.transition='opacity 500ms ease, transform 900ms ease';cv.style.opacity=i>0?'0':'1';cv.style.transform=i>0?'translateX(-12%) scale(.92)':'';if(i>0)cityBox.style.opacity=0;cv.classList.toggle('grab',!i);cv.style.pointerEvents=i?'none':'';for(let k=1;k<5;k++){const v=$('#v'+k);v.classList.toggle('on',k===i);v.classList.toggle('past',k<i)}
   if(unchanged){kick();return;}
   $$('#rail [data-go]').forEach(b=>b.classList.toggle('on',+b.dataset.go===i));if(i>0&&!touched[i])auto(ok=>PLAY[i](ok));else job++;if(!i)city(sel,true);kick()}
 /* ---------- text: words light up while scrolling, underlined words control the demo ---------- */

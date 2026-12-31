@@ -149,7 +149,7 @@ export default function Journey({ reduced }: { reduced: boolean }) {
         .fromTo(
           words,
           { opacity: 0, y: mobile ? 8 : 14 },
-          { opacity: 1, y: 0, duration: 0.1 * reveal, ease: "power2.out", stagger: (0.3 * reveal) / words.length },
+          { opacity: 1, y: 0, duration: mobile ? 0.01 : 0.1 * reveal, ease: "power2.out", stagger: mobile ? 0 : (0.3 * reveal) / words.length },
           a + 0.04 * reveal,
         )
         .set(el, { opacity: 0 }, b);
@@ -223,9 +223,9 @@ export default function Journey({ reduced }: { reduced: boolean }) {
         <Starfield state={stars} active={sky} />
       </div>
       {/* the film */}
-      <div data-depth="22" className="j-film absolute inset-0 opacity-0 will-change-transform max-md:top-[80px] max-md:bottom-auto max-md:h-[65svh]">
+      <div data-depth="22" className="j-film absolute inset-0 opacity-0 will-change-transform max-md:top-0 max-md:bottom-auto max-md:h-[65svh]">
         <ScrubVideo ref={film} name="journey" mobilePosition="50% 0%" className="absolute inset-0 h-full w-full" />
-        <div className="j-scrim absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,6,.78)_0%,rgba(6,6,6,.36)_34%,rgba(6,6,6,0)_60%)] max-md:bg-[linear-gradient(0deg,#060606_0%,rgba(6,6,6,0)_34%)]" />
+        <div className="j-scrim absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,6,.78)_0%,rgba(6,6,6,.36)_34%,rgba(6,6,6,0)_60%)] max-md:bg-[linear-gradient(0deg,#060606_0%,rgba(6,6,6,0)_16%)]" />
       </div>
 
       {/* letterbox */}

@@ -62,23 +62,27 @@ export default function Network({ reduced }: { reduced: boolean }) {
     const container = section.current;
     const context = gsap.context(() => {
       const mobile = window.matchMedia("(max-width: 860px)").matches;
-      // Keep mobile panels within the viewport during the handoff.
+      const logo = container.querySelector(".n-outgoing-logo");
+      const panels = container.querySelectorAll(".gf-copy, .gf-stage");
       const entrance = gsap.timeline({
         scrollTrigger: {
           trigger: container, start: "top top",
-          end: () => `+=${window.innerHeight * (mobile ? 0.35 : 0.9)}`,
-          scrub: 0.8, invalidateOnRefresh: true,
+          end: () => `+=${window.innerHeight * (mobile ? 0.6 : 0.9)}`,
+          scrub: 0.45, invalidateOnRefresh: true,
         },
       });
-      entrance.fromTo(container.querySelector(".n-outgoing-logo"), { x: 0 },
-        { x: () => -window.innerWidth, duration: 1, ease: "sine.inOut" }, 0)
-        .set(container.querySelector(".n-outgoing-logo"), { autoAlpha: 1 }, 0)
-        .to(container.querySelector(".n-outgoing-logo"), { autoAlpha: 0, duration: 0.1 }, 0.9)
-        .fromTo(container.querySelector(".gf-in"), { autoAlpha: mobile ? 0 : 1 }, { autoAlpha: 1, duration: mobile ? 0.55 : 0.01 }, mobile ? 0.4 : 0)
-        .fromTo(container.querySelectorAll(".gf-copy, .gf-stage"), { x: () => mobile ? 0 : window.innerWidth },
-          { x: 0, duration: 1, ease: "sine.inOut" }, 0)
-        .fromTo(container.querySelector(".n-pan-sky"), { x: 0 },
-          { x: () => -window.innerWidth * 0.3, duration: 1, ease: "sine.inOut" }, 0);
+      entrance.fromTo(container.querySelector(".n-pan-sky"), { x: 0 },
+        { x: () => -window.innerWidth * 0.3, duration: 1, ease: "sine.inOut" }, 0);
+      if (mobile) {
+        // One column: clear the logo first so it never crosses the globe.
+        entrance.fromTo(logo, { x: 0, autoAlpha: 1 },
+            { x: () => -window.innerWidth * 0.35, autoAlpha: 0, duration: 0.45, ease: "sine.in" }, 0)
+          .fromTo(container.querySelector(".gf-in"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.55, ease: "sine.out" }, 0.4)
+          .fromTo(panels, { x: () => window.innerWidth * 0.18 }, { x: 0, duration: 0.6, ease: "power2.out" }, 0.4);
+      } else {
+        entrance.fromTo(logo, { x: 0 }, { x: () => -window.innerWidth, duration: 1, ease: "sine.inOut" }, 0)
+          .fromTo(panels, { x: () => window.innerWidth }, { x: 0, duration: 1, ease: "sine.inOut" }, 0);
+      }
       const intro = document.querySelector<HTMLElement>("#gsmfeed .g-intro-background");
       const reveal = (active: boolean) => {
         container.style.visibility = active ? "visible" : "hidden";
@@ -92,36 +96,21 @@ export default function Network({ reduced }: { reduced: boolean }) {
         onRefresh: self => reveal(self.isActive),
       });
       const download = container.querySelector(".n-download-scene");
-      const downloadPanel = container.querySelector(".n-download");
-      if (downloadPanel) {
-        ScrollTrigger.create({
-          trigger: download,
-          start: "top top",
-          end: () => {
-            const next = document.getElementById("projectmix");
-            return next
-              ? next.getBoundingClientRect().top + window.scrollY + window.innerHeight * 1.4
-              : container.getBoundingClientRect().bottom + window.scrollY;
-          },
-          pin: downloadPanel,
-          pinSpacing: false,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        });
-      }
       const stage = container.querySelector(".gf-stage");
       const handoff = gsap.timeline({
         scrollTrigger: {
           trigger: download, start: "top top",
-          end: () => `+=${window.innerHeight * 0.9}`,
-          scrub: true, invalidateOnRefresh: true,
+          end: () => `+=${window.innerHeight * 0.6}`,
+          scrub: 0.3, invalidateOnRefresh: true,
           onUpdate: self => { if (stage instanceof HTMLElement) stage.style.pointerEvents = self.progress > 0.35 ? "none" : ""; },
         },
       });
+      // Overlap the two fades so the sky is never left empty between them.
       handoff.fromTo(container.querySelector(".gf-in"), { autoAlpha: 1 },
-          { autoAlpha: 0, duration: 0.3, ease: "sine.inOut" }, 0)
-        .fromTo(".n-download", { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.4, ease: "sine.inOut" }, 0.35);
+          { autoAlpha: 0, duration: 0.45, ease: "sine.inOut" }, 0)
+        .fromTo(".n-download", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.55, ease: "sine.inOut" }, 0.3)
+        .set(".n-download-content > *", { y: 48 }, 0)
+        .fromTo(".n-download-content > *", { y: 48 }, { y: 0, duration: 0.6, stagger: 0.05, ease: "power2.out" }, 0.3);
     }, container);
     return () => {
       context.revert();

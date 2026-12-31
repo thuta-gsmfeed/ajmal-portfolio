@@ -49,29 +49,48 @@
 /* The overlapping Coolmix section must not intercept the logo row's hover. */
 #coolmix { pointer-events: none; }
 #coolmix .reduced-copy { pointer-events: auto; }
+/* gsmfeed's opening overlaps the pinned yacht scene and its link. */
+#gsmfeed { pointer-events: none; }
 .v-brand-grid {
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(12px, 4svh, 40px) var(--film-gap);
 }
-@media (max-width: 599px) {
-  .v-brand-layout { width: clamp(148px, 44vw, 184px); }
-  .v-brand-grid { gap: clamp(20px, 3.5svh, 30px); }
-  .v-brand { height: 48px; justify-content: center; }
-  .v-brand-hover { justify-content: center; }
+@media (max-width: 767px) {
+  .v-brand-layout { width: min(calc(100% - 48px), 420px); }
+  .v-brand-grid { grid-template-columns: 1fr; gap: 12px; }
+  .v-brand {
+    height: clamp(88px, 13svh, 112px);
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px 20px;
+    border: 1px solid rgba(255,255,255,.045);
+    border-radius: 18px;
+    background: #191919;
+  }
+  .v-brand-hover { justify-content: center; height: 38px; }
+  .v-brand::after {
+    content: attr(data-sector);
+    color: #aaa7a1;
+    font-size: clamp(11px, 3vw, 13px);
+    line-height: 1.3;
+    text-align: center;
+  }
   .v-brand img {
     display: block;
-    width: 100%;
+    width: 180px;
+    max-width: 80%;
     height: auto;
     object-position: center;
     transform: none;
   }
   /* Balance the heavier icon/wordmarks against the wider yacht lockup. */
-  .v-brand:nth-child(1) img { width: 86%; }
-  .v-brand:nth-child(2) img { width: 94%; }
-  .v-brand:nth-child(3) img { width: 78%; }
+  .v-brand:nth-child(1) img { width: 148px; }
+  .v-brand:nth-child(2) img { width: 170px; }
+  .v-brand:nth-child(3) img { width: 136px; }
 }
 
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   :root { --pad: 24px; --film-gap: 24px; --film-content-max: 540px; }
   .v-brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -520,9 +539,18 @@ button:focus-visible {
 @media (max-width: 767px) {
   .f-name .f-name-line { display: block; }
   #journey .j-film {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
   }
+  #journey .j-beat { text-shadow: 0 2px 12px rgba(0, 0, 0, .75); }
+  #borders .b-title {
+    display: flex;
+    align-items: baseline;
+    gap: .22em;
+    white-space: nowrap;
+    font-size: clamp(40px, 12vw, 56px);
+  }
+  #borders .b-title .ln-mask { flex: 0 0 auto; }
 }
 .gsmfeed-background {
   background-image: url('/media/gsmfeed-stars.svg'),
@@ -594,18 +622,8 @@ button:focus-visible {
   }
   #projectmix .pm-side { width: var(--pm-size); margin-left: -32px; }
   #network .gf { --gf-header: 0px; }
-  #network .gf-host {
-    inset: 50% auto auto 50%;
-    width: min(108%, 48vw, 86svh, 765px);
-    height: min(79svh, 700px);
-    transform: translate(-50%, -50%);
-  }
-  #network .gf-host.gf-globe {
-    inset: 0;
-    width: auto;
-    height: auto;
-    transform: none;
-  }
+  /* One fixed host for the globe and the window; tour.js sizes the window. */
+  #network .gf-host { inset: 0; }
   #network .gf-step { display: block; min-height: 140svh; }
   #network .gf-step:first-child { min-height: 250svh; }
   #network .gf-copy {
@@ -680,8 +698,10 @@ button:focus-visible {
   #network .gf-copy { position: relative; top: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #network .n-download { position: relative; }
-  #projectmix { margin-top: -100svh; visibility: hidden; }
+  /* Sticky, not script-pinned, so touch scrolling cannot shake it. It stays
+     put until Projectmix has covered the screen. */
+  #network .n-download { position: sticky; top: 0; }
+  #projectmix { margin-top: -200svh; visibility: hidden; }
   .pm-transition {
     display: block;
     position: sticky;
@@ -694,12 +714,17 @@ button:focus-visible {
     visibility: hidden;
     opacity: 0;
   }
+  /* A soft disc grown by transform alone; animating a mask repaints each frame. */
   .pm-transition-wash {
     position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 50% 44%, #fff 0%, #faf8ff 58%, #f5f7ff 83%, #fff 100%);
-    -webkit-mask-image: radial-gradient(circle farthest-corner at center, #000 calc(var(--pm-reveal, 0%) - 24%), transparent var(--pm-reveal, 0%));
-    mask-image: radial-gradient(circle farthest-corner at center, #000 calc(var(--pm-reveal, 0%) - 24%), transparent var(--pm-reveal, 0%));
+    top: 50%;
+    left: 50%;
+    width: 100vmax;
+    height: 100vmax;
+    margin: -50vmax 0 0 -50vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, #fff 58%, rgba(255, 255, 255, 0) 100%);
+    will-change: transform;
   }
   .pm-transition-center {
     position: absolute;
@@ -720,11 +745,12 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #network .n-download-scene { margin-top: -100svh; }
+  #network .n-download-scene { margin-top: -100svh; height: 300svh; }
   #network .n-download { height: 100svh; }
 }
 
 @media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+  #projectmix .pm-brand { min-height: 260svh; }
   #projectmix .pm-step { min-height: 200svh; display: block; }
   #projectmix .pm-step .pm-copy { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 }
@@ -741,8 +767,10 @@ button:focus-visible {
 
 /* Cover Safari's expanding viewport throughout the final scene and footer. */
 @media (max-width: 767px) {
-  #borders .stage { height: 100svh; background: #060606; }
-  #projectmix::after { display: none; }
+  #borders .stage { height: 100lvh; background: #060606; }
+  /* The globe scene covers the largest viewport, so this white is only seen
+     through its dissolve. */
+  #projectmix::after { height: 100lvh; }
   #contact {
     padding-top: max(80px, env(safe-area-inset-top));
     padding-bottom: max(24px, env(safe-area-inset-bottom));

@@ -57,8 +57,8 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       .to(q(".y-copy"), { opacity: 0, duration: 0.35 }, 5.7)
       .to(q(".y-intro-shade"), { opacity: 1, duration: 0.5 }, 5.65)
       .fromTo(q(".y-exit-link"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 6.05)
-      .to(q(".y-exit-link"), { autoAlpha: 0, duration: 0.35, ease: "sine.inOut" }, 6.45)
-      .fromTo(q(".y-white-handoff"), { opacity: 0 }, { opacity: 1, duration: 0.75, ease: "sine.inOut" }, 6.25);
+      // gsmfeed draws the white handoff over this still-pinned scene.
+      .to(q(".y-exit-link"), { autoAlpha: 0, duration: 0.2, ease: "sine.inOut" }, 6.5);
   };
 
   return (
@@ -115,7 +115,6 @@ export default function Yachts({ reduced }: { reduced: boolean }) {
       <div className="y-exit-link invisible absolute inset-0 z-20 flex items-center justify-center px-5">
         <a href={YACHTS.url} target="_blank" rel="noopener noreferrer" aria-label="Open Dubai Marina Yachts in a new tab" className="cursor-pointer pointer-events-auto px-3 py-3 text-center text-[clamp(14px,1.35vw,21px)] font-medium tracking-[0.08em] text-white  transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{YACHTS.urlLabel}</a>
       </div>
-      <div aria-hidden="true" className="y-white-handoff pointer-events-none absolute inset-0 z-30 bg-white opacity-0" />
     </Chapter>
   );
 }

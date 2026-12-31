@@ -27,7 +27,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
     tl.set(stage, { backgroundColor: "transparent" }, 0);
     if (mobile) {
       // Keep the dissolve on the viewport rather than exposing a section seam.
-      tl.set(stage, { position: "fixed", top: 0, left: 0, width: "100%", height: "100svh" }, 0);
+      tl.set(stage, { position: "fixed", top: 0, left: 0, width: "100%", height: "100lvh" }, 0);
     }
     tl.fromTo(q(".b-surface"), { opacity: 0 },
       { opacity: 1, duration: 0.6, ease: "sine.inOut" }, 0);
@@ -55,7 +55,7 @@ export default function Borders({ reduced }: { reduced: boolean }) {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-y-0 left-[calc(var(--pad)+1.6vw)] flex w-[min(40vw,620px)] flex-col justify-center max-md:inset-x-5 max-md:bottom-[8svh] max-md:top-[54svh] max-md:h-auto max-md:w-auto max-md:justify-center">
+      <div className="pointer-events-none absolute inset-y-0 left-[calc(var(--pad)+1.6vw)] flex w-[min(40vw,620px)] flex-col justify-center max-md:inset-x-5 max-md:bottom-auto max-md:top-[54svh] max-md:h-[38svh] max-md:w-auto max-md:justify-center">
         <h2 className="b-title font-display text-[clamp(46px,6.8vw,136px)] leading-[0.93] max-md:text-[clamp(40px,12vw,56px)]">
           <Lines lines={[BORDERS.title[0], <em key="b" className="text-ember">{BORDERS.title[1]}</em>]} />
         </h2>

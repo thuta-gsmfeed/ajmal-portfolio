@@ -58,6 +58,7 @@ export default function Vision({ reduced }: { reduced: boolean }) {
       };
       return destination;
     };
+    if (mobile) tl.to(q(".v-brand"), { backgroundColor: "transparent", borderColor: "transparent", duration: 0.35 }, 4.0);
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.inOut" }, 0.05)
       .fromTo(q(".v-glow"), { opacity: 1 }, { opacity: 0.35, duration: 2 }, 0.4)
       .fromTo(q(".v-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.5, stagger: 0.12, ease: "power4.out" }, 0.85)
@@ -101,7 +102,7 @@ export default function Vision({ reduced }: { reduced: boolean }) {
       <div className="v-body absolute inset-0 flex flex-col items-center justify-center gap-[1.1em] px-6 text-center opacity-0">
         {VISION.body.map((p) => (
           <p key={p} className="font-display max-w-[30ch] text-[clamp(22px,2.7vw,48px)] leading-[1.16] max-md:max-w-[24ch]">
-            <Words text={p} />
+            <Words text={p.replace(/long-term growth/g, "long-term\u00a0growth")} />
           </p>
         ))}
       </div>
@@ -116,16 +117,16 @@ export default function Vision({ reduced }: { reduced: boolean }) {
             ))}
           </div>
           <ul className="v-brand-grid grid items-center justify-items-center [transform-style:preserve-3d]">
-            <li className="v-brand is-lead relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+            <li data-sector="Apple wholesale & distribution" className="v-brand is-lead relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
               <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/coolmix-supplied-white.svg" alt="coolmix" loading="lazy" className="h-[clamp(37px,4.8vw,82px)] w-full scale-[0.8] object-contain" /></div>
             </li>
-            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+            <li data-sector="Business management software" className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
               <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/projectmix-supplied-white.svg" alt="projectmix" loading="lazy" className="h-[clamp(32px,3.9vw,68px)] w-full scale-[0.8] object-contain" /></div>
             </li>
-            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+            <li data-sector="Global trading network" className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
               <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/gsmfeed-supplied-white.svg" alt="gsmfeed" loading="lazy" className="h-[clamp(26px,3.2vw,56px)] w-[85%] scale-[0.8] object-contain" /></div>
             </li>
-            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+            <li data-sector="Yacht experiences in Dubai" className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
               <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="brightness-0 invert h-[clamp(25px,3vw,51px)] w-full scale-[0.8] object-contain" /></div>
             </li>
           </ul>

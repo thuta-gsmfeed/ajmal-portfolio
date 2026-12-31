@@ -34,9 +34,13 @@ export default function Hud({ reduced }: { reduced: boolean }) {
       const projectmix = document.getElementById("projectmix");
       const borders = document.getElementById("borders");
       // Match the visible surfaces, independently of the rail's later landing points.
-      const onProjectmix = !!projectmix && projectmix.getBoundingClientRect().top <= -(reduced ? 0 : window.innerHeight * 0.6);
+      const onProjectmix = !!projectmix && projectmix.getBoundingClientRect().top <= -(reduced ? 0 : window.innerHeight * 0.44);
       const onBorders = !!borders && borders.getBoundingClientRect().top <= -(reduced ? 0 : window.innerHeight * 0.3);
-      const nextDark = (!!contact && contact.getBoundingClientRect().top <= 60) || (onProjectmix && !onBorders);
+      // gsmfeed opens on a brief white screen before its logo pulls back.
+      const intro = document.getElementById("gsmfeed");
+      const introTop = intro ? -intro.getBoundingClientRect().top / window.innerHeight : 0;
+      const onWhiteIntro = !reduced && introTop > 0.55 && introTop < 0.85;
+      const nextDark = onWhiteIntro || (!!contact && contact.getBoundingClientRect().top <= 60) || (onProjectmix && !onBorders);
       if (nextDark !== logoIsDark) { logoIsDark = nextDark; setDarkLogo(nextDark); }
       const max = document.documentElement.scrollHeight - window.innerHeight;
       let idx = 0;
