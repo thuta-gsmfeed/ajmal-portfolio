@@ -15,3 +15,9 @@
 /media/scrub/phone-v3/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+/media/scrub/poster-v2/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/media/scrub/phone-v4/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

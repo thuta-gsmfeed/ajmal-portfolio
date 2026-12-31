@@ -19,7 +19,7 @@ test("narrow phones use cropped short-GOP footage with the existing focal positi
   vm.runInNewContext(source, { exports, require: () => ({ getConnection: () => ({}), preferSmallVideo: () => false }), document: { createElement: () => ({ canPlayType: () => "probably" }) }, window: { matchMedia: () => ({ matches: true }) } });
   for (const [name, file] of Object.entries({ founder: "founder", "truck-v4": "truck", "yacht-company": "yachts" })) {
     const selected = exports.mobileScrubSource(name);
-    assert.equal(selected, `/media/scrub/phone-v3/${file}.mp4`);
+    assert.equal(selected, `/media/scrub/${name === "yacht-company" ? "phone-v3" : "phone-v4"}/${file}.mp4`);
     await access(new URL(`../public${selected}`, import.meta.url));
   }
   assert.equal(exports.mobileScrubSource("journey"), "/media/scrub/phone-v3/journey.mp4");

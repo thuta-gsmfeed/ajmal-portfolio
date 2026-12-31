@@ -121,6 +121,7 @@ export const FOOTER = {
   body: "Whether you’re looking to grow your business, embrace automation, or explore new opportunities,",
   closing: "Gholzad.com is here to help.",
   social: [
+    { label: "Email", href: "mailto:ajmal@gholzad.com" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/ajmal-gholzad/" },
     { label: "Instagram", href: "https://www.instagram.com/ajmalglobal/" },
   ],

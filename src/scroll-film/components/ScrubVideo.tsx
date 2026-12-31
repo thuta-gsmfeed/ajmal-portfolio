@@ -2,10 +2,10 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
-import { croppedQuery, filmPoster, videoSource } from "@/scroll-film/lib/media-loader";
+import { PHONE_QUERY, PORTRAIT_SCRUB_QUERY, filmPoster, videoSource } from "@/scroll-film/lib/media-loader";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
 import { getConnection } from "@/scroll-film/lib/connection";
-import { forgetFilm, prefetchFilm, reserveConnection, resumeDownloads, takeFilm } from "@/scroll-film/lib/film-tiers";
+import { filmReady, forgetFilm, prefetchFilm, reserveConnection, resumeDownloads, takeFilm } from "@/scroll-film/lib/film-tiers";
 import { createStallWatch, createVideoScrubber, withinBuffer } from "@/scroll-film/lib/video-scrubber";
 
 export type ScrubHandle = {
@@ -38,9 +38,23 @@ function prime(video: HTMLVideoElement | null) {
   const pause = () => {
     primedSources.set(video, source);
     if (video.dataset.chapterPlayback !== "auto") video.pause();
+    video.playbackRate = 1;
   };
   video.addEventListener("playing", pause, { once: true });
+  // Slowly, so that the picture does not move before it is paused again.
+  video.playbackRate = 0.25;
   video.play().then(pause).catch(() => {}).finally(() => video.removeEventListener("playing", pause));
+}
+
+/** The picture on screen, to stand in while the same film is loaded again. */
+function snapshot(video: HTMLVideoElement) {
+  if (video.readyState < 2 || !video.videoWidth) return undefined;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext("2d")?.drawImage(video, 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.92);
+  } catch { return undefined; }
 }
 
 /** Follow the media time of the frame actually on screen, where supported. */
@@ -69,6 +83,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   const target = useRef(0);
   const near = useRef(false);
   const reload = useRef(() => {});
+  const painted = useRef(false);
   const [poster, setPoster] = useState<string | undefined>();
   const [src, setSrc] = useState<string | null>(null);
   const [pos, setPos] = useState(position);
@@ -86,15 +101,15 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const mobile = window.matchMedia("(max-width: 767px)");
-    const cropped = window.matchMedia(croppedQuery(name));
+    const mobile = window.matchMedia(PHONE_QUERY);
+    const portrait = window.matchMedia(PORTRAIT_SCRUB_QUERY);
+    let source = "", held: string | undefined;
     let attached = false, disposed = false;
     let prepared: { src: string; release: () => void } | undefined;
     let request: AbortController | undefined;
 
     const release = () => { request?.abort(); prepared?.release(); prepared = undefined; };
     const prepare = async () => {
-      const source = videoSource(name);
       const blob = await takeFilm(source);
       if (!blob) return { src: source, release: () => {} };
       const url = URL.createObjectURL(blob);
@@ -111,50 +126,69 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
         if (video.getAttribute("src") !== next.src) video.src = next.src;
       } catch { /* Unmounted or source changed. */ }
     };
+    const hold = () => {
+      if (painted.current) held = snapshot(video) ?? held;
+      painted.current = false;
+    };
     reload.current = () => {
       if (!attached) return;
       // A film in memory that cannot be played any more is fetched afresh.
-      if (video.error && prepared?.src.startsWith("blob:")) forgetFilm(videoSource(name));
+      if (video.error && prepared?.src.startsWith("blob:")) forgetFilm(source);
       primedSources.delete(video);
+      hold();
+      if (held) setPoster(held);
       video.removeAttribute("src"); video.load(); setSrc(null);
       void load();
     };
-    const showPoster = () => setPoster(filmPoster(name));
+    // Coming back up into a film, continue from the picture it was left on.
+    const showPoster = () => setPoster(video.getBoundingClientRect().top < 0 && held || filmPoster(name));
+    const attach = () => {
+      if (attached) return;
+      attached = true;
+      showPoster();
+      void load();
+    };
     const updateViewport = () => {
       setPos(mobile.matches && mobilePosition ? mobilePosition : position);
+      const next = videoSource(name);
+      if (next === source) return;
+      source = next; held = undefined;
       if (attached) { showPoster(); void load(); }
     };
     if (name === "journey") showPoster();
     updateViewport();
     mobile.addEventListener("change", updateViewport);
-    cropped.addEventListener("change", updateViewport);
+    portrait.addEventListener("change", updateViewport);
 
     // Download while the visitor is still in the chapters before this one.
     const ahead = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       ahead.disconnect();
-      if (!attached) prefetchFilm(videoSource(name));
+      if (!attached) prefetchFilm(source);
     }, { rootMargin: "1200% 0px" });
     const soon = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting || attached) return;
-        attached = true;
-        showPoster();
-        void load();
+        if (e.isIntersecting) attach();
       },
       { rootMargin: "50% 0px" },
     );
+    // A film already in memory can be opened earlier, ready on its frame.
+    const early = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && filmReady(source)) attach();
+    }, { rootMargin: "150% 0px" });
     const visible = new IntersectionObserver(([e]) => {
       near.current = e.isIntersecting;
     }, {
       rootMargin: "25% 0px",
     });
     soon.observe(video);
+    early.observe(video);
     visible.observe(video);
     if (name !== "journey" && !getConnection()?.saveData) ahead.observe(video);
     const distant = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting || !attached) return;
       attached = false;
+      hold();
       release();
       primedSources.delete(video); // The same address may be loaded again later.
       video.pause(); video.removeAttribute("src"); video.load(); setSrc(null);
@@ -170,11 +204,12 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       disposed = true; release();
       ahead.disconnect();
       soon.disconnect();
+      early.disconnect();
       visible.disconnect();
       distant.disconnect();
       for (const type of gestures) window.removeEventListener(type, unlock);
       mobile.removeEventListener("change", updateViewport);
-      cropped.removeEventListener("change", updateViewport);
+      portrait.removeEventListener("change", updateViewport);
     };
   }, [name, mobilePosition, position]);
 
@@ -221,7 +256,10 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       for (let i = 0; i < buffered.length; i++) total += buffered.end(i) - buffered.start(i);
       if (total !== downloaded) { downloaded = total; grewAt = now; }
       const complete = element.duration > 0 && total > element.duration - 0.5;
-      reserveConnection(element, element.networkState === element.NETWORK_LOADING && !complete && now - grewAt < 3000);
+      // Well ahead of the visitor, it can share: the next film must arrive too.
+      const last = buffered.length ? buffered.end(buffered.length - 1) : 0;
+      const ahead = last - Math.max(element.currentTime, target.current) > 12;
+      reserveConnection(element, element.networkState === element.NETWORK_LOADING && !complete && !ahead && now - grewAt < 3000);
     };
     const tick = (seconds: number) => {
       if (element.dataset.chapterPlayback === "auto") return;
@@ -234,6 +272,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       const now = seconds * 1000;
       scrub(target.current, now);
       ensurePainted(now); shareConnection(now);
+      if (paint.time >= 0 && element.readyState >= 2) painted.current = true;
       const wanted = Math.min(target.current, element.duration - 1 / fps);
       const shown = element.readyState >= 2 && !element.seeking && Math.abs(element.currentTime - wanted) < 1.5 / fps;
       if (element.hasAttribute("src") && watch.stalled(shown, now)) reload.current();

@@ -66,14 +66,14 @@ export default function Founder({ reduced }: { reduced: boolean }) {
       build={build}
       onProgress={(s) => film.current?.seek(founderTime(s))}
     >
-      <div data-depth="24" className="f-media absolute inset-0 will-change-transform max-md:bottom-auto max-md:h-[56svh]">
+      <div data-depth="24" className="f-media absolute inset-0 will-change-transform max-md:bottom-auto max-md:h-[65svh]">
         <ScrubVideo ref={film} name="founder" className="absolute inset-0 h-full w-full" mobilePosition="80% 50%" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,6,.5)_0%,rgba(6,6,6,0)_55%)] max-md:bg-[linear-gradient(0deg,#060606_2%,rgba(6,6,6,0)_40%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,6,.5)_0%,rgba(6,6,6,0)_55%)] max-md:bg-[linear-gradient(0deg,#060606_0%,rgba(6,6,6,0)_16%)]" />
       </div>
 
       <div aria-hidden="true" className="f-quote-shadow pointer-events-none absolute inset-0 opacity-0 bg-[linear-gradient(90deg,rgba(0,0,0,.78)_0%,rgba(0,0,0,.58)_30%,rgba(0,0,0,.15)_52%,transparent_70%)] max-md:bg-[linear-gradient(0deg,rgba(0,0,0,.9)_0%,rgba(0,0,0,.75)_38%,transparent_70%)]" />
 
-      <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[22vh] grid w-max max-w-[calc(100vw-48px)] text-white max-md:left-5 max-md:top-[58svh]">
+      <div data-depth="-12" className="absolute left-[calc(var(--pad)+1.6vw)] top-[22vh] grid w-max max-w-[calc(100vw-48px)] text-white max-md:left-5 max-md:top-[67svh]">
         <p className="f-name font-display whitespace-nowrap text-[clamp(46px,7.2vw,146px)] uppercase leading-[1.12] max-md:text-[18vw] max-md:leading-[1.04]">
           <span className="ln-mask f-name-line"><Chars text={FOUNDER.first} /></span>{" "}
           <span className="ln-mask f-name-line"><Chars text={FOUNDER.last} /></span>
@@ -85,7 +85,7 @@ export default function Founder({ reduced }: { reduced: boolean }) {
         </p>
       </div>
 
-      <div className="absolute left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 w-[min(37vw,600px)] max-md:inset-x-5 max-md:top-[58svh] max-md:w-auto max-md:translate-y-0">
+      <div className="absolute left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 w-[min(37vw,600px)] max-md:inset-x-5 max-md:top-[67svh] max-md:w-auto max-md:translate-y-0">
         <p className="f-credit eyebrow mb-[1.6em] flex items-center gap-3 text-ember">
           <span>
             {FOUNDER.first} {FOUNDER.last}

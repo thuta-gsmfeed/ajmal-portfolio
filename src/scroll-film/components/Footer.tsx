@@ -8,6 +8,12 @@ import { gsap } from "@/scroll-film/lib/gsap";
 import { scrollToY } from "@/scroll-film/lib/scroll";
 
 const ICONS: Record<string, ReactNode> = {
+  Email: (
+    <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  ),
   LinkedIn: (
     <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="currentColor" aria-hidden="true">
       <circle cx="5" cy="5.4" r="2.3" />
@@ -55,14 +61,14 @@ export default function Footer({ reduced }: { reduced: boolean }) {
           <Lines lines={[FOOTER.head[0], <em key="f">{FOOTER.head[1]}</em>]} />
         </h2>
         <p className="ft-fade mx-auto mt-[clamp(22px,4vh,44px)] max-w-[44ch] text-[clamp(16px,1.3vw,21px)] leading-[1.55] text-ink/70">{FOOTER.body}<br />{FOOTER.closing}</p>
-        <ul className="ft-fade mt-8 flex flex-nowrap items-center justify-center gap-7 font-mono text-[11px] leading-none uppercase tracking-[0.2em] text-ink/60">
+        <ul className="ft-fade mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-5 font-mono text-[11px] leading-none uppercase tracking-[0.2em] text-ink/60">
           {FOOTER.social.map((s) => (
             <li key={s.label} className="flex shrink-0 items-center">
               <a
                 href={s.href}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Gholzad on ${s.label}`}
+                aria-label={s.label === "Email" ? "Email Ajmal at ajmal@gholzad.com" : `Gholzad on ${s.label}`}
                 className="inline-flex flex-nowrap items-center gap-[10px] whitespace-nowrap [&>svg]:block [&>svg]:shrink-0 transition-colors hover:text-ink"
               >
                 {ICONS[s.label]}

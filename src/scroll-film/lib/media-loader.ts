@@ -11,26 +11,31 @@ const SCRUB_SOURCES: Record<string, string> = {
   "truck-v4": "/media/scrub/truck.mp4",
   "yacht-company": "/media/scrub/yachts.mp4",
 };
-// These crops preserve the existing focal points and 1080px image height.
-// Wider layouts retain the full landscape frame (including phone landscape).
-export const PHONE_SCRUB_QUERY = "(max-width: 767px) and (max-aspect-ratio: 2/3)";
+/** Phones: every film has its own vertical edition. */
+export const PHONE_QUERY = "(max-width: 767px)";
 // Truck and Yachts fill the screen, centered. A portrait screen up to 3:4 shows
-// exactly the pixels in their 810x1080 crops, so portrait tablets use them too.
+// exactly the pixels in their 810x1080 crops, so portrait tablets use those.
 export const PORTRAIT_SCRUB_QUERY = "(max-aspect-ratio: 3/4)";
-const FILM_FILES: Record<string, string> = {
-  journey: "journey", founder: "founder", "truck-v4": "truck", "yacht-company": "yachts",
+type Film = { src: string; poster: string };
+// Founder and Truck are delivery copies of public/media/mobile-originals.
+const PHONE_FILMS: Record<string, Film> = {
+  journey: { src: "/media/scrub/phone-v3/journey.mp4", poster: "/media/scrub/poster-v1/journey.webp" },
+  founder: { src: "/media/scrub/phone-v4/founder.mp4", poster: "/media/scrub/poster-v2/founder.webp" },
+  "truck-v4": { src: "/media/scrub/phone-v4/truck.mp4", poster: "/media/scrub/poster-v2/truck.webp" },
+};
+const PORTRAIT_FILMS: Record<string, Film> = {
+  "truck-v4": { src: "/media/scrub/phone-v3/truck.mp4", poster: "/media/scrub/poster-v1/truck.webp" },
+  "yacht-company": { src: "/media/scrub/phone-v3/yachts.mp4", poster: "/media/scrub/poster-v1/yachts.webp" },
 };
 
-/** When this matches, the film is delivered cropped to the part on screen. */
-export function croppedQuery(name: string) {
-  if (name === "journey") return "(max-width: 767px)";
-  return name === "founder" ? PHONE_SCRUB_QUERY : PORTRAIT_SCRUB_QUERY;
+function verticalFilm(name: string): Film | undefined {
+  if (PHONE_FILMS[name] && window.matchMedia(PHONE_QUERY).matches) return PHONE_FILMS[name];
+  if (PORTRAIT_FILMS[name] && window.matchMedia(PORTRAIT_SCRUB_QUERY).matches) return PORTRAIT_FILMS[name];
 }
-const isPortrait = (name: string) => window.matchMedia(croppedQuery(name)).matches;
 
 /** The first frame of the film that will be shown, so nothing jumps when it starts. */
 export function filmPoster(name: string) {
-  return isPortrait(name) ? `/media/scrub/poster-v1/${FILM_FILES[name]}.webp` : `/media/${name}-poster.jpg`;
+  return verticalFilm(name)?.poster ?? `/media/${name}-poster.jpg`;
 }
 
 /** Compatibility alias for callers that select a scrub source. */
@@ -39,13 +44,10 @@ export function mobileScrubSource(name: string) {
 }
 /** The video element owns buffering and byte-range requests. */
 export function videoSource(name: string) {
-  if (name === "journey") {
-    return isPortrait(name)
-      ? "/media/scrub/phone-v3/journey.mp4" : "/media/journey.mp4";
-  }
-  if (SCRUB_SOURCES[name]) {
-    return isPortrait(name) ? `/media/scrub/phone-v3/${FILM_FILES[name]}.mp4` : SCRUB_SOURCES[name];
-  }
+  const vertical = verticalFilm(name);
+  if (vertical) return vertical.src;
+  if (name === "journey") return "/media/journey.mp4";
+  if (SCRUB_SOURCES[name]) return SCRUB_SOURCES[name];
   const small = preferSmallVideo(getConnection());
   const probe = document.createElement("video");
   const h264 = probe.canPlayType('video/mp4; codecs="avc1.640028"') !== "";

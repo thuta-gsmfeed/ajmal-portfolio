@@ -34,6 +34,9 @@ export function resumeDownloads() {
   next();
 }
 
+/** Whether a film is in memory, so it can be shown without any network. */
+export const filmReady = (url: string) => !!jobs.get(url)?.blob;
+
 /** Drop a film whose data turned out to be unusable, so it is streamed instead. */
 export function forgetFilm(url: string) {
   if (jobs.get(url)?.blob) jobs.delete(url);

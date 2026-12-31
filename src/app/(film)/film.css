@@ -38,6 +38,7 @@
 }
 .v-brand { pointer-events: auto; }
 .v-brand-hover { pointer-events: none; }
+.v-card-bg { display: none; }
 
 #projectmix .pm-ready .pm-step { opacity: 1; }
 #projectmix .pm-word { transition: opacity 350ms ease; }
@@ -63,9 +64,16 @@
     flex-direction: column;
     justify-content: center;
     padding: 12px 18px;
-    border: 1px solid rgba(255,255,255,.045);
     border-radius: 14px;
+  }
+  .v-card-bg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255,255,255,.045);
+    border-radius: inherit;
     background: #191919;
+    pointer-events: none;
   }
   .v-brand-hover { justify-content: center; height: 38px; }
   .v-brand img {
@@ -530,7 +538,10 @@ button:focus-visible {
 .f-name .f-name-line { display: inline-block; vertical-align: top; }
 @media (max-width: 767px) {
   .f-name .f-name-line { display: block; }
-  #journey .j-film {
+  #journey .j-film,
+  #founder .f-media,
+  #coolmix .p-handoff,
+  #logistics .l-media {
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
   }

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Chapter, { type BuildCtx } from "@/scroll-film/components/Chapter";
 import { Lines } from "@/scroll-film/components/Kinetic";
 import PackingScene from "@/scroll-film/components/PackingScene";
-import { PORTRAIT_SCRUB_QUERY } from "@/scroll-film/lib/media-loader";
+import { PHONE_QUERY, PORTRAIT_SCRUB_QUERY } from "@/scroll-film/lib/media-loader";
 import { PACK, PACK_INTRO } from "@/scroll-film/lib/data";
 import { norm } from "@/scroll-film/lib/gsap";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
@@ -95,8 +95,9 @@ export default function Coolmix({ reduced }: { reduced: boolean }) {
         <PackingScene progress={packingProgress} handoff={handoff} />
       </div>
       <picture>
+        <source media={PHONE_QUERY} srcSet="/media/scrub/poster-v2/truck.webp" />
         <source media={PORTRAIT_SCRUB_QUERY} srcSet="/media/scrub/poster-v1/truck.webp" />
-        <img src="/media/truck-v4-poster.jpg" alt="" loading="lazy" decoding="async" aria-hidden="true" className="p-handoff pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0" />
+        <img src="/media/truck-v4-poster.jpg" alt="" loading="lazy" decoding="async" aria-hidden="true" className="p-handoff pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 max-md:h-[65svh]" />
       </picture>
 
       <div className="p-intro absolute w-[clamp(220px,23vw,390px)] left-[calc(var(--pad)+1.6vw)] top-1/2 -translate-y-1/2 max-md:inset-x-6 max-md:top-[72svh] max-md:w-auto max-md:translate-y-0">
