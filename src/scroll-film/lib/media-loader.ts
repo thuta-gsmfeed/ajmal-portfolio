@@ -11,8 +11,16 @@ const SCRUB_SOURCES: Record<string, string> = {
   "truck-v4": "/media/scrub/truck.mp4",
   "yacht-company": "/media/scrub/yachts.mp4",
 };
+// These crops preserve the existing focal points and 1080px image height.
+// Wider layouts retain the full landscape frame (including phone landscape).
+export const PHONE_SCRUB_QUERY = "(max-width: 767px) and (max-aspect-ratio: 2/3)";
+const PHONE_SOURCES: Record<string, string> = {
+  founder: "/media/scrub/phone-v1/founder.mp4",
+  "truck-v4": "/media/scrub/phone-v1/truck.mp4",
+  "yacht-company": "/media/scrub/phone-v1/yachts.mp4",
+};
 
-/** Compatibility alias: all devices now share the same quality-preserving path. */
+/** Compatibility alias for callers that select a scrub source. */
 export function mobileScrubSource(name: string) {
   return videoSource(name);
 }
@@ -22,7 +30,9 @@ export function videoSource(name: string) {
     return window.matchMedia("(max-width: 767px)").matches
       ? "/media/scrub/journey-portrait.mp4" : "/media/journey.mp4";
   }
-  if (SCRUB_SOURCES[name]) return SCRUB_SOURCES[name];
+  if (SCRUB_SOURCES[name]) {
+    return window.matchMedia(PHONE_SCRUB_QUERY).matches ? PHONE_SOURCES[name] : SCRUB_SOURCES[name];
+  }
   const small = preferSmallVideo(getConnection());
   const probe = document.createElement("video");
   const h264 = probe.canPlayType('video/mp4; codecs="avc1.640028"') !== "";

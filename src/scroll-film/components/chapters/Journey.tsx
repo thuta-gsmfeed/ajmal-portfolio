@@ -130,7 +130,7 @@ export default function Journey({ reduced }: { reduced: boolean }) {
 
     // 0 → 1.2  Transition from the title card into the film.
     tl.fromTo(q(".j-stars"), { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.45)
-      .to(q(".j-titlecard"), { scale: 1.22, opacity: 0, filter: "blur(14px)", duration: 0.5, ease: "power2.in" }, 0.1)
+      .to(q(".j-titlecard"), { scale: 1.22, opacity: 0, ...(mobile ? {} : { filter: "blur(14px)" }), duration: 0.5, ease: "power2.in" }, 0.1)
       .fromTo(q(".j-film"), { opacity: 0, scale: mobile ? 1 : 1.18 }, { opacity: 1, scale: mobile ? 1 : 1.035, duration: 0.8, ease: "power2.out" }, 0.48)
       .fromTo(q(".j-bar-t"), { yPercent: -101 }, { yPercent: 0, duration: 0.4, ease: "power3.out" }, 0.8)
       .fromTo(q(".j-bar-b"), { yPercent: 101 }, { yPercent: 0, duration: 0.4, ease: "power3.out" }, 0.8)
@@ -164,7 +164,7 @@ export default function Journey({ reduced }: { reduced: boolean }) {
       .to(q(".j-bar-b"), { yPercent: 101, duration: 0.4 }, o + 0.1)
       .fromTo(q(".j-today .b-meta"), { opacity: 0 }, { opacity: 1, duration: 0.15 }, o + 0.2)
       .fromTo(q(".j-today .w"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.14, stagger: { amount: 0.55 }, ease: "power2.out" }, o + 0.25)
-      .to(q(".j-today"), { opacity: 0, y: -24, filter: "blur(8px)", duration: 0.22, ease: "power1.in" }, o + 1.0)
+      .to(q(".j-today"), { opacity: 0, y: -24, ...(mobile ? {} : { filter: "blur(8px)" }), duration: 0.22, ease: "power1.in" }, o + 1.0)
       .to(q(".j-film"), { opacity: 0, duration: 0.35 }, o + 0.95)
       .fromTo(
         q(".j-last .ch"),
@@ -173,7 +173,7 @@ export default function Journey({ reduced }: { reduced: boolean }) {
         o + 1.15,
       )
       .to(q(".j-last"), { scale: 1.07, duration: 1.5 }, o + 1.15)
-      .to(q(".j-last"), { opacity: 0, filter: "blur(12px)", duration: 0.45, ease: "power1.in" }, LEN - 0.75);
+      .to(q(".j-last"), { opacity: 0, ...(mobile ? {} : { filter: "blur(12px)" }), duration: 0.45, ease: "power1.in" }, LEN - 0.75);
   };
 
   const onProgress = (s: number, { q }: BuildCtx) => {

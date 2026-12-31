@@ -6,7 +6,7 @@ import ts from "typescript";
 const source = ts.transpileModule(await readFile(new URL("../src/components/layout/SmoothScroll.tsx", import.meta.url), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
-function harness(reduced = false) {
+function harness(reduced = false, touch = false) {
   const exports = {}, ticker = new Set(), scroller = { lenis: null }, instances = [];
   let cleanup, pathname = "/";
   class Lenis {
@@ -22,7 +22,7 @@ function harness(reduced = false) {
     require: name => name === "react" ? { useLayoutEffect: fn => { cleanup = fn(); } }
       : name === "next/navigation" ? { usePathname: () => pathname }
       : name === "lenis" ? { default: Lenis }
-      : name.endsWith("/hooks") ? { useReducedMotion: () => reduced }
+      : name.endsWith("/hooks") ? { useReducedMotion: () => reduced, useTouchDevice: () => touch }
       : name.endsWith("/scroll") ? { scroller, cancelNavigation() {} }
       : { gsap: { ticker: { add: fn => ticker.add(fn), remove: fn => ticker.delete(fn), lagSmoothing() {} } }, ScrollTrigger: { update() {}, refresh() {} } },
   });
@@ -43,4 +43,9 @@ test("one ticker drives Lenis, with complete cleanup before the next route", asy
 test("reduced motion creates neither smooth scrolling nor a ticker", () => {
   const app = harness(true); app.route("/");
   assert.equal(app.instances.length, 0); assert.equal(app.ticker.size, 0);
+});
+test("touch devices use native scrolling without a Lenis instance or ticker", () => {
+  const app = harness(false, true); app.route("/");
+  assert.equal(app.instances.length, 0); assert.equal(app.ticker.size, 0);
+  assert.equal(app.scroller.lenis, null);
 });

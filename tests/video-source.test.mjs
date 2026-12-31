@@ -14,11 +14,13 @@ const originals = {
   "gsmfeed-intro": ["/media/gsmfeed-intro.mp4?quality=faststart-v2", "/media/gsmfeed%20intro.webm?quality=original-v1"],
 };
 
-test("mobile and desktop share short-GOP files without a low-resolution alternate", async () => {
+test("narrow phones use cropped short-GOP footage with the existing focal positions", async () => {
   const exports = {};
   vm.runInNewContext(source, { exports, require: () => ({ getConnection: () => ({}), preferSmallVideo: () => false }), document: { createElement: () => ({ canPlayType: () => "probably" }) }, window: { matchMedia: () => ({ matches: true }) } });
-  for (const [name, files] of Object.entries(originals)) {
-    assert.equal(exports.mobileScrubSource(name), files[0]);
+  for (const [name, file] of Object.entries({ founder: "founder", "truck-v4": "truck", "yacht-company": "yachts" })) {
+    const selected = exports.mobileScrubSource(name);
+    assert.equal(selected, `/media/scrub/phone-v1/${file}.mp4`);
+    await access(new URL(`../public${selected}`, import.meta.url));
   }
   assert.equal(exports.mobileScrubSource("journey"), "/media/scrub/journey-portrait.mp4");
 });
@@ -29,6 +31,7 @@ for (const small of [false, true]) for (const h264 of [false, true]) {
     vm.runInNewContext(source, {
       exports,
       require: () => ({ getConnection: () => ({ downlink: 0.5, saveData: true }), preferSmallVideo: () => small }),
+      window: { matchMedia: () => ({ matches: false }) },
       document: { createElement: () => ({ canPlayType: () => h264 ? "probably" : "" }) },
     });
     for (const [name, files] of Object.entries(originals)) {

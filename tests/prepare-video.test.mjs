@@ -34,3 +34,11 @@ test("slow preparation falls back promptly; unmount abort never produces a stale
   const pending = cancelled.prepare("/truck.mp4", controller.signal); controller.abort();
   await assert.rejects(pending, { name: "AbortError" });
 });
+test("progressive clients receive a native URL without downloading a disposable full copy", async () => {
+  const app = harness(() => assert.fail("touch/slow clients must not start a blob download"));
+  const ready = await app.prepare("/truck.mp4", new AbortController().signal, { progressive: true });
+  assert.equal(ready.src, "/truck.mp4"); ready.release();
+  assert.deepEqual(app.revoked, []);
+  const cancelled = new AbortController(); cancelled.abort();
+  await assert.rejects(app.prepare("/truck.mp4", cancelled.signal, { progressive: true }), { name: "AbortError" });
+});

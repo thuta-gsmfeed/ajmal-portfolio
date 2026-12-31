@@ -14,7 +14,7 @@ const subReduced = subscribeMq("(prefers-reduced-motion: reduce)");
 const touchQuery = "(pointer: coarse), (max-width: 767px)";
 const subTouch = subscribeMq(touchQuery);
 
-/** Native scrolling and image sequences on phones and touch-first tablets. */
+/** Native scrolling on phones and touch-first tablets. */
 export function useTouchDevice() {
   return useSyncExternalStore(subTouch, () => window.matchMedia(touchQuery).matches, () => false);
 }

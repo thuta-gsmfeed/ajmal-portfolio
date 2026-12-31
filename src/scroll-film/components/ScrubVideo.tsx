@@ -2,9 +2,11 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/scroll-film/lib/gsap";
-import { videoSource } from "@/scroll-film/lib/media-loader";
+import { PHONE_SCRUB_QUERY, videoSource } from "@/scroll-film/lib/media-loader";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
 import { prepareVideo, type PreparedVideo } from "@/scroll-film/lib/prepare-video";
+import { getConnection, preferSmallVideo } from "@/scroll-film/lib/connection";
+import { createVideoScrubber } from "@/scroll-film/lib/video-scrubber";
 
 export type ScrubHandle = {
   /** Ask the film to settle on this time (seconds). */
@@ -49,6 +51,8 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     const video = videoRef.current;
     if (!video) return;
     const mobile = window.matchMedia("(max-width: 767px)");
+    const phone = window.matchMedia(PHONE_SCRUB_QUERY);
+    const progressive = window.matchMedia("(pointer: coarse)").matches || preferSmallVideo(getConnection());
     let sourceLoaded = false;
     let prepared: PreparedVideo | undefined;
     let request: AbortController | undefined;
@@ -57,17 +61,18 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       request?.abort();
       const pending = new AbortController(); request = pending;
       try {
-        const next = await prepareVideo(videoSource(name), pending.signal);
+        const next = await prepareVideo(videoSource(name), pending.signal, { progressive });
         if (disposed || pending.signal.aborted) { next.release(); return; }
         prepared?.release(); prepared = next; setSrc(next.src);
       } catch { /* Unmounted or source changed. */ }
     };
     const updateViewport = () => {
       setPos(mobile.matches && mobilePosition ? mobilePosition : position);
-      if (sourceLoaded && name === "journey") void load();
+      if (sourceLoaded) void load();
     };
     updateViewport();
     mobile.addEventListener("change", updateViewport);
+    phone.addEventListener("change", updateViewport);
 
     const soon = new IntersectionObserver(
       ([e]) => {
@@ -101,7 +106,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
 
     // iOS only paints seeked frames after the element has been played once.
     const unlock = () => {
-      if (!video.hasAttribute("src")) return;
+      if (!near.current || !video.hasAttribute("src")) return;
       window.removeEventListener("touchstart", unlock);
       video.play().then(() => video.pause()).catch(() => {});
     };
@@ -114,22 +119,18 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       distant.disconnect();
       window.removeEventListener("touchstart", unlock);
       mobile.removeEventListener("change", updateViewport);
+      phone.removeEventListener("change", updateViewport);
     };
   }, [name, mobilePosition, position]);
 
   useEffect(() => {
     const element = videoRef.current;
-    const tick = () => {
-      const v = videoRef.current;
-      if (!v) return;
-      if (v.dataset.chapterPlayback === "auto") return;
-      if (!near.current) { if (!v.paused) v.pause(); return; }
-      if (v.readyState < 1 || v.seeking) return;
-      const end = Math.max(0, (v.duration || 0) - 0.05);
-      const goal = Math.min(target.current, end);
-      const diff = goal - v.currentTime;
-      if (Math.abs(diff) < 1 / 90) return;
-      v.currentTime = Math.abs(diff) < 0.09 ? goal : v.currentTime + diff * 0.42;
+    if (!element) return;
+    const scrub = createVideoScrubber(element, name === "yacht-company" ? 30 : 24);
+    const tick = (seconds: number) => {
+      if (element.dataset.chapterPlayback === "auto") return;
+      if (!near.current || document.hidden) { if (!element.paused) element.pause(); return; }
+      scrub(target.current, seconds * 1000);
     };
     gsap.ticker.add(tick);
     return () => { gsap.ticker.remove(tick); element?.pause(); };
@@ -138,7 +139,7 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   return (
     <video
       ref={videoRef}
-      className={className}
+      className={`scrub-video ${className}`}
       style={{ objectFit: fit, objectPosition: pos, ...style }}
       src={src ?? undefined}
       poster={showPoster ? `/media/${name}-poster.jpg` : undefined}

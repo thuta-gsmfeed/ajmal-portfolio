@@ -39,9 +39,9 @@ export default function Founder({ reduced }: { reduced: boolean }) {
   useCountryPlayback(reduced, STOPS, founderTime, founderScreen, 0.3, 6.3, 6.3, undefined, 6.3, "founder", 0, STANDING_TIME);
   const film = useRef<ScrubHandle>(null);
 
-  const build = ({ tl, q, stage }: BuildCtx) => {
+  const build = ({ tl, q, stage, mobile }: BuildCtx) => {
     tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.inOut" }, 0)
-      .fromTo(q(".f-media"), { scale: 1.12 }, { scale: 1.035, duration: LEN }, 0)
+      .fromTo(q(".f-media"), { scale: mobile ? 1 : 1.12 }, { scale: mobile ? 1 : 1.035, duration: LEN }, 0)
       // Reveal from video 00:07 to 00:10, then hold until the next gesture.
       .fromTo(q(".f-name .ch"), { yPercent: 140 }, { yPercent: 0, duration: NAME_DURATION * 0.55, stagger: { amount: NAME_DURATION * 0.45 }, ease: "power4.out" }, NAME_START)
       .fromTo(q(".f-roles"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: NAME_DURATION * 0.45, ease: "power2.out" }, NAME_START + NAME_DURATION * 0.55)

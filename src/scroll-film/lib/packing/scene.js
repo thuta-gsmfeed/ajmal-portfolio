@@ -13,7 +13,7 @@ const isSmall = () => stage.clientWidth < 760;
 const BLUE = '#0076d6';
 const caps = [...hero.querySelectorAll('[data-packing-cap]')].map(el => ({el, a: +el.dataset.a, b: +el.dataset.b}));
 const countEl = hero.querySelector('[data-packing-count]'), hud = hero.querySelector('[data-packing-hud]'), cue = hero.querySelector('[data-packing-cue]');
-const lay = hero.querySelector('.packing-photo-layers'), lctx = lay.getContext('2d');
+const lay = hero.querySelector('.packing-photo-layers'), lctx = lay.getContext('2d', { alpha: false });
 /* ---------- helpers ---------- */
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
@@ -293,11 +293,13 @@ function layerPos(q) {
 }
 function drawLayers(p) {
   lctx.setTransform(1, 0, 0, 1, 0, 0);
-  lctx.clearRect(0, 0, lay.width, lay.height);
+  lctx.fillStyle = '#000';
+  lctx.fillRect(0, 0, lay.width, lay.height);
   /* the lid is the real 3D box from the first frame; these photo layers sit behind it and are covered once it closes */
   if (p >= .265) return;
   const q = seg(p, .02, .27), pos = layerPos(q), F = fit(), R0 = D.rest.lid;
-  lctx.setTransform(F.s * DPR, 0, 0, F.s * DPR, F.tx * DPR, F.ty * DPR);
+  const dx = lay.width / SW, dy = lay.height / SHh;
+  lctx.setTransform(F.s * dx, 0, 0, F.s * dy, F.tx * dx, F.ty * dy);
   const put = k => {
     const im = LAYERS[k]; if (!im) return;
     const r = D.rel[k], [x, y] = pos[k];
@@ -309,34 +311,9 @@ function drawLayers(p) {
       lctx.translate(x - R0[0] + width / 2, y - R0[1] + height / 2);
       lctx.rotate(angle);
       lctx.translate(-width / 2, -height / 2);
-      if (isSmall()) {
-        // A single draw avoids antialiased seams between clipped corner patches.
-        lctx.drawImage(im, 0, 0, width, height);
-      } else {
-        // Deform only the marked charging-port corner; all patch boundaries stay fixed.
-        const corners = [[-80, 150], [200, 150], [200, 355], [-80, 355]].map(([u, v]) => [u * r, v * r]);
-        const center = [12 * r, 250 * r];
-        const amount = ease(seg(q, .08, .38));
-        const moved = [center[0] - 22 * r * amount, center[1] + 10 * r * amount];
-        lctx.save(); lctx.beginPath();
-        lctx.rect(0, 0, width, height);
-        lctx.rect(corners[0][0], corners[0][1], 280 * r, 205 * r);
-        lctx.clip('evenodd'); lctx.drawImage(im, 0, 0, width, height); lctx.restore();
-        for (let i = 0; i < 4; i++) {
-          const a = corners[i], b = corners[(i + 1) % 4];
-          const ux = b[0] - a[0], uy = b[1] - a[1];
-          const vx = center[0] - a[0], vy = center[1] - a[1];
-          const dx = moved[0] - center[0], dy = moved[1] - center[1];
-          const det = ux * vy - uy * vx;
-          const gx = -uy / det, gy = ux / det;
-          lctx.save(); lctx.beginPath();
-          lctx.moveTo(a[0], a[1]); lctx.lineTo(b[0], b[1]); lctx.lineTo(moved[0], moved[1]);
-          lctx.closePath(); lctx.clip();
-          lctx.transform(1 + dx * gx, dy * gx, dx * gy, 1 + dy * gy,
-            -dx * (gx * a[0] + gy * a[1]), -dy * (gx * a[0] + gy * a[1]));
-          lctx.drawImage(im, 0, 0, width, height); lctx.restore();
-        }
-      }
+      // Keep the photo continuous on every screen. Splitting the charging-port
+      // corner into clipped triangles leaves antialiased seams in WebKit.
+      lctx.drawImage(im, 0, 0, width, height);
       lctx.restore();
     } else {
       lctx.drawImage(im, x - R0[0], y - R0[1], width, height);
@@ -474,7 +451,8 @@ function update(p, t) {
 function resize() {
   SW = stage.clientWidth; SHh = stage.clientHeight;
   renderer.setSize(SW, SHh, false);
-  lay.width = Math.round(SW * DPR); lay.height = Math.round(SHh * DPR);
+  // Match WebGL's integer buffer exactly, including odd CSS sizes at DPR 1.5.
+  lay.width = canvas.width; lay.height = canvas.height;
   camera.aspect = SW / SHh;
   layoutStart();
   /* roll that makes the 3D camera match the photo exactly */

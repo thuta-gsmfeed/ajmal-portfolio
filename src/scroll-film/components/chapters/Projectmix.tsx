@@ -4,7 +4,6 @@ import { useLayoutEffect, useRef } from "react";
 import { projectmixMarkup } from "@/scroll-film/lib/projectmix/markup";
 import { mountNearViewport } from "@/scroll-film/lib/mountNearViewport";
 import { useReducedMotion } from "@/scroll-film/lib/hooks";
-import { EV_NAVIGATE, EV_PLAY_CHAPTER, scroller } from "@/scroll-film/lib/scroll";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
 
 export default function Projectmix() {
@@ -27,9 +26,6 @@ export default function Projectmix() {
     const wash = transition.querySelector<HTMLElement>(".pm-transition-wash");
     const mark = transition.querySelector<HTMLElement>(".pm-transition-mark");
     if (!logo || !brandCopy || !wash || !mark) return;
-    let disposed = false;
-    let animationBlob: Promise<Blob | null> | undefined;
-    let animationURL: string | undefined;
 
     // Measure the symbol's position in the original lockup, independent of
     // the current scroll position of the sticky copy.
@@ -47,8 +43,6 @@ export default function Projectmix() {
     };
 
     const disposeDemo = mountNearViewport(container, async () => {
-      animationBlob = fetch("/brand/projectmix-transition-once.gif", { cache: "force-cache" })
-        .then(response => response.ok ? response.blob() : null).catch(() => null);
       const { mountProjectmix } = await import("@/scroll-film/lib/projectmix/tour.js");
       return () => {
         const cleanup = mountProjectmix(demo);
@@ -71,58 +65,10 @@ export default function Projectmix() {
           scrollTrigger: {
             trigger: container, start: "top top",
             end: () => `+=${window.innerHeight * 1.4}`,
-            scrub: 0.8, invalidateOnRefresh: true,
+            scrub: true, invalidateOnRefresh: true,
           },
         });
-        let introPlayback: gsap.core.Timeline | undefined;
-        let introDirection = 1;
-        const cancelIntro = () => {
-          introPlayback?.kill(); introPlayback = undefined;
-          delete container.dataset.introPlaying;
-        };
-        const playIntro = (direction: 1 | -1 = 1) => {
-          const trigger = timeline.scrollTrigger;
-          if (disposed || scroller.navigating || introPlayback?.isActive() || !trigger) return;
-          // Entry callbacks can run before the main trigger updates isActive.
-          const progress = (window.scrollY - trigger.start) / (trigger.end - trigger.start);
-          if (progress < -0.02 || progress > 1.02) return;
-          const driver = { progress: Math.max(0, Math.min(1, progress)) };
-          const write = () => {
-            const y = trigger.start + driver.progress * (trigger.end - trigger.start);
-            if (scroller.lenis) scroller.lenis.scrollTo(y, { immediate: true, force: true });
-            else window.scrollTo(0, y);
-            ScrollTrigger.update();
-            trigger.getTween()?.pause();
-            timeline.progress(driver.progress);
-          };
-          container.dataset.introPlaying = "true";
-          introDirection = direction;
-          // Autoplay only this opening handoff. New input always cancels it;
-          // the shared scroller is never stopped. Initial momentum is handled below.
-          introPlayback = gsap.timeline({ onComplete: () => { delete container.dataset.introPlaying; } });
-          if (direction > 0) {
-            introPlayback.to(driver, { progress: Math.max(0.4, driver.progress), duration: 0.8, ease: "sine.inOut", onUpdate: write })
-              .to({}, { duration: 0.8 })
-              .to(driver, { progress: 1, duration: 2.2, ease: "sine.inOut", onUpdate: write });
-          } else {
-            introPlayback.to(driver, { progress: Math.min(0.4, driver.progress), duration: 2.2, ease: "sine.inOut", onUpdate: write })
-              .to({}, { duration: 0.8 })
-              .to(driver, { progress: 0, duration: 0.8, ease: "sine.inOut", onUpdate: write });
-          }
-          const image = mark.querySelector("img");
-          if (image) image.src = `/brand/projectmix-transition-once.gif?play=${Date.now()}`;
-          void animationBlob?.then(blob => {
-            if (!image || !blob || disposed) return;
-            if (animationURL) URL.revokeObjectURL(animationURL);
-            animationURL = URL.createObjectURL(blob);
-            image.src = animationURL;
-          });
-        };
-        ScrollTrigger.create({
-          trigger: container, start: "top top", end: () => `+=${window.innerHeight * 1.4}`,
-          onEnter: () => playIntro(1),
-          onEnterBack: () => playIntro(-1),
-        });
+        // The opening and title are owned by scroll, including on entry/re-entry.
         const copyExitDuration = 0.18;
         // The animated ring leads a feathered white reveal, then travels
         // into the existing logo as the dashboard and copy appear.
@@ -151,50 +97,11 @@ export default function Projectmix() {
           .fromTo(logo, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 1.24)
           .to(mark, { opacity: 0, duration: 0.14, ease: "power2.inOut" }, 1.24)
           .set(transition, { autoAlpha: 0 }, 1.4);
-        const requestIntro = (event: Event) => {
-          if ((event as CustomEvent<{ id: string }>).detail?.id !== "projectmix") return;
-          cancelIntro();
-          playIntro();
-        };
-        const key = (event: KeyboardEvent) => {
-          if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End", "Escape"].includes(event.key)) cancelIntro();
-        };
-        const wheel = (event: WheelEvent) => {
-          if (!introPlayback?.isActive()) return;
-          if (event.ctrlKey || Math.sign(event.deltaY) !== introDirection) {
-            cancelIntro(); return;
-          }
-          // Consume only the initiating gesture's momentum during this handoff.
-          // Otherwise it cancels autoplay on the very next trackpad event.
-          event.preventDefault(); event.stopImmediatePropagation();
-        };
-        const touchMove = (event: TouchEvent) => {
-          if (introPlayback?.isActive() && event.touches.length === 1) event.preventDefault();
-        };
-        window.addEventListener(EV_PLAY_CHAPTER, requestIntro);
-        window.addEventListener(EV_NAVIGATE, cancelIntro);
-        window.addEventListener("wheel", wheel, { passive: false, capture: true });
-        window.addEventListener("touchmove", touchMove, { passive: false, capture: true });
-        window.addEventListener("touchstart", cancelIntro, { passive: true });
-        window.addEventListener("pointerdown", cancelIntro, { passive: true });
-        window.addEventListener("keydown", key);
-        return () => {
-          cancelIntro();
-          window.removeEventListener(EV_PLAY_CHAPTER, requestIntro);
-          window.removeEventListener(EV_NAVIGATE, cancelIntro);
-          window.removeEventListener("wheel", wheel, true);
-          window.removeEventListener("touchmove", touchMove, true);
-          window.removeEventListener("touchstart", cancelIntro);
-          window.removeEventListener("pointerdown", cancelIntro);
-          window.removeEventListener("keydown", key);
-        };
       }, container);
       return () => { context.revert(); container.style.removeProperty("visibility"); };
     });
     ScrollTrigger.refresh();
     return () => {
-      disposed = true;
-      if (animationURL) URL.revokeObjectURL(animationURL);
       media.revert();
       disposeDemo();
       demo.replaceChildren();

@@ -4,7 +4,7 @@ import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/scroll-film/lib/gsap";
-import { useReducedMotion } from "@/scroll-film/lib/hooks";
+import { useReducedMotion, useTouchDevice } from "@/scroll-film/lib/hooks";
 import { cancelNavigation, scroller } from "@/scroll-film/lib/scroll";
 
 // Higher lerp follows input more quickly; lower values give a longer glide.
@@ -13,8 +13,9 @@ export const SCROLL_LERP = 0.1;
 export default function SmoothScroll() {
   const pathname = usePathname();
   const reduced = useReducedMotion();
+  const touch = useTouchDevice();
   useLayoutEffect(() => {
-    if (reduced) return;
+    if (reduced || touch) return;
     const lenis = new Lenis({
       lerp: SCROLL_LERP, smoothWheel: true, syncTouch: false,
       anchors: true, autoRaf: false,
@@ -39,6 +40,6 @@ export default function SmoothScroll() {
       lenis.destroy();
       if (scroller.lenis === lenis) scroller.lenis = null;
     };
-  }, [pathname, reduced]);
+  }, [pathname, reduced, touch]);
   return null;
 }

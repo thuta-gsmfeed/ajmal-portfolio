@@ -85,10 +85,10 @@ export default function PackingScene({ progress, handoff }: { progress: RefObjec
   }, [progress, handoff]);
 
   return (
-    <div ref={root} className="absolute inset-0" aria-hidden="true">
+    <div ref={root} className="packing-surface absolute inset-0 isolate overflow-hidden bg-black" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/media/pack-poster.jpg" alt="" loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover ${ready ? "invisible" : ""}`} />
-      <div className={`absolute inset-0 ${ready ? "" : "invisible"}`}>
+      <div className={`packing-layers absolute inset-0 isolate ${ready ? "" : "invisible"}`}>
         <canvas className="packing-photo-layers absolute inset-0 h-full w-full" />
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
       </div>

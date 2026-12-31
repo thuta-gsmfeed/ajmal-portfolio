@@ -53,6 +53,19 @@
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(12px, 4svh, 40px) var(--film-gap);
 }
+@media (max-width: 599px) {
+  .v-brand-layout { width: clamp(168px, 52vw, 220px); }
+  .v-brand-grid { gap: clamp(16px, 3svh, 26px); }
+  .v-brand { height: 64px; justify-content: flex-start; }
+  .v-brand-hover { justify-content: flex-start; }
+  .v-brand img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-position: left center;
+    transform: none;
+  }
+}
 
 @media (min-width: 600px) {
   :root { --pad: 24px; --film-gap: 24px; --film-content-max: 540px; }
@@ -160,12 +173,10 @@ button:focus-visible {
 }
 .ln {
   display: block;
-  will-change: transform;
 }
 .w,
 .ch {
   display: inline-block;
-  will-change: transform, opacity;
 }
 .wd {
   display: inline-block;
@@ -191,6 +202,14 @@ button:focus-visible {
   80% { transform: translate3d(5%, 2%, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
+@media (pointer: coarse), (max-width: 767px) {
+  .grain {
+    inset: 0;
+    opacity: 0.035;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
 
 .stage {
   contain: layout paint;
@@ -200,6 +219,30 @@ button:focus-visible {
 .stage img {
   user-select: none;
   -webkit-user-drag: none;
+}
+.scrub-video,
+.packing-surface canvas { display: block; border: 0; outline: 0; }
+@media (max-width: 767px) {
+  /* Clip the media inside a stable, opaque surface. The extra two CSS pixels
+     keep Safari's video compositor edge outside the visible crop. */
+  .f-media,
+  .y-media,
+  #logistics .stage > div:first-child { isolation: isolate; overflow: hidden; }
+  .stage video.scrub-video {
+    inset: -2px auto auto -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    max-width: none;
+  }
+  .f-media { will-change: auto; }
+  .f-media::after {
+    content: "";
+    position: absolute;
+    inset: auto -1px -1px;
+    height: 4px;
+    background: #060606;
+    pointer-events: none;
+  }
 }
 
 /* ───────────── Chapter rail ───────────── */
@@ -576,6 +619,12 @@ button:focus-visible {
     justify-content: center;
     padding-block: 20px;
   }
+  #projectmix .pm-brand { min-height: 260svh; }
+  #projectmix .pm-brand-copy {
+    justify-content: flex-start;
+    padding: 16px 4px 20px;
+  }
+  #projectmix .pm-brand-label { display: none; }
   #network .gf { --gf-header: 64px; --gf-demo-height: min(48svh, 440px); }
   #network .gf-stage {
     height: var(--gf-demo-height);

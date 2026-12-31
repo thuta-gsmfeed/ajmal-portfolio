@@ -90,12 +90,14 @@ export default function Chapter({
 
       const tl = gsap.timeline({
         defaults: { ease: "none" },
+        // Media and copy follow the same eased playhead, including its settle
+        // after the last scroll event. Do not ease each video seek a second time.
+        onUpdate: () => progressRef.current?.(ctx.tl.time(), ctx),
         scrollTrigger: {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
           scrub: 0.45,
-          onUpdate: (self) => progressRef.current?.(self.progress * len, ctx),
           onRefresh: (self) => progressRef.current?.(self.progress * len, ctx),
         },
       });
@@ -103,7 +105,7 @@ export default function Chapter({
 
       if (enter === "iris") {
         gsap.fromTo(
-          stage,
+          q(".chapter-iris"),
           { clipPath: `circle(0% at ${irisAt})` },
           {
             clipPath: `circle(150% at ${irisAt})`,
@@ -201,10 +203,21 @@ export default function Chapter({
         ref={stageRef}
         aria-hidden={interactive || controls ? undefined : true}
         className={`stage sticky top-0 h-svh w-full overflow-hidden ${stageClassName}`}
-        style={first ? undefined : { visibility: "hidden" }}
+        style={{ ...(first ? {} : { visibility: "hidden" }), ...(enter === "iris" ? { background: "transparent" } : {}) }}
       >
-        {controls && !interactive ? <div className="contents" aria-hidden="true">{children}</div> : children}
-        {controls}
+        {enter === "iris" ? (
+          // Clip an isolated, non-sticky surface so transformed image layers
+          // cannot leave rectangular compositor edges outside the iris.
+          <div className="chapter-iris absolute inset-0 isolate overflow-hidden bg-ink" style={{ clipPath: `circle(0% at ${irisAt})` }}>
+            {controls && !interactive ? <div className="contents" aria-hidden="true">{children}</div> : children}
+            {controls}
+          </div>
+        ) : (
+          <>
+            {controls && !interactive ? <div className="contents" aria-hidden="true">{children}</div> : children}
+            {controls}
+          </>
+        )}
         {enter === "fade" && <div className="chapter-shade pointer-events-none absolute inset-0 z-40 bg-black md:hidden" aria-hidden="true" />}
       </div>
     </section>

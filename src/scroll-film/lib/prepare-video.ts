@@ -1,7 +1,9 @@
 export type PreparedVideo = { src: string; release: () => void };
 
-/** Prepare nearby footage locally, without holding a slow connection hostage. */
-export async function prepareVideo(source: string, signal: AbortSignal): Promise<PreparedVideo> {
+/** Let touch/limited-bandwidth clients start one native range request immediately. */
+export async function prepareVideo(source: string, signal: AbortSignal, { progressive = false } = {}): Promise<PreparedVideo> {
+  if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
+  if (progressive) return { src: source, release: () => {} };
   const request = new AbortController();
   const abort = () => request.abort();
   signal.addEventListener("abort", abort, { once: true });
