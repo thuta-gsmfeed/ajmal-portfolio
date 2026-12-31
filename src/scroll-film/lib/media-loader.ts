@@ -1,4 +1,4 @@
-import { loadLite, type Tiers } from "@/scroll-film/lib/film-tiers";
+import type { Tiers } from "@/scroll-film/lib/film-tiers";
 import { getConnection, preferSmallVideo } from "@/scroll-film/lib/connection";
 
 const ORIGINAL_SOURCES: Record<string, { mp4: string; webm?: string }> = {
@@ -31,15 +31,6 @@ export function filmTiers(name: string): Tiers {
 /** Phones, touch tablets and slow connections. */
 export function prefersTiers() {
   return window.matchMedia("(pointer: coarse)").matches || preferSmallVideo(getConnection());
-}
-
-/**
- * Queue every small film, in page order, as soon as the page opens. Waiting for
- * a chapter to come close leaves too little time after a fast fling or a jump.
- */
-export function prefetchFilms() {
-  if (!prefersTiers() || getConnection()?.saveData) return;
-  for (const name of Object.keys(FILM_FILES)) void loadLite(filmTiers(name).lite);
 }
 
 /** Compatibility alias for callers that select a scrub source. */

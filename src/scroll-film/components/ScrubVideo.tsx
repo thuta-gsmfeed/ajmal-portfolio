@@ -24,25 +24,35 @@ type Props = {
 };
 
 /**
- * iOS neither loads frames nor paints seeks until an element has been played
- * once, so start and stop each film. It can refuse while the chapter is hidden
- * or in Low Power Mode; callers simply ask again.
+ * iOS neither loads frames nor paints seeks until an element has been played,
+ * so start and stop it. It may refuse or wait while the chapter is hidden or in
+ * Low Power Mode; callers ask again until a frame has really been painted.
  */
 function prime(video: HTMLVideoElement | null) {
-  if (!video?.hasAttribute("src") || video.dataset.primed || video.dataset.chapterPlayback === "auto") return;
-  const source = video.src;
-  video.dataset.primed = "pending";
+  if (!video?.hasAttribute("src") || !video.paused || video.dataset.chapterPlayback === "auto") return;
   video.play().then(() => {
     if (video.dataset.chapterPlayback !== "auto") video.pause();
-    if (video.src === source) video.dataset.primed = "true";
-  }).catch(() => { delete video.dataset.primed; });
+  }).catch(() => {});
+}
+
+/** Follow the media time of the frame actually on screen, where supported. */
+function watchPaint(video: HTMLVideoElement) {
+  const paint = { time: -1, at: -Infinity, supported: "requestVideoFrameCallback" in video, stop: () => {} };
+  if (!paint.supported) return paint;
+  let handle = 0;
+  const next = () => {
+    handle = video.requestVideoFrameCallback((_, frame) => { paint.time = frame.mediaTime; paint.at = performance.now(); next(); });
+  };
+  next();
+  paint.stop = () => video.cancelVideoFrameCallback(handle);
+  return paint;
 }
 
 /**
- * A film scrubbed by scroll. Phones and slow connections scrub a small copy
- * held in memory, so a seek never waits for the network, then fade to a sharper
- * copy if the connection is quick enough to have fetched it. Desktop keeps a
- * single full-quality file.
+ * A film scrubbed by scroll. On phones and slow connections every chapter works
+ * the same way: a small copy, attached from page opening and held in memory,
+ * follows the scroll in both directions. When the scroll rests, a sharper copy
+ * covers it if the connection was quick enough. Desktop keeps a single file.
  */
 const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
   { name, className = "", style, position = "50% 50%", mobilePosition, fit = "cover" },
@@ -77,13 +87,8 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     let prepared: PreparedVideo | undefined;
     let upgraded: PreparedVideo | undefined;
     let request: AbortController | undefined;
+    let upgrade: AbortController | undefined;
 
-    const release = () => {
-      request?.abort();
-      prepared?.release(); prepared = undefined;
-      upgraded?.release(); upgraded = undefined;
-      showFull(false);
-    };
     // Phones have few video decoders: only the chapter on screen gets a second.
     const showFull = (on: boolean) => {
       if (on && upgraded) return setFullSrc(upgraded.src);
@@ -91,31 +96,44 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
       if (full) { full.pause(); full.removeAttribute("src"); full.load(); }
       setFullSrc(null);
     };
+    const releaseFull = () => {
+      upgrade?.abort();
+      upgraded?.release(); upgraded = undefined;
+      showFull(false);
+    };
+    const release = () => {
+      request?.abort();
+      prepared?.release(); prepared = undefined;
+      releaseFull();
+    };
     const local = (blob: Blob): PreparedVideo => {
       const url = URL.createObjectURL(blob);
       return { src: url, release: () => URL.revokeObjectURL(url) };
     };
-    const loadTiers = async (signal: AbortSignal) => {
-      const tiers = filmTiers(name);
+    const loadLiteFilm = async (signal: AbortSignal, urgent: boolean) => {
+      const { lite } = filmTiers(name);
       try {
-        const blob = await loadLite(tiers.lite, true);
+        const blob = await loadLite(lite, urgent);
         if (signal.aborted) return;
         prepared = local(blob);
       } catch {
         if (signal.aborted) return;
         // Let the browser stream and retry the small file by itself.
-        prepared = { src: tiers.lite, release: () => {} };
-        setSrc(prepared.src);
-        return;
+        prepared = { src: lite, release: () => {} };
       }
       setSrc(prepared.src);
+    };
+    const loadFullFilm = async () => {
+      upgrade?.abort();
+      const pending = new AbortController(); upgrade = pending;
+      const tiers = filmTiers(name);
       await liteIdle();
-      if (signal.aborted || !canUpgrade(!tiers.poster, getConnection())) return;
+      if (pending.signal.aborted || !canUpgrade(!tiers.poster, getConnection())) return;
       try {
-        const response = await fetch(tiers.full, { signal, priority: "low" });
+        const response = await fetch(tiers.full, { signal: pending.signal, priority: "low" });
         if (!response.ok) return;
         const blob = await response.blob();
-        if (signal.aborted) return;
+        if (pending.signal.aborted) return;
         upgraded = local(blob);
         showFull(near.current);
       } catch { /* The small film stays in place. */ }
@@ -123,7 +141,11 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     const load = async () => {
       release();
       const pending = new AbortController(); request = pending;
-      if (tiered) return loadTiers(pending.signal);
+      if (tiered) {
+        void loadLiteFilm(pending.signal, attached);
+        if (attached) void loadFullFilm();
+        return;
+      }
       try {
         const next = await prepareVideo(videoSource(name), pending.signal);
         if (disposed || pending.signal.aborted) { next.release(); return; }
@@ -133,8 +155,10 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     const showPoster = () => setPoster((tiered && filmTiers(name).poster) || `/media/${name}-poster.jpg`);
     const updateViewport = () => {
       setPos(mobile.matches && mobilePosition ? mobilePosition : position);
-      if (attached) { showPoster(); void load(); }
+      if (attached || early) { showPoster(); void load(); }
     };
+    // Films queue in page order, so each is ready long before its chapter.
+    const early = tiered && !getConnection()?.saveData;
     if (name === "journey") showPoster();
     updateViewport();
     mobile.addEventListener("change", updateViewport);
@@ -145,7 +169,9 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
         if (!e.isIntersecting || attached) return;
         attached = true;
         showPoster();
-        void load();
+        if (!early) return void load();
+        void loadLite(filmTiers(name).lite, true).catch(() => {});
+        void loadFullFilm();
       },
       { rootMargin: "200% 0px" },
     );
@@ -165,8 +191,10 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     const distant = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting || !attached) return;
       attached = false;
+      // Small films stay ready, so scrolling back works like scrolling forward.
+      if (early) return releaseFull();
       release();
-      video.pause(); delete video.dataset.primed; video.removeAttribute("src"); video.load(); setSrc(null);
+      video.pause(); video.removeAttribute("src"); video.load(); setSrc(null);
     }, { rootMargin: "400% 0px" });
     distant.observe(video);
 
@@ -192,35 +220,59 @@ const VideoRenderer = forwardRef<ScrubHandle, Props>(function VideoRenderer(
     const fps = name === "yacht-company" ? 30 : 24;
     const scrub = createVideoScrubber(element, fps);
     const tiered = prefersTiers();
-    let nextPrime = 0;
+    const paint = watchPaint(element);
+    let retry = 250, nextPrime = 0;
     let full: HTMLVideoElement | null = null;
+    let fullPaint: ReturnType<typeof watchPaint> | undefined;
     let scrubFull: ReturnType<typeof createVideoScrubber> | undefined;
-    const tick = (seconds: number) => {
+    let previous = -1, movedAt = 0, nextFullPrime = 0;
+    const showing = (video: HTMLVideoElement, painted: number) =>
+      video.readyState >= 2 && !video.seeking && Math.abs(painted - video.currentTime) < 1.5 / fps;
+
+    /** Ask again, less and less often, until the current frame is on screen. */
+    const ensurePainted = (now: number) => {
+      const alive = performance.now() - paint.at < 400 || showing(element, paint.supported ? paint.time : element.currentTime);
+      if (alive) { retry = 250; nextPrime = now + retry; return; }
+      if (now < nextPrime || getComputedStyle(element).visibility === "hidden") return;
+      prime(element);
+      nextPrime = now + retry; retry = Math.min(2000, retry * 2);
+    };
+    /** The sharp copy only covers a resting picture, once its frame is painted. */
+    const sharpen = (now: number) => {
       if (fullRef.current !== full) {
+        fullPaint?.stop();
         full = fullRef.current;
+        fullPaint = full ? watchPaint(full) : undefined;
         scrubFull = full ? createVideoScrubber(full, fps) : undefined;
       }
-      const auto = element.dataset.chapterPlayback === "auto";
-      // Rail playback runs the base film, so uncover it.
-      if (full && auto) full.style.opacity = "0";
-      if (auto) return;
-      if (!near.current || document.hidden) { if (!element.paused) element.pause(); return; }
-      const now = seconds * 1000;
-      if (tiered && now > nextPrime) { nextPrime = now + 500; prime(element); prime(full); }
-      if (!full || !scrubFull || full.error) { if (full) full.style.opacity = "0"; scrub(target.current, now); return; }
+      if (!full || !fullPaint || !scrubFull) return;
+      if (now - movedAt < 200 || full.error) { full.style.opacity = "0"; return; }
       scrubFull(target.current, now);
-      if (full.style.opacity === "1") return;
-      // Keep the small film moving until the sharp one shows the same moment.
+      const sharp = showing(full, fullPaint.supported ? fullPaint.time : full.currentTime) &&
+        Math.abs(full.currentTime - element.currentTime) < 1.5 / fps;
+      if (sharp) full.style.opacity = "1";
+      else if (now > nextFullPrime) { nextFullPrime = now + 1000; prime(full); }
+    };
+    const tick = (seconds: number) => {
+      const now = seconds * 1000;
+      if (Math.abs(target.current - previous) > 0.5 / fps) { previous = target.current; movedAt = now; }
+      if (element.dataset.chapterPlayback === "auto") {
+        if (fullRef.current) fullRef.current.style.opacity = "0";
+        return;
+      }
+      if (!near.current || document.hidden) { if (!element.paused) element.pause(); return; }
       scrub(target.current, now);
-      if (full.readyState >= 2 && !full.seeking && Math.abs(full.currentTime - element.currentTime) < 1.5 / fps) full.style.opacity = "1";
+      if (!tiered) return;
+      ensurePainted(now);
+      sharpen(now);
     };
     gsap.ticker.add(tick);
-    return () => { gsap.ticker.remove(tick); element?.pause(); };
+    return () => { gsap.ticker.remove(tick); paint.stop(); fullPaint?.stop(); element?.pause(); };
   }, [name]);
 
   const settle = (event: SyntheticEvent<HTMLVideoElement>) => {
     const video = event.currentTarget;
-    if (prefersTiers()) { delete video.dataset.primed; prime(video); }
+    if (prefersTiers()) prime(video);
     if (target.current > 0 && !video.seeking) video.currentTime = Math.min(target.current, Math.max(0, video.duration - 0.05));
   };
   const shared = {

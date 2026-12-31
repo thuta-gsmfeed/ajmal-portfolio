@@ -8,10 +8,11 @@ import { LOGISTICS } from "@/scroll-film/lib/data";
 import { useCountryPlayback } from "@/scroll-film/lib/useCountryPlayback";
 import { norm } from "@/scroll-film/lib/gsap";
 
-const LEN = 6;
+// About three seconds of film per screen, close to Journey's average pace.
+const LEN = 9;
 const VIDEO_END = 20.864;
-// Yachts begins at Logistics screen 5; finish the film before that overlap.
-const PLAY_END = 4.9;
+// Yachts begins one screen before the end; finish the film before that overlap.
+const PLAY_END = LEN - 1.1;
 const STOPS = [{ t: 0, end: VIDEO_END + 0.045 }];
 const timeAt = (screen: number) => VIDEO_END * norm(screen, 1, PLAY_END);
 const screenAt = (time: number) => 1 + (time / VIDEO_END) * (PLAY_END - 1);
@@ -38,7 +39,7 @@ export default function Logistics({ reduced }: { reduced: boolean }) {
       .fromTo(q(".l-title .ln"), { yPercent: 118 }, { yPercent: 0, duration: 0.45, ease: "power4.out" }, 2.2)
       // typed, one character at a time, as the trucks pull out
       .fromTo(q(".l-type .ch"), { opacity: 0 }, { opacity: 1, duration: 0.02, stagger: 0.0135 }, 2.6)
-      .to(q(".l-eyebrow, .l-rule, .l-title, .l-type"), { opacity: 0, y: -12, duration: 0.35, ease: "power1.inOut" }, 5.6);
+      .to(q(".l-eyebrow, .l-rule, .l-title, .l-type"), { opacity: 0, y: -12, duration: 0.35, ease: "power1.inOut" }, LEN - 0.4);
   };
 
   return (
