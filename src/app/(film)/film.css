@@ -54,17 +54,21 @@
   gap: clamp(12px, 4svh, 40px) var(--film-gap);
 }
 @media (max-width: 599px) {
-  .v-brand-layout { width: clamp(168px, 52vw, 220px); }
-  .v-brand-grid { gap: clamp(16px, 3svh, 26px); }
-  .v-brand { height: 64px; justify-content: flex-start; }
-  .v-brand-hover { justify-content: flex-start; }
+  .v-brand-layout { width: clamp(148px, 44vw, 184px); }
+  .v-brand-grid { gap: clamp(20px, 3.5svh, 30px); }
+  .v-brand { height: 48px; justify-content: center; }
+  .v-brand-hover { justify-content: center; }
   .v-brand img {
     display: block;
     width: 100%;
     height: auto;
-    object-position: left center;
+    object-position: center;
     transform: none;
   }
+  /* Balance the heavier icon/wordmarks against the wider yacht lockup. */
+  .v-brand:nth-child(1) img { width: 86%; }
+  .v-brand:nth-child(2) img { width: 94%; }
+  .v-brand:nth-child(3) img { width: 78%; }
 }
 
 @media (min-width: 600px) {

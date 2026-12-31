@@ -28,11 +28,25 @@ type Props = {
  * so start and stop it. It may refuse or wait while the chapter is hidden or in
  * Low Power Mode; callers ask again until a frame has really been painted.
  */
+const primedSources = new WeakMap<HTMLVideoElement, string>();
 function prime(video: HTMLVideoElement | null) {
   if (!video?.hasAttribute("src") || !video.paused || video.dataset.chapterPlayback === "auto") return;
-  video.play().then(() => {
+  const source = video.getAttribute("src")!;
+  if (primedSources.get(video) === source) return;
+  primedSources.set(video, source);
+  let started = false;
+  const pause = () => {
+    started = true;
     if (video.dataset.chapterPlayback !== "auto") video.pause();
-  }).catch(() => {});
+  };
+  // Pause as soon as playback starts, rather than allowing a visible preview
+  // while the play promise waits. Prime each source only once.
+  video.addEventListener("playing", pause, { once: true });
+  video.play().then(() => {
+    pause();
+  }).catch(() => {
+    if (!started && primedSources.get(video) === source) primedSources.delete(video);
+  }).finally(() => video.removeEventListener("playing", pause));
 }
 
 /** Follow the media time of the frame actually on screen, where supported. */
