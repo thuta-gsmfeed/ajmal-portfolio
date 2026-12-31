@@ -563,6 +563,16 @@ button:focus-visible {
   main h1, main h2, main h3, footer h2 { text-wrap: balance; }
   #coolmix .p-cap:nth-child(3) h3 .ln-mask { display: inline-block; }
   #coolmix .p-cap:nth-child(3) h3 .ln-mask + .ln-mask { margin-left: .22em; }
+  #coolmix .p-cap:nth-child(1) h3,
+  #coolmix .p-cap:nth-child(4) h3 {
+    display: flex;
+    gap: .22em;
+    white-space: nowrap;
+    font-size: clamp(26px, 8vw, 40px);
+  }
+  #coolmix .p-cap:nth-child(1) h3 { font-size: clamp(23px, 7.2vw, 36px); }
+  #coolmix .p-cap:nth-child(1) h3 .ln-mask,
+  #coolmix .p-cap:nth-child(4) h3 .ln-mask { flex: 0 0 auto; }
 }
 .gsmfeed-background {
   background-image: url('/media/gsmfeed-stars.svg'),
