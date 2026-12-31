@@ -117,16 +117,16 @@ export default function Vision({ reduced }: { reduced: boolean }) {
             ))}
           </div>
           <ul className="v-brand-grid grid items-center justify-items-center [transform-style:preserve-3d]">
-            <li data-sector="Apple wholesale & distribution" className="v-brand is-lead relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+            <li className="v-brand is-lead relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
               <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/coolmix-supplied-white.svg" alt="coolmix" loading="lazy" className="h-[clamp(37px,4.8vw,82px)] w-full scale-[0.8] object-contain" /></div>
             </li>
-            <li data-sector="Business management software" className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
               <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/projectmix-supplied-white.svg" alt="projectmix" loading="lazy" className="h-[clamp(32px,3.9vw,68px)] w-full scale-[0.8] object-contain" /></div>
             </li>
-            <li data-sector="Global trading network" className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
               <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/gsmfeed-supplied-white.svg" alt="gsmfeed" loading="lazy" className="h-[clamp(26px,3.2vw,56px)] w-[85%] scale-[0.8] object-contain" /></div>
             </li>
-            <li data-sector="Yacht experiences in Dubai" className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
+            <li className="v-brand relative flex h-[clamp(37px,4.8vw,82px)] w-full min-w-0 items-center justify-center will-change-transform">
               <div className="v-brand-hover flex h-full w-full items-center justify-center"><img src="/brand/dubai-marina-yachts-supplied.svg" alt="Dubai Marina Yachts" loading="lazy" className="brightness-0 invert h-[clamp(25px,3vw,51px)] w-full scale-[0.8] object-contain" /></div>
             </li>
           </ul>
